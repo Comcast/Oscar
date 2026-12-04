@@ -8,6 +8,11 @@ cd "$REPO_ROOT"
 
 BUILD_OSCAR_JAR=0
 DEVELOPMENT_SETUP=0
+PYTHON_SETUP=0
+PYTHON_CHECK=0
+PYTHON_DRY_RUN=0
+PYTHON_OFFLINE=0
+PYTHON_WHEELHOUSE=""
 
 usage() {
   cat <<'EOF'
@@ -16,7 +21,17 @@ Usage: ./install.sh [options]
 Options:
   -b, --build-oscar-jar   Build a local oscar.jar after dependency install
   -d, --development       Install developer tooling prerequisites (gh, python3, nodejs, npm)
+      --python            Set up only project-local Python runtime dependencies
+      --check             Read-only Python readiness (with --python)
+      --dry-run           Read-only Python setup plan (with --python)
+      --offline           Resolve Python dependencies only from --wheelhouse
+      --wheelhouse PATH   Existing directory of compatible dependency wheels
   -h, --help              Show this help message
+
+--development includes JPype1, packaging, wheel-build and style tools in
+.venv-python-build. Python setup always requires prebuilt wheels and never
+silently compiles native dependencies. Maven-only builds do not require Python.
+Use --python --development for Python tools without other host provisioning.
 EOF
 }
 
@@ -27,6 +42,26 @@ while [ $# -gt 0 ]; do
       ;;
     -d|--development)
       DEVELOPMENT_SETUP=1
+      ;;
+    --python)
+      PYTHON_SETUP=1
+      ;;
+    --check)
+      PYTHON_CHECK=1
+      ;;
+    --dry-run)
+      PYTHON_DRY_RUN=1
+      ;;
+    --offline)
+      PYTHON_OFFLINE=1
+      ;;
+    --wheelhouse)
+      if [[ $# -lt 2 || -z "$2" ]]; then
+        echo "--wheelhouse requires PATH" >&2
+        exit 2
+      fi
+      PYTHON_WHEELHOUSE="$2"
+      shift
       ;;
     -h|--help)
       usage
@@ -40,6 +75,61 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+# Validate every option before any host setup or dependency transaction.
+if [[ "$PYTHON_CHECK" -eq 1 && "$PYTHON_DRY_RUN" -eq 1 ]]; then
+  echo "--check and --dry-run are mutually exclusive" >&2
+  exit 2
+fi
+if [[ "$PYTHON_SETUP" -eq 0 && ( "$PYTHON_CHECK" -eq 1 || "$PYTHON_DRY_RUN" -eq 1 ) ]]; then
+  echo "Inspection modes require --python" >&2
+  exit 2
+fi
+if [[ "$PYTHON_OFFLINE" -eq 1 && -z "$PYTHON_WHEELHOUSE" ]]; then
+  echo "--offline requires --wheelhouse PATH" >&2
+  exit 2
+fi
+if [[ -n "$PYTHON_WHEELHOUSE" && ! -d "$PYTHON_WHEELHOUSE" ]]; then
+  echo "--wheelhouse must be an existing directory" >&2
+  exit 2
+fi
+if [[ "$PYTHON_SETUP" -eq 0 && "$DEVELOPMENT_SETUP" -eq 0 && ( "$PYTHON_OFFLINE" -eq 1 || -n "$PYTHON_WHEELHOUSE" ) ]]; then
+  echo "Python dependency options require --python or --development" >&2
+  exit 2
+fi
+
+setup_python_environment() {
+  local -a arguments=()
+  if [[ "$DEVELOPMENT_SETUP" -eq 1 ]]; then
+    arguments+=(--development)
+  fi
+  if [[ "$PYTHON_CHECK" -eq 1 ]]; then
+    arguments+=(--check)
+  fi
+  if [[ "$PYTHON_DRY_RUN" -eq 1 ]]; then
+    arguments+=(--dry-run)
+  fi
+  if [[ "$PYTHON_OFFLINE" -eq 1 ]]; then
+    arguments+=(--offline)
+  fi
+  if [[ -n "$PYTHON_WHEELHOUSE" ]]; then
+    arguments+=(--wheelhouse "$PYTHON_WHEELHOUSE")
+  fi
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "Install CPython 3.10+ and venv support first" >&2
+    return 1
+  fi
+  python3 -B "$REPO_ROOT/tools/python/setup_environment.py" "${arguments[@]}"
+}
+
+if [[ "$PYTHON_SETUP" -eq 1 ]]; then
+  if [[ "$BUILD_OSCAR_JAR" -eq 1 ]]; then
+    echo "Use separate --python and --build-oscar-jar invocations" >&2
+    exit 2
+  fi
+  setup_python_environment
+  exit $?
+fi
 
 get_java_major() {
   if ! command -v java >/dev/null 2>&1; then
@@ -361,6 +451,7 @@ case "$(uname -s 2>/dev/null || echo "")" in
     if [ "${DEVELOPMENT_SETUP}" -eq 1 ]; then
       ensure_github_cli
       ensure_python3
+      setup_python_environment
       ensure_markdownlint
       echo "For GitHub releases, authenticate once: gh auth login"
       echo "Check authentication with: gh auth status"

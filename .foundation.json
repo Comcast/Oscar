@@ -85,6 +85,24 @@
         "previous": "ea736e02f3f581b46b4b6ba8a6dd4c523d64db28ce92e4a9cf5ea22609a25c0f",
         "reason": "Add explicit verbatim Git retention for captured evidence without editing any original output or altering runtime contracts.",
         "reference": "2026-12-04 final evidence-integrity amendment"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "a1d57a16efc76f37c285acd8aefaa65d0b384005a19e0b32a7745add7e3b46e2",
+        "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+        "reference": "2026-12-04 approved JPype migration planning"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "fb2f14f971b33f5704b4a5b287c51c1c2c8a092d2cea336257bab66579de5b81",
+        "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+        "reference": "2026-12-04 approved JPype migration planning"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "a7f12e61810e758c1657555aa9297c7e25a2a24dcaeb4ecf26b7d24df91d4d1a",
+        "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+        "reference": "2026-12-04 approved JPype migration planning"
       }
     ]
   }

@@ -1,0 +1,889 @@
+{
+  "revision": "85d62bd80193177b19267b40b26a809ba849c14d",
+  "wheel_sha256": "a418f6bc80487f235172e99c00f02ac649fe7766bd43f6b5554a8e28ad3aa8e2",
+  "methodology": "Independent Java reference digests; accepted original installed subprocess tests establish equality for each original value; JPype checks the same immutable binary/text digests.",
+  "cases": [
+    {
+      "category": "configurations",
+      "label": "DPoG 1.0",
+      "type": "dpog-1.0",
+      "finalized": true,
+      "text_sha256": "0b07cab776f3e7314fac1e7b37134b490779ac23493c1593aab0df74d7acd2d4",
+      "binary_sha256": "b447a6276142c49a9d5f6e09492aee619965d545739445030c7e5d42c29e6892",
+      "decoded_sha256": "8f3cc9e5aa362ab907ad4cf8b7cc85828ff678565f1d05687ee51255fe1b411d"
+    },
+    {
+      "category": "configurations",
+      "label": "DOCSIS 1.0",
+      "type": "docsis-1.0",
+      "finalized": true,
+      "text_sha256": "6eca17904bbab25f3e2f762cb210ab32b3d7d44dd2ebeb849e460eb2e0a014dc",
+      "binary_sha256": "c153f12d9c19f9e7312e7d681812b0fd9a33e34a173fd82bd6490591b1d890f3",
+      "decoded_sha256": "db500f291f0e333fcd1cc196d887f3f7971520f80ab9b0bc5da17a2c0237a67d"
+    },
+    {
+      "category": "configurations",
+      "label": "DOCSIS 1.1",
+      "type": "docsis-1.1",
+      "finalized": true,
+      "text_sha256": "de9df7c681f240e6d7d48a890e11fce8b9c06c933bea7d4205b9b316734c71cf",
+      "binary_sha256": "b447a6276142c49a9d5f6e09492aee619965d545739445030c7e5d42c29e6892",
+      "decoded_sha256": "583908e0c6e9e492fe536725397153ad41c7401c02946f9f514db9240cfd5981"
+    },
+    {
+      "category": "configurations",
+      "label": "DOCSIS 2.0",
+      "type": "docsis-2.0",
+      "finalized": true,
+      "text_sha256": "de9df7c681f240e6d7d48a890e11fce8b9c06c933bea7d4205b9b316734c71cf",
+      "binary_sha256": "b447a6276142c49a9d5f6e09492aee619965d545739445030c7e5d42c29e6892",
+      "decoded_sha256": "583908e0c6e9e492fe536725397153ad41c7401c02946f9f514db9240cfd5981"
+    },
+    {
+      "category": "configurations",
+      "label": "DOCSIS 3.0",
+      "type": "docsis-3.0",
+      "finalized": true,
+      "text_sha256": "de9df7c681f240e6d7d48a890e11fce8b9c06c933bea7d4205b9b316734c71cf",
+      "binary_sha256": "b447a6276142c49a9d5f6e09492aee619965d545739445030c7e5d42c29e6892",
+      "decoded_sha256": "583908e0c6e9e492fe536725397153ad41c7401c02946f9f514db9240cfd5981"
+    },
+    {
+      "category": "configurations",
+      "label": "DOCSIS 3.1",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "de9df7c681f240e6d7d48a890e11fce8b9c06c933bea7d4205b9b316734c71cf",
+      "binary_sha256": "b447a6276142c49a9d5f6e09492aee619965d545739445030c7e5d42c29e6892",
+      "decoded_sha256": "583908e0c6e9e492fe536725397153ad41c7401c02946f9f514db9240cfd5981"
+    },
+    {
+      "category": "configurations",
+      "label": "DOCSIS 4.0",
+      "type": "docsis-4.0",
+      "finalized": true,
+      "text_sha256": "85d101c56bd7347346fddb90720921a79ea5c75f3e863e532271824c55b0a5f7",
+      "binary_sha256": "7bf0973001c9edfddaa13a8f49599bb05d15a47fe2a59d5818c5069aa83cdd5a",
+      "decoded_sha256": "7b6569a3c1fa013c35e6859bef87dff51aed9ed7daf4006cebf62af581e946e6"
+    },
+    {
+      "category": "configurations",
+      "label": "DPoE 1.0",
+      "type": "dpoe-1.0",
+      "finalized": true,
+      "text_sha256": "25c1d130038386465102da0f894a3d19fe27778f665f9187b684a7ab10d2f2ca",
+      "binary_sha256": "b447a6276142c49a9d5f6e09492aee619965d545739445030c7e5d42c29e6892",
+      "decoded_sha256": "595781015e9f2cc6269867ca0c47f80159a745dfa285128b9ef40cf51597a9ed"
+    },
+    {
+      "category": "configurations",
+      "label": "DPoE 2.0",
+      "type": "dpoe-2.0",
+      "finalized": true,
+      "text_sha256": "25c1d130038386465102da0f894a3d19fe27778f665f9187b684a7ab10d2f2ca",
+      "binary_sha256": "b447a6276142c49a9d5f6e09492aee619965d545739445030c7e5d42c29e6892",
+      "decoded_sha256": "595781015e9f2cc6269867ca0c47f80159a745dfa285128b9ef40cf51597a9ed"
+    },
+    {
+      "category": "configurations",
+      "label": "PacketCable 1.0",
+      "type": "packetcable-1.0",
+      "finalized": true,
+      "text_sha256": "0c20274250f8de656ffeebf570943f67808dd7392fb2e06ddc8db3b911d22885",
+      "binary_sha256": "f4b40a7cad8072f6fd7249ef3931ec5da133911bdf1ce685b073d6cdb627b57c",
+      "decoded_sha256": "c14f2e669fee3540d2990dcd272da49eea6524943e55dd4216e8858ceaa72069"
+    },
+    {
+      "category": "configurations",
+      "label": "PacketCable 1.5",
+      "type": "packetcable-1.5",
+      "finalized": true,
+      "text_sha256": "780f2a92accfed6bb1b7596896a83541430d4c6e59db903f29e3ede825300eeb",
+      "binary_sha256": "f4b40a7cad8072f6fd7249ef3931ec5da133911bdf1ce685b073d6cdb627b57c",
+      "decoded_sha256": "d1a60721ade1cc672b2414e1bee7bb3a16ff790a35ee5e837efc664c64dead95"
+    },
+    {
+      "category": "configurations",
+      "label": "PacketCable 2.0",
+      "type": "packetcable-2.0",
+      "finalized": true,
+      "text_sha256": "92999aabb97c5aea45e78eee095b73a0dbbf66e593b613c60995b5cff687740d",
+      "binary_sha256": "e66b84ad293263ed6e8d174cd92807f851a35944e1363d570ba89d04d57c3d98",
+      "decoded_sha256": "9ee44d311911e46d105bc187bfda27295d32ab24e328b607b9bfcbdcea94a1cd"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer chain 1",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "0831a0dd41d0d1638dd9c536f636bb79ecd1a3a2c17bfd0d0422bbe91b92ef2b",
+      "binary_sha256": "9220241ad58851ccac2fe16ea9d37566b099a4075db7f6354608f0eaa1222dba",
+      "decoded_sha256": "14e1a81ae8fb98df847cfd2ad956ac74303da32b046cba35fc374a1bf929353d"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer chain 1",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "28ca17c53a7af1b04438e5463e82fdb3778e58ddcdd59ce27b8a30ef076f705d",
+      "binary_sha256": "3b9ae22cbbfd7bd284fc43f8778e570303b01eef30b9d1da160ffbbc01d402b3",
+      "decoded_sha256": "af2b65f444280a5d021c582af3d9d9543d0654d5aed1099b8f1c319f6e3f9b9b"
+    },
+    {
+      "category": "certificates",
+      "label": "Both chains 1",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "346e5232d73be5113cb10505ef49e6c119e76db60c9eb20489a5a4fbb3717653",
+      "binary_sha256": "d14701d944fec3ca9d795703f9ffdf37f8f690b031be21c61798dc21676f79b2",
+      "decoded_sha256": "df102cee1b41789a9abf07031f8cb63e40ce497af69c014ef847ff541b918c0e"
+    },
+    {
+      "category": "certificates",
+      "label": "Legacy and chains 1",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "e84978b97fae6c66785771a39cc4afaf3a201722bf27b65b57e9f537e268d805",
+      "binary_sha256": "427e4ecf6e20d2862d2cfe85c65978a85073b7014482049a764bbddc40180ba1",
+      "decoded_sha256": "08e0a48cd74ec695ff8187acbd8e3d0de37e0c9a24e7482df07b5ed15cc051b2"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer 1",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "fa4af26e4bb001efacde3749f916e38e8b12ff51103e27156a88bfd9ecb5f213",
+      "binary_sha256": "9a91c8bc4a00e7109b903849884083c49b75dd83256f35d7728a2b7b9ba1167b",
+      "decoded_sha256": "9ee2ccb38862c43af0cff1c6b73791836e2f84e1de3a10c67bdcab06bf9f0d0e"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer 1",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "efa4e960a1bae577a4df31c3041f75dd3488c5c1bc930500c71beee2558d1269",
+      "binary_sha256": "7df833812656dfc01a78c2ce74b38a305a7f32b893b005f4a1054f5c3d0cc986",
+      "decoded_sha256": "258a3a260b50027eb4fee7863a913d3cd225029d3ef92ba6df3113e4bcec030a"
+    },
+    {
+      "category": "certificates",
+      "label": "Both 1",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "164c81931e0df6b1916f11c53ca857679b0c352456ee8fe2983ec11da059d845",
+      "binary_sha256": "7aaf673b5dfb282c4b1c5d95f502b4b3b1661de3b5494ad6cec40763919f9c11",
+      "decoded_sha256": "117ad099b42154e3ca5225109989c3c1c1f05d3629b5bf8e0dad578612b1867c"
+    },
+    {
+      "category": "certificates",
+      "label": "Reverse order 1",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "a7948e96bc9a72ccd890d453d2783f984c2bc50efedde816b13c6ce2cad9e551",
+      "binary_sha256": "977129e809a65273da87d021df4468d1925b418bf91ba1e1621f4c6224dd2c34",
+      "decoded_sha256": "37d375d4f3ed5dc1b78a1f143ff2f563546db3b0598fe30e12e4adce24335e12"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer chain 253",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "ccf8736cc16daa8722a4525ea17a243b96186beb91083832dbb79eaa243c4eb6",
+      "binary_sha256": "51b6fa49559263b0557ac56a35f38c879ff91248b60b4f7afa27e19c3fdcea73",
+      "decoded_sha256": "09ab992aff3c26e7b01aa4d3e61a2786353dba785f08c89b7865e0a98a6c3150"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer chain 253",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "122294482bf2000c5738d870c57552eb4f8409658512d3dea2e6791ad1f943b7",
+      "binary_sha256": "38266349e8215bf3e202e62fae53679f0d7d881cf6b43fe93c04352db7006b87",
+      "decoded_sha256": "caa45b1003179d16743c19a8029ab169c202227f9a662b7ddc7ddb52f96c9bd8"
+    },
+    {
+      "category": "certificates",
+      "label": "Both chains 253",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "0911f5ddc9adb25f3e4e3050b00396c911776d1e19af4d0444d8061948555844",
+      "binary_sha256": "b1873a23387d581f96905907fc4e436c22a8eeb6e614fc606c1b37a23f147649",
+      "decoded_sha256": "62c44fdcfc5675d01734ff124ddcd8fde34c1d5f9be1de03770026ae1ba27de4"
+    },
+    {
+      "category": "certificates",
+      "label": "Legacy and chains 253",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "08dcb5ea2dbb09587e32b9a50bcb51aa9dfef317b248c6a931a31642191aa46c",
+      "binary_sha256": "ea8d73e0bff944c518da8af4b8aa6636000ba1fb377b4f8100c2687ad2bae4bd",
+      "decoded_sha256": "487ca738b4b9d857ecf426ae783dee7f035cf9d774e714adc01126e605a2a35a"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer 253",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "8d913d3e44d30eaddcd95c6469c772be08f327405c2709e98119cd65db2de758",
+      "binary_sha256": "ea8ac64597ae9c73929a019efcd6482813571ad898e121a15101f26f20bcf240",
+      "decoded_sha256": "9b72ef09bc4a9703ca2763e5f79cb55e4a699248977a79efa04062929a63b813"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer 253",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "2c8b5b585983d080575e4a16e2267b100c659783bbcead902f71d867d441e684",
+      "binary_sha256": "5b3aa5bfeec5a87597c76cb8e68a27ea5ae02811e228631cff9864e2a1aa2772",
+      "decoded_sha256": "0e038a7ed2cfc170d55dd5e31b468764e065aa1942ec4dab5726be98291db87a"
+    },
+    {
+      "category": "certificates",
+      "label": "Both 253",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "abcfae2aaffed4bcbde291c37c7143860d53e310edd6d8bbd03a236c5508bb32",
+      "binary_sha256": "4a00c4d9b2d233d6d562094142a737ef1da19e9436f55f272c3b16b01a1eeebd",
+      "decoded_sha256": "1d07a4bde93ddb53cadd560579ef499eee8caec4c43f3963d16f494c4aae9612"
+    },
+    {
+      "category": "certificates",
+      "label": "Reverse order 253",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "3f8680feddd875d51aa2ea7bde3d26431f2cdbf7105d456a6b7a2b91f44178b1",
+      "binary_sha256": "9ddc804971e94773c11adaae3160fada7c93320c72e9dcc9b40dc68d4151ad4c",
+      "decoded_sha256": "57a90e051f91dca586f4139ae72638bd52abf27d9838063117ce15524deec61c"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer chain 254",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "72c89ee7466ccfd4dad24b6fac0c928c31ec245892bf4eacef3f6b9a3236dab0",
+      "binary_sha256": "53768508126792749e0b913eb0958239aa44d7979e081dc0a20d22a44bd6bb31",
+      "decoded_sha256": "026cfa70ab382fe08f259825a6d0797fc3c1e0b4f9ad5198f0509389d65fb607"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer chain 254",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "42a64e2c698179477cef0af34d97f4df1e9394c2b06adfd05178ccd5d3698e29",
+      "binary_sha256": "ade90527ad031e768c60f9309d677ff847b554f8af5cae95e535321d3d915493",
+      "decoded_sha256": "28edf86979876b4ef56214391335e444cf30248ae452e83582016aaf2bde997b"
+    },
+    {
+      "category": "certificates",
+      "label": "Both chains 254",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "a81a78b66912aa2d6a96674705a7adfaa2f67503357570efcbcad6b4af297612",
+      "binary_sha256": "695452ba8b1aade459c9a24a53e41e4017677bb6bb5b1b503ed7aa5fad8f02c6",
+      "decoded_sha256": "2eb373ac3fd1bc1a26eb3496be35e5042f53a656bfb8e8ccad6f6eefe25d085b"
+    },
+    {
+      "category": "certificates",
+      "label": "Legacy and chains 254",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "e033e5050b62ce690e7a9750c212dd3fd2ae8cee12c40e3ece2bcc8a9068bf4d",
+      "binary_sha256": "edddcaaf24846f8b815e34ac341deefe2e00a619b2195c24a38a864ef4e0eb8f",
+      "decoded_sha256": "68a596a68641f7cee85deda1dfaccb1f448c2b00aa578cc4ec210fc6934a64d3"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer 254",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "14b92b9a097870b2af8314625f80d3a0a150152756e1c549d6d0ccd6df577495",
+      "binary_sha256": "88d30229b59ba785078ebb938b3987b54bd90a27766f941702d264ee42ef741c",
+      "decoded_sha256": "9595476dc5f397cd54a523634d4e456dbee1c9eca451c125d2264658ffd5b973"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer 254",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "9fc3b62c7867802e0c16b0b5eacb13056db41f9bc9a861bb1d1d1767489a92a9",
+      "binary_sha256": "6c6ad44bb40ff6b700afdf30a40973e7cfe3eba6c5fee605cf6fed22a7ff1ad5",
+      "decoded_sha256": "c465ea5a7ccfe42109b9dc4bd4ce28ce2a9bfaeb10766ac411d2f7e86f1d92c2"
+    },
+    {
+      "category": "certificates",
+      "label": "Both 254",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "673221989c3ce3f46743bd7d9f05a708ce2514ccdf1e36aa12d47e648b47b692",
+      "binary_sha256": "446586eca9dc0ba4a5dd63f3830ffbc2eb48edf6fb8c877d36ba325918f4698d",
+      "decoded_sha256": "4c6d5ce67c6c44342b10fb6137ab792e70187cc1a9a45ff4751a3f501e4f44c2"
+    },
+    {
+      "category": "certificates",
+      "label": "Reverse order 254",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "b24e938b6064022d91a95dc51d944e99026b7ab08aeedbbd11ba42bc020c28e5",
+      "binary_sha256": "cc49a02c26dc14962f73c6b227069aa927f6a37eee4ec1125756aeb378b75129",
+      "decoded_sha256": "dbd00b7216d5b70feb8144f759b6064f9b4c78d04c2965d8b911e8f51463a743"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer chain 255",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "0ed14c617962d8389417ab8c28eefcce37507611c7cbac3f74b1e34fe76fff12",
+      "binary_sha256": "d7f3d6871f367b1c8f32a4f71b94ce3c9f021ecefe4ea91db4a52559d8afecda",
+      "decoded_sha256": "309fe799e56958ec575774b0db94c5159228f7407e86a4065d8b451a2414873a"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer chain 255",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "bb02cb9e78533ac44ba7917ce9a16cd78db48132fc2a9ff7c9f57df2c24eedbd",
+      "binary_sha256": "6f9ec6d4f11a8e274771cf41ecae48e55cbbf130f2ed9725a7841eb1cf2bcbfa",
+      "decoded_sha256": "6d835c90862e5f776c52b2814670c497bc99dd61714996959fc2055b7272f675"
+    },
+    {
+      "category": "certificates",
+      "label": "Both chains 255",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "0cce215ac60b06c1943e8ef18af79a050d99f950750def6607a59b2b18f102c5",
+      "binary_sha256": "4e73511185cf3c43e9a8753f09bb57fe4476884486bd3e83f95bf264e196a58c",
+      "decoded_sha256": "4c5baa2954c3c0864fdd258cefa5d3d47fe58b7584559ebb21707e402a737f94"
+    },
+    {
+      "category": "certificates",
+      "label": "Legacy and chains 255",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "f3b3f2a7b9166ed155c6af84f737b68d1445044912ace9ec64bb1f7f7124668e",
+      "binary_sha256": "cb33f786f2490153764bbde0f0c2fb8c723dfd70bd36b17b0ece4d859c874cd4",
+      "decoded_sha256": "43b76c95d8790477a5d39ee210eb51c308ce5967a7bb634f6a2f335b436ceeb7"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer 255",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "c76a12525d75066748486c35e3554ffe9ce62797ac7ac034cfbdb3aec934d289",
+      "binary_sha256": "1908aa2f009e3804d993777f18d0fd462b0bb493868bba5c1347fa99a73386b9",
+      "decoded_sha256": "ecb5dc9f93b83fba18c4c4ad9b506c30ccbd1e3b52056620c98aeb9e6368a0ea"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer 255",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "70f138eab6cde84dfdeb7918ad19ece40c50a64bd52297c1b4a3b4bfb8977e47",
+      "binary_sha256": "9b6887ee318c247c50ea63a3a1cab605507399212bef06b0b396f75ccbc7fc84",
+      "decoded_sha256": "437d3043c328e3067d8536593590b4efaa078e713bd0369f7044925997b4ff29"
+    },
+    {
+      "category": "certificates",
+      "label": "Both 255",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "017f2df1517020190348c80ee76f36a0b28354badbffab032f44bd72669b1a67",
+      "binary_sha256": "8f538ee439a7be1be42ae8005ac0f76931217feb10e6c159b7c4ecb6a99a3e21",
+      "decoded_sha256": "bd1b7af8bb20b16c6e257c6583cccc02fa75fdf3ac6a6b2fec7f6ae89f33fbcb"
+    },
+    {
+      "category": "certificates",
+      "label": "Reverse order 255",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "a768c46a08de2e0c71dede6ce4f579a69de77ce0fa4e3054d578a07f880d74fe",
+      "binary_sha256": "33c2c0f2dc7506b00b41bc482a773c3cf32901cceafd5d67ce06418d43b0abd6",
+      "decoded_sha256": "d69af22b7b2caac6d708dc03c8b3759b7cad960839c87ce93b17083557c51abc"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer chain 508",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "b748fa4c5f52e2b2d4b4234294943f281c33d9adfa5532a272983f8a5963249d",
+      "binary_sha256": "84d9b954222e853e62e129acc5310b6626411137296356b5d283ad249b9e2bdf",
+      "decoded_sha256": "ff7599ea6e50d2d11d774e6efb8d5ee76f3719dff16cc741f8b9cc5c98570864"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer chain 508",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "a105317a952ab6859f0676c776479de34e6d18b6a8c7b5c226b52355b7d43d82",
+      "binary_sha256": "97a4a008d318337e56efbe61026fd44e0486c42f4b7185000b48bc0bf9458e11",
+      "decoded_sha256": "697a0cfc0d81dc71a5fbc551a7cb4ea9e0e3bc0ee3daa42a6655a534be3c5b2d"
+    },
+    {
+      "category": "certificates",
+      "label": "Both chains 508",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "8c8690baab2f8f7fa0b6eb6c068811c8251fbd102aaf0eae1b67831166a8f10a",
+      "binary_sha256": "cae8a1ee736fa30122ce9080e8e25b47b838a0132cd564de25a89566e5eca4e2",
+      "decoded_sha256": "c480504ec3ea61fe9723911c1f09035489fdd3cd3ef1ae54c78a2888cda3faa4"
+    },
+    {
+      "category": "certificates",
+      "label": "Legacy and chains 508",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "3ea0351a89752e2d6753f72005868e5b63bd8562d156a4115b36460f862eb238",
+      "binary_sha256": "c32e81d161b0a4186755259f0c0e6a56b5bf5548649699b0c9c85a35d3b87e84",
+      "decoded_sha256": "d23d34d6f2684c465e46c199cf4a5b93a82d281b16f60b90e2c29ca3efb02288"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer 508",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "cdf67535e0e6a57505c13abf7488b1c858a43aa17df4b95aeee941dbe5f6df5e",
+      "binary_sha256": "6f74196a546a9585b95238daa12dd3952be7ae51e6b012112e78d30c92f549ae",
+      "decoded_sha256": "b8470746cd10e1c3b7a736cd774921bedaf02a0b7768866062395686b3b9e0a6"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer 508",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "7c4dad49bcd49091a51f967c579fcd1f3f3af3761dbcb5341221637a97961be4",
+      "binary_sha256": "fddce84bf99f056feeff26f2e267e9a8f45d5666dd4ce9970fa3777aa3bf9864",
+      "decoded_sha256": "4325ff4f36d084fd01b5de247a3ebefa8a6130c224201634ba0c09c5872f0c4c"
+    },
+    {
+      "category": "certificates",
+      "label": "Both 508",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "93fd498b169c7a7bb1f4f1c6e1a63e275e182cef017a8243cdd2f51fe0de56f9",
+      "binary_sha256": "59deebb295533be33c2be359d345b2998ead2719e4a0e469d7a7f867dcee2c12",
+      "decoded_sha256": "be551ca43faa76305c8490ff8e9dc36dbdc79090d692cd9fab905ddfa4ccf7ff"
+    },
+    {
+      "category": "certificates",
+      "label": "Reverse order 508",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "4fbda8f298e2ce547b9a33d47f2bb35be877f01a4ed13233c86f661a5e11e5ec",
+      "binary_sha256": "12d2248cd5a72202ab003b5accb2a51291b0fe9f1853233b9e723ea6fecdeb35",
+      "decoded_sha256": "ce8ca894d067befe393e1c1b989ad31088e5b9d66e02bd13a51b947d287e9184"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer chain 1025",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "4e60362dda0a071e5228a5fe7f63457d299e5dc1693d2011e1183e7ecb3eaa08",
+      "binary_sha256": "94f4d964c8b792527428b0b12cd579934d42fc0b346cca28615167a81d4a0334",
+      "decoded_sha256": "a2f8327e98448a2b9f581190754b611068e2d246395bb48b741f279ff641e9cc"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer chain 1025",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "687d756e06fad6df6eba12cc18cebafad8f8c4b0fd8273b4a823fb0eacd794cd",
+      "binary_sha256": "742d2a8d48e3eb65501422e9e38558b3c7b802c9a0e42c9538884553886a93c0",
+      "decoded_sha256": "379574bc6b001afd6f8414d902efae3720875b007700614ba5d5c7f04c793d2e"
+    },
+    {
+      "category": "certificates",
+      "label": "Both chains 1025",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "7a8812e565b80f334fa3bb6a1d39413cccb1b16740ab164b127b5b86cf1b8fc8",
+      "binary_sha256": "9b2eecc4d2d601a217b1276050c57ad2f2e8bbc2ed2854d9f2cf64f190df5f54",
+      "decoded_sha256": "632c7d87bcc604fc09c5838ffde052b7b050fcbae872b65e90a29549dad62618"
+    },
+    {
+      "category": "certificates",
+      "label": "Legacy and chains 1025",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "cfa46a62ab35f682f7ab1d8594522581236bbf322763c1447c6698035d9634ca",
+      "binary_sha256": "1b2bf92b05b88146d20ecb1c83d90637659de978303aa25da4f906f33724ce6d",
+      "decoded_sha256": "6e040c33c62b736de7bebd79af2e37e7833bd1b164b228276cf42153a6166b7b"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer 1025",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "29e91ec3785717af6c51f4944725a8cd802ea8b027d984f86e236911d5aaaef1",
+      "binary_sha256": "4caec409ea31f459a84685606e428422889db3beb0e7d15b7465a56fceaab7bd",
+      "decoded_sha256": "2a65eae2049113d172dbabc134ae0b9e5fec9812e8c4fffd7e63dc8a9a457812"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer 1025",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "85196b8953170f5952c45243f36d3c53a1b056fb32c7687cc7e5cc85759111ac",
+      "binary_sha256": "8a95513892d98da2b37712d04ea757b5d01dfe2b89fb23a964eb5893460009a6",
+      "decoded_sha256": "3568ddc229c641f8fa529791d615ce9c32e5d22e5d79dedad024a7c2e079cf0c"
+    },
+    {
+      "category": "certificates",
+      "label": "Both 1025",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "a16c377f073f472b7e5e4317925272b55eae00978c29756dd7ac50a2cb004ec5",
+      "binary_sha256": "248f2e1194bfe2a731c2077860e85b05d8bffcaf2e39fbf61034084e1520570c",
+      "decoded_sha256": "d4cb02ef3b153be707229c770ef679f3f3978a7f7254eec1bf6aa06d96e863fb"
+    },
+    {
+      "category": "certificates",
+      "label": "Reverse order 1025",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "a7b16d768550c1c67ce58d28836f7e69224cd35da6be6aae0a9126f5c10f689c",
+      "binary_sha256": "e65455716984e5412fe54103c03f9c05d904812ac64f1013a4c854735b321907",
+      "decoded_sha256": "d95d369cf4155d6bc47340359a721ebbb3cc336c0a81b48ef11ec14efc7813a2"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer chain 2409",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "f0f1cd1d61f9b5df861e3c2527590337952d5569a8150f19aed9e1acef1665eb",
+      "binary_sha256": "1c2dd867edf03a627f014df46a43e1b38cd3e7a81bc376643b43785d0002e344",
+      "decoded_sha256": "8317adfbd0820598c9bb3d04b29da0cf0de6251b5fdbf3a740720e69a5ae345f"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer chain 2409",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "9081a4c275357e61d9c42f35e7f7633e50091b86574457c1ca2da2061bfe5f4d",
+      "binary_sha256": "c2be81504390eceace56547dfe3180395c01a659809be169e6c76554a2cb3848",
+      "decoded_sha256": "b4d094fe8b4a6e7eb975d56c331b2fd11629ff68b3a2109740b6ae761dd8d7b6"
+    },
+    {
+      "category": "certificates",
+      "label": "Both chains 2409",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "f395b67ca0eda99ef10a43ae4d74dea0c3ba6df94b03b20ec01540dce17ca6aa",
+      "binary_sha256": "2a3a980b95d61fc7c4739b197749a4097a7f31cf7275b8463fc9e670dce84aea",
+      "decoded_sha256": "a421f50308abc5145a1a0cfdd23254f8b7e72c55a6ba8c591ed2c7a4b028f54a"
+    },
+    {
+      "category": "certificates",
+      "label": "Legacy and chains 2409",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "8c97ba677c1183ff777ce12ae78422b22ae56cd7ec625d7ed752798f57b9890f",
+      "binary_sha256": "80bac5899e18450ff4950f5f5a916da029e1239386733e0feea07b149a3a469f",
+      "decoded_sha256": "49228f7212ef5d8f5cd61a91b46882b9e5c85d9b410fa7118d0a82267aa30e48"
+    },
+    {
+      "category": "certificates",
+      "label": "Manufacturer 2409",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "d63bd057120dc3d97fde068481cf0a0067f87e9950c765a2e1b69c134a9e8c96",
+      "binary_sha256": "3d1cc423b8d59b3399d757104fbc32c42481e94ebaf5df4d41c64bb209823630",
+      "decoded_sha256": "ac05e0025879eff8b7106854e01c4fb2771a1d0be00a1b2560c4a277a287b87b"
+    },
+    {
+      "category": "certificates",
+      "label": "Co-signer 2409",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "30ba1a15fd5f354700c32ffe25bbeefeba841268350a639316fde12199cb413b",
+      "binary_sha256": "ada08d8e9596731edb436957938719117521ce06ca2f8613ff069c7342a059f4",
+      "decoded_sha256": "c102929124dbf9e98cc9b3478ae809e9d36534bfaf3caa25c32de4f831482353"
+    },
+    {
+      "category": "certificates",
+      "label": "Both 2409",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "bc241cb1904f73384cdef499042bc441f8304e176c9529d395c2387d53ff7b3e",
+      "binary_sha256": "e691422a72673c90d54cd65e8b88cec5ae7958ea64b650f18fc713c1f59981f2",
+      "decoded_sha256": "fcd980234056cd818b7c6fff8757ad1c26845ac726e5529e5a5d6ad39b9d866b"
+    },
+    {
+      "category": "certificates",
+      "label": "Reverse order 2409",
+      "type": "docsis-3.1",
+      "finalized": true,
+      "text_sha256": "dcb3dd8d286d124f71c30dece7bfa639ad1f7cafeb14ce9695d491fec73bca6b",
+      "binary_sha256": "78569959e83c160a09dce5cf287806ac071acd018b554a47ec221cd96b2e490e",
+      "decoded_sha256": "b141d60285ff592ba7a32662eb8415aef07b5e023d6dd4f8ff9d4d76b939008a"
+    },
+    {
+      "category": "packetcable",
+      "label": "PACKETCABLE_1_5 packetcable_digitmap.bin",
+      "type": "packetcable-1.5",
+      "finalized": false,
+      "text_sha256": "bb7b5b4a7b51de54e929361244b9c161f3230ef6d8647249c7b6d9a09f55a8e7",
+      "binary_sha256": "c95f601becd0c946d2b6635fde759b280c3b02d66069e26176f24820325c25a3",
+      "decoded_sha256": "bb7b5b4a7b51de54e929361244b9c161f3230ef6d8647249c7b6d9a09f55a8e7"
+    },
+    {
+      "category": "packetcable",
+      "label": "PACKETCABLE_1_5 PacketCable_TLV64.cm",
+      "type": "packetcable-1.5",
+      "finalized": false,
+      "text_sha256": "084694517729e3dc134036c35986fea3755eec96993a69c26af232f0b9a1fb70",
+      "binary_sha256": "58f5b375528103ff511c66eefe7c98a063ea35d5fcaf59da227280d4fc387bea",
+      "decoded_sha256": "084694517729e3dc134036c35986fea3755eec96993a69c26af232f0b9a1fb70"
+    },
+    {
+      "category": "packetcable",
+      "label": "PACKETCABLE_2_0 packetcable_digitmap.bin",
+      "type": "packetcable-2.0",
+      "finalized": false,
+      "text_sha256": "2928e171d6718096d9a22b625381b3c07b4f9d7ffce9d912983be8fb9c0d6cda",
+      "binary_sha256": "c95f601becd0c946d2b6635fde759b280c3b02d66069e26176f24820325c25a3",
+      "decoded_sha256": "2928e171d6718096d9a22b625381b3c07b4f9d7ffce9d912983be8fb9c0d6cda"
+    },
+    {
+      "category": "packetcable",
+      "label": "PACKETCABLE_2_0 PacketCable_TLV64.cm",
+      "type": "packetcable-2.0",
+      "finalized": false,
+      "text_sha256": "232d331c6bcc5d519c764d61758e33bfdcac0bd30c93ff2795fa15a30cc66c3d",
+      "binary_sha256": "58f5b375528103ff511c66eefe7c98a063ea35d5fcaf59da227280d4fc387bea",
+      "decoded_sha256": "232d331c6bcc5d519c764d61758e33bfdcac0bd30c93ff2795fa15a30cc66c3d"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 ca050203070101",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "b015676dacaa091c06f48a860bc492a19aef25109fb5feadb2c1988d092e0f8d",
+      "binary_sha256": "d2d6677c1d5deab6276a979494df288c51a4be9c440a32387c86aaa65b18bafc",
+      "decoded_sha256": "b015676dacaa091c06f48a860bc492a19aef25109fb5feadb2c1988d092e0f8d"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 ca090207070101f20007",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "bf6b8056a8d29d07791816de9dbe893c029616d8980bb33c82550bee62c2870c",
+      "binary_sha256": "bff3c33ec0551da898ebf95efd496383ae0766b251f2c3ceb5b5d2cc9f809b6a",
+      "decoded_sha256": "bf6b8056a8d29d07791816de9dbe893c029616d8980bb33c82550bee62c2870c"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 1803f201ab",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "a8e7bb580bbb6cb3c2cfa4748aea6d66dccbc38c4736a27bda5cec125924601e",
+      "binary_sha256": "35d5d33ad066deec4ac263be168d17e034280dc54df32ee22ece1a5e8b1ef5ac",
+      "decoded_sha256": "a8e7bb580bbb6cb3c2cfa4748aea6d66dccbc38c4736a27bda5cec125924601e"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 f201ab030101f200f201",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "f546904b83b7f01adfa38883511f34b1a2460adc505e2e58436b1adb4a8d8290",
+      "binary_sha256": "23cf0dbdcad3ec8e1f9b733d179d91a27704cb00a08516a85c0345a54c48f6e3",
+      "decoded_sha256": "f546904b83b7f01adfa38883511f34b1a2460adc505e2e58436b1adb4a8d8290"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 d903fa0100",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "a2ab153455adb977fd7813774ce2dc3d0e74d64eef6ca9996c81743fc2175af4",
+      "binary_sha256": "cdc90991c0420c87b408114855529ef8c96e71f29c6798c463a1507dabab023d",
+      "decoded_sha256": "a2ab153455adb977fd7813774ce2dc3d0e74d64eef6ca9996c81743fc2175af4"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 f2ffabababababababab",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "b7bc185a5c15674814969f0411613492b8303ba36fa209bf74a7741a2b3c4f0b",
+      "binary_sha256": "cc9762c2873778d67b98c94ce8382a4c081bdad97fd31e7449ea483afac765bc",
+      "decoded_sha256": "b7bc185a5c15674814969f0411613492b8303ba36fa209bf74a7741a2b3c4f0b"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 2b0f08030005caf20800",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "042e62b8af055e369879e1539f8ebb958fae2461a692e7717f2357ab33faf025",
+      "binary_sha256": "2cb0f75bc1b79d09d1386117a6d19305c6178c8ed6634229beebf49e05efeb8c",
+      "decoded_sha256": "042e62b8af055e369879e1539f8ebb958fae2461a692e7717f2357ab33faf025"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 2b0e08030005ca0101ab",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "c98b6ab88d47a17bfaef2fc58e21bd9807d8e62e958163482df92661c20f88d3",
+      "binary_sha256": "140289d3a92b8fb612525ee2f609babd9fb77b3a2893f0ee693bf400ba4d677f",
+      "decoded_sha256": "c98b6ab88d47a17bfaef2fc58e21bd9807d8e62e958163482df92661c20f88d3"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 2b080803fffffff201ab",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "e382d6df4945ebe2e201107495bc396c7038bbac522e21c12abcdd81a475084b",
+      "binary_sha256": "6a720c0c5f2b2b48eb647dde58fd6bb1f3d97a34b99b95130e683dcebe807cd1",
+      "decoded_sha256": "e382d6df4945ebe2e201107495bc396c7038bbac522e21c12abcdd81a475084b"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 2b0b0803ffffff010400",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "c5e0ad1494489816b2efeaaf9902125b6d887a741f99838042125583046c252f",
+      "binary_sha256": "7823419c2c548d70872528ccb8eaa8de4c27c745f8ff38939fdf4376fe2e486d",
+      "decoded_sha256": "c5e0ad1494489816b2efeaaf9902125b6d887a741f99838042125583046c252f"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 2b0708030005caf200",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "679e9147524a2639eafbd3cf302c914d084b8d69ffb72df6953f0dbe54527ed0",
+      "binary_sha256": "fc5f6e9b6d3cc20c0a7312963526d6fc7cf266ae5c5be95980d4883ae9c76622",
+      "decoded_sha256": "679e9147524a2639eafbd3cf302c914d084b8d69ffb72df6953f0dbe54527ed0"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 2b0808030005caf201ab",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "13eab9c9c6dd70bee1226f479b5e6424f49c3297f3b3d44571c7b2417362d9b4",
+      "binary_sha256": "59ee168aa54720f923b2519fd23f7e648d793845950ff13ff7b749de37412037",
+      "decoded_sha256": "13eab9c9c6dd70bee1226f479b5e6424f49c3297f3b3d44571c7b2417362d9b4"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 180a2b0808030005caf2",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "f5dbc2c33ce3371b5e1aea16ff6fb238319b329618fe4daee2c437a232970a8c",
+      "binary_sha256": "13c602cda94e0997855ea13c9609270b2bdbbc24e6bac7cd96bac4c4eb7cb401",
+      "decoded_sha256": "f5dbc2c33ce3371b5e1aea16ff6fb238319b329618fe4daee2c437a232970a8c"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-3.1 160a2b0808030005caf2",
+      "type": "docsis-3.1",
+      "finalized": false,
+      "text_sha256": "478936f41693d412c9ba8e88ba33bcb9d2013b1daacfd30ff9785b25d8ea450b",
+      "binary_sha256": "94c93bd3c2c101147241ef055cc14e8dc10b89c4af0f5d2ac715efe99e6976fa",
+      "decoded_sha256": "478936f41693d412c9ba8e88ba33bcb9d2013b1daacfd30ff9785b25d8ea450b"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-4.0 ca050203070101",
+      "type": "docsis-4.0",
+      "finalized": false,
+      "text_sha256": "469c01b5e12709ae653635122e3a511502bb0dc3c7f1f86a03d99be395499651",
+      "binary_sha256": "d2d6677c1d5deab6276a979494df288c51a4be9c440a32387c86aaa65b18bafc",
+      "decoded_sha256": "469c01b5e12709ae653635122e3a511502bb0dc3c7f1f86a03d99be395499651"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-4.0 ca090207070101f20007",
+      "type": "docsis-4.0",
+      "finalized": false,
+      "text_sha256": "5a9b16f19e590e003c05b5f871398ec9be7a5097214a53a773a96648be6f4388",
+      "binary_sha256": "bff3c33ec0551da898ebf95efd496383ae0766b251f2c3ceb5b5d2cc9f809b6a",
+      "decoded_sha256": "5a9b16f19e590e003c05b5f871398ec9be7a5097214a53a773a96648be6f4388"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-4.0 1803f201ab",
+      "type": "docsis-4.0",
+      "finalized": false,
+      "text_sha256": "c9db661dfbe234e904e0c9ffbd530aef01173b0577f06f9d8b088b4fdecf247b",
+      "binary_sha256": "35d5d33ad066deec4ac263be168d17e034280dc54df32ee22ece1a5e8b1ef5ac",
+      "decoded_sha256": "c9db661dfbe234e904e0c9ffbd530aef01173b0577f06f9d8b088b4fdecf247b"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-4.0 f201ab030101f200f201",
+      "type": "docsis-4.0",
+      "finalized": false,
+      "text_sha256": "38d42bf21e700ba27edc5f9ddd1fb4619ee284a6b449078c71b95a31880d4347",
+      "binary_sha256": "23cf0dbdcad3ec8e1f9b733d179d91a27704cb00a08516a85c0345a54c48f6e3",
+      "decoded_sha256": "38d42bf21e700ba27edc5f9ddd1fb4619ee284a6b449078c71b95a31880d4347"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-4.0 d903fa0100",
+      "type": "docsis-4.0",
+      "finalized": false,
+      "text_sha256": "d0676d47ed4ab89ed39540ef57410568473daf46bec823fe4f3bf8fe01c25a2c",
+      "binary_sha256": "cdc90991c0420c87b408114855529ef8c96e71f29c6798c463a1507dabab023d",
+      "decoded_sha256": "d0676d47ed4ab89ed39540ef57410568473daf46bec823fe4f3bf8fe01c25a2c"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-4.0 f2ffabababababababab",
+      "type": "docsis-4.0",
+      "finalized": false,
+      "text_sha256": "1959bc6277bcbcaf604141d381946963c4f89eb646ab1b54fc675476db4a7b82",
+      "binary_sha256": "cc9762c2873778d67b98c94ce8382a4c081bdad97fd31e7449ea483afac765bc",
+      "decoded_sha256": "1959bc6277bcbcaf604141d381946963c4f89eb646ab1b54fc675476db4a7b82"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-4.0 2b0f08030005caf20800",
+      "type": "docsis-4.0",
+      "finalized": false,
+      "text_sha256": "22adc05bace6af09c2cef2b5c44034ed2b347b1130ae49ae96921448cb39b33e",
+      "binary_sha256": "2cb0f75bc1b79d09d1386117a6d19305c6178c8ed6634229beebf49e05efeb8c",
+      "decoded_sha256": "22adc05bace6af09c2cef2b5c44034ed2b347b1130ae49ae96921448cb39b33e"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-4.0 2b0e08030005ca0101ab",
+      "type": "docsis-4.0",
+      "finalized": false,
+      "text_sha256": "b04a3b24478bfd5d99dc81e389d54c83c8ceb59656f18b68772bdd5ef0de6992",
+      "binary_sha256": "140289d3a92b8fb612525ee2f609babd9fb77b3a2893f0ee693bf400ba4d677f",
+      "decoded_sha256": "b04a3b24478bfd5d99dc81e389d54c83c8ceb59656f18b68772bdd5ef0de6992"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-4.0 2b080803fffffff201ab",
+      "type": "docsis-4.0",
+      "finalized": false,
+      "text_sha256": "6e216b45f0c72d84536ea254906b3c67182d9d432ff41a3381a15f3ade864407",
+      "binary_sha256": "6a720c0c5f2b2b48eb647dde58fd6bb1f3d97a34b99b95130e683dcebe807cd1",
+      "decoded_sha256": "6e216b45f0c72d84536ea254906b3c67182d9d432ff41a3381a15f3ade864407"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-4.0 2b0b0803ffffff010400",
+      "type": "docsis-4.0",
+      "finalized": false,
+      "text_sha256": "b8a9ac9c8f9e5d8749860256ed177f638807ce771ec25bd6e0210f2452dec873",
+      "binary_sha256": "7823419c2c548d70872528ccb8eaa8de4c27c745f8ff38939fdf4376fe2e486d",
+      "decoded_sha256": "b8a9ac9c8f9e5d8749860256ed177f638807ce771ec25bd6e0210f2452dec873"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-4.0 2b0708030005caf200",
+      "type": "docsis-4.0",
+      "finalized": false,
+      "text_sha256": "cd6b23c2a86b4f3975959afa3f7afe5eda645703248a248b2db3f622c2d6731f",
+      "binary_sha256": "fc5f6e9b6d3cc20c0a7312963526d6fc7cf266ae5c5be95980d4883ae9c76622",
+      "decoded_sha256": "cd6b23c2a86b4f3975959afa3f7afe5eda645703248a248b2db3f622c2d6731f"
+    },
+    {
+      "category": "vendor",
+      "label": "docsis-4.0 2b0808030005caf201ab",
+      "type": "docsis-4.0",
+      "finalized": false,
+      "text_sha256": "c6f32eb1391cbe12096694fdb4618895bee34e0fc024e0c7b24d0a86ee0da650",
+      "binary_sha256": "59ee168aa54720f923b2519fd23f7e648d793845950ff13ff7b749de37412037",
+      "decoded_sha256": "c6f32eb1391cbe12096694fdb4618895bee34e0fc024e0c7b24d0a86ee0da650"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+com.comcast.oscar.configurationfile.ConfigurationFile resolved
+com.comcast.oscar.configurationfile.ConfigurationFileExport resolved
+com.comcast.oscar.tlv.TlvBuilder resolved
+com.comcast.oscar.tlv.TlvVariableBinding resolved
+com.comcast.oscar.dictionary.TlvDictionary resolved
+org.apache.logging.log4j.core.filter.ThreadContextMapFilter resolved
+JPype 1.7.1 Java (21, 0, 13, 1) all 256 signed byte conversions pass; direct Java importer passes

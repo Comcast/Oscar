@@ -313,3 +313,38 @@ Canonical [ARC registration](../../.foundation.json) retains the original
 [architecture](../architecture.md), [requirements](Requirements.md) and
 [delivery/status checklist](../development/checklist.md). Apply the copied local
 PDE skills and explicit staged-adoption limits before each functional change.
+
+## Optional Python development dependencies
+
+`./install.sh --development` includes JPype1, its packaging dependency and the
+pinned wheel/style tools in `.venv-python-build`. Python dependencies use prebuilt
+wheels (`--only-binary=:all:`); incompatible hosts fail instead of compiling native
+code. Existing Java/Maven builds remain independent of Python. The full development
+installer retains its existing Linux host-tool setup and associated privileges.
+
+For only the project-local Python environment, without host package provisioning:
+
+```bash
+./install.sh --python --development
+./install.sh --python --development --check
+./install.sh --python --development --dry-run
+```
+
+Omit `--development` from the focused profile for runtime dependencies alone.
+Checks and dry runs create no environment or dependency cache and never start Java.
+Python 3.10+ with venv/ensurepip must already be installed for this focused mode.
+An existing environment is reused; only missing/different pinned dependencies are
+installed. No activation or shell-startup edits are made by Python setup.
+
+For offline Python dependency setup, supply an existing compatible binary wheelhouse:
+
+```bash
+./install.sh --python --development --offline --wheelhouse /path/to/wheelhouse
+```
+
+The wheelhouse must include both `python/runtime-requirements.txt` and
+`python/build-requirements.txt` closures for development setup. Offline here applies
+to Python dependencies; it does not make the separate host-tool installer offline.
+See [Python integration](../python.md) and the
+[JPype migration assessment](../development/python/jpype-review.md) for current
+API implementation/acceptance status and remaining hosted validation.

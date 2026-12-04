@@ -1,0 +1,48 @@
+{
+  "executed": true,
+  "exit_code": 1,
+  "tasks": [
+    "JP-T0"
+  ],
+  "command": [
+    "python3",
+    "-c",
+    "from pathlib import Path; import json; w=Path(\".arc/evidence/jpype-baseline-wheel-2026-12-04.log\").read_text(); j=Path(\".arc/evidence/jpype-baseline-regression-2026-12-04.log\").read_text(); assert \"Ran 126 tests\" in w and \"\\nOK\\n\" in w and \"PACKETCABLE_2_0: preserved 79 bytes\" in w; assert \"Failures: 0, Errors: 0, Skipped: 2\" in j; v=json.loads(Path(\"python/tests/fixtures/subprocess-baseline.json\").read_text()); assert len(v[\"cases\"])==98; print(\"Original Java and installed Python baseline verified; 98 exact binary/text reference digests retained; preliminary startup/serial samples retained; full benchmark counts remain JP-T4.\")"
+  ],
+  "environment": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "revision": "85d62bd80193177b19267b40b26a809ba849c14d",
+  "started": "2026-12-04T23:06:12.486748+00:00",
+  "finished": "2026-12-04T23:06:12.924448+00:00",
+  "source": [
+    ".arc/evidence/jpype-baseline-regression-2026-12-04.log",
+    ".arc/evidence/jpype-baseline-wheel-2026-12-04.log",
+    "python/benchmarks/compare.py",
+    "python/tests/fixtures/subprocess-baseline.json"
+  ],
+  "tests": [
+    "python/tests/roundtrip/test_roundtrip.py"
+  ],
+  "files": {
+    ".arc/evidence/jpype-baseline-regression-2026-12-04.log": "9c2561c825b1759197e6b29461b56ed3edf3e684bd5132d1b85471e0cf2c1a34",
+    ".arc/evidence/jpype-baseline-wheel-2026-12-04.log": "fd743d2747aa17e21bb1a3df94b5ad83f55f7ce597d77ebfad571937982b1991",
+    "python/benchmarks/compare.py": "3e6736eea10904d495749fbec16084e962ed56f774a3d46d18dabf3d66ca22c9",
+    "python/tests/fixtures/subprocess-baseline.json": "0e506d42204adaa247f51d7b26d9362ae720d09f341d5678d500ee4c0ba46da0",
+    "python/tests/roundtrip/test_roundtrip.py": "90bfba379a3f324b43ddac6e40d9e3591cdca8aedf386ad54023a114d56c602d"
+  },
+  "task_scopes": {
+    "JP-T0": {
+      "source": [
+        "python/benchmarks/compare.py",
+        "python/tests/fixtures/subprocess-baseline.json",
+        ".arc/evidence/jpype-baseline-regression-2026-12-04.log",
+        ".arc/evidence/jpype-baseline-wheel-2026-12-04.log"
+      ],
+      "tests": [
+        "python/tests/roundtrip/test_roundtrip.py"
+      ],
+      "contract": "c27c18460b4758c8e3d575ace9aebfdbe9a350ed1a5bd5f32baa8bdedc2539cc"
+    }
+  },
+  "output": ".arc/evidence/jpype-baseline-verification-2026-12-04.json.log",
+  "output_sha256": "09a596a85bd2c6b81ed1c4f1519e29c8f5cdb5b6a1f7e3b5bde6b48fad697970"
+}

@@ -705,12 +705,15 @@ Requirements: [PY-R5](wiki/Requirements.md#py-r5), [PY-R6](wiki/Requirements.md#
     "anchor": "py-a1",
     "title": "Python process boundary",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "requirements": [
       "PY-R1",
       "PY-R2",
       "PY-R3"
-    ]
+    ],
+    "successor": "JP-A1",
+    "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+    "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request"
   },
   {
     "id": "PY-A2",
@@ -718,12 +721,15 @@ Requirements: [PY-R5](wiki/Requirements.md#py-r5), [PY-R6](wiki/Requirements.md#
     "anchor": "py-a2",
     "title": "Python package and atomic files",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "requirements": [
       "PY-R2",
       "PY-R3",
       "PY-R4"
-    ]
+    ],
+    "successor": "JP-A2",
+    "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+    "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request"
   },
   {
     "id": "PY-A3",
@@ -731,12 +737,15 @@ Requirements: [PY-R5](wiki/Requirements.md#py-r5), [PY-R6](wiki/Requirements.md#
     "anchor": "py-a3",
     "title": "Distribution and parity",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "requirements": [
       "PY-R5",
       "PY-R6",
       "PY-R7"
-    ]
+    ],
+    "successor": "JP-A3",
+    "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+    "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request"
   }
 ]
 ```
@@ -760,3 +769,166 @@ GOV-A1 also owns .gitattributes: ARC receipts and command logs use -text, so
 checkout line-ending conversion cannot invalidate recorded byte hashes. Raw log
 whitespace is preserved with a narrowly scoped Git whitespace exception. This
 never relaxes handwritten source checks or edits captured output.
+
+## JP-A1
+
+Current approved successor to historical PY-A1. Python applications use OscarCodec
+with independent ConfigType selection; Java stays the sole importer/exporter/compiler.
+Reuse all existing Java configuration owners. Retain the unreleased module helpers
+as compatibility delegates (local artifact users may already use them); class methods
+own the implementation. No signature changes to existing Java consumers or POM.
+A small EmbeddedCodec safety facade, justified by thread-local logging suppression,
+synchronized Java state, DPoE no-loss checks and sanitized failures, invokes the
+existing Java APIs; JPype JClass, constructors, methods and JArray/JByte perform actual
+communication and conversion. Remove Bridge/Protocol only after migration parity.
+Extend codec.py, __init__.py, ConfigurationType.java; create EmbeddedCodec.java.
+Validation: unit/test_api.py, EmbeddedCodecTest.java and roundtrip/test_roundtrip.py.
+
+```mermaid
+classDiagram
+    class OscarCodec {
+        -ConfigType config_type
+        +encode(config_text, shared_secret) bytes
+        +decode(config_data) str
+        +encode_file(input_file, output_file, shared_secret, overwrite) Path
+        +decode_file(input_file, output_file, overwrite) Path
+    }
+    class ConfigType {
+        <<enumeration>>
+    }
+    class JavaRuntime {
+        <<internal singleton>>
+        +ensure_started()
+        +validate_runtime()
+        +resolve_class()
+        +is_started() bool
+    }
+    class JPype {
+        <<external>>
+        +startJVM()
+        +JClass()
+        +JArray()
+    }
+    class EmbeddedCodec {
+        <<minimal safety facade>>
+        +encode() byte[]
+        +decode() String
+    }
+    class OscarJavaAPI {
+        <<existing authoritative owners>>
+    }
+    class OscarError
+    class EncodeError
+    class DecodeError
+    class JavaRuntimeError
+    OscarCodec --> ConfigType
+    OscarCodec --> JavaRuntime
+    JavaRuntime --> JPype
+    JPype --> EmbeddedCodec
+    EmbeddedCodec --> OscarJavaAPI
+    OscarError <|-- EncodeError
+    OscarError <|-- DecodeError
+    OscarError <|-- JavaRuntimeError
+```
+
+Requirements: [JP-R1](wiki/Requirements.md#jp-r1),
+[JP-R2](wiki/Requirements.md#jp-r2), [JP-R5](wiki/Requirements.md#jp-r5).
+
+## JP-A2
+
+Extend runtime.py as internal JavaRuntime manager: lazy initialization under one
+process-wide lock, JPype JVM library discovery with explicit OSCAR_JVM override,
+architecture validation before loading and Java 21/dependency/engine validation.
+Reuse only compatible pre-existing JVMs with the same engine identity, safe isolated
+SNMP cache configured before OSCAR initialization; reject uncertain compatibility.
+Never shut down or restart the JVM. Reject inherited fork state; use spawn/forkserver
+before JVM startup. No process timeouts or safe hard cancellation exist in this model.
+Serialize calls internally and in the Java facade for mutable parser/dictionary/cache
+state; external Java calls bypassing the facade remain caller-owned. Do not change
+global streams or root logging. Suppress OSCAR events for the current operation
+thread only. Reject unsafe logging/cache ownership in application-owned JVMs.
+Secrets are operation arguments only; bounds and redacted Python/Java errors remain.
+Keep existing atomic sibling-write helpers; class file methods call class memory
+methods. Extend types.py/exceptions.py; preserve legacy runtime exception import
+through an alias to JavaRuntimeError. Validation: unit/test_runtime.py,
+integration/test_lifecycle.py, integration/test_engine.py and unit/test_api.py.
+
+Requirements: [JP-R3](wiki/Requirements.md#jp-r3), [JP-R4](wiki/Requirements.md#jp-r4).
+
+## JP-A3
+
+Extend existing wheel tools/metadata, installed tests/examples and CI. Bundle only
+portable Java artifacts; resolve JPype1 separately with compatible prebuilt wheels
+and never silently build native code. Preserve POM version authority and all JARs.
+Capture baseline wheel hash/revision and memory binary/text snapshots before removal;
+benchmarks under python/benchmarks run legacy code only in isolated test workers.
+Measure identical full finalized DOCSIS fixtures at 1,10,100,1000 operations with
+an explicitly recorded bounded caller count and separate cold/first observations,
+parity, cold/first and steady timings, percentiles, throughput and environment.
+Independent Java providers and all 98 parity cases remain unchanged. New lifecycle
+subprocesses are test isolation, never production Java IPC. Hosted OS/release
+execution remains explicitly deferred; preserve staged legacy governance gaps.
+Source: tools/python/, python/pyproject.toml, .github/workflows/ci.yml, benchmarks.
+Validation: installed unit/integration/roundtrip/packaging, examples and Java suite.
+
+Requirements: [JP-R5](wiki/Requirements.md#jp-r5),
+[JP-R6](wiki/Requirements.md#jp-r6), [JP-R7](wiki/Requirements.md#jp-r7).
+
+```arc
+[
+  {
+    "id": "JP-A1",
+    "kind": "architecture",
+    "anchor": "jp-a1",
+    "title": "OscarCodec and direct authoritative Java integration",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "JP-R1",
+      "JP-R2",
+      "JP-R5"
+    ],
+    "predecessors": [
+      "PY-A1"
+    ]
+  },
+  {
+    "id": "JP-A2",
+    "kind": "architecture",
+    "anchor": "jp-a2",
+    "title": "Shared JVM lifecycle, security and atomic files",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "JP-R3",
+      "JP-R4"
+    ],
+    "predecessors": [
+      "PY-A2"
+    ]
+  },
+  {
+    "id": "JP-A3",
+    "kind": "architecture",
+    "anchor": "jp-a3",
+    "title": "JPype distribution, migration evidence and measured performance",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "JP-R5",
+      "JP-R6",
+      "JP-R7"
+    ],
+    "predecessors": [
+      "PY-A3"
+    ]
+  }
+]
+```
+
+### JP-A3 Python development setup owner
+
+Extend install.sh --development to dispatch project-local runtime/build dependency
+setup through tools/python/setup_environment.py. The same helper owns --python
+inspection, binary-only pip and offline wheelhouse support; ordinary Maven builds
+remain independent. Validate with tools/quality/test_python_setup.py under JP-T7.

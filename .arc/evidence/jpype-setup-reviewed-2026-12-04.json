@@ -1,0 +1,54 @@
+{
+  "executed": true,
+  "exit_code": 0,
+  "tasks": [
+    "JP-T7"
+  ],
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/quality",
+    "-p",
+    "test_python_setup.py",
+    "-v"
+  ],
+  "environment": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "revision": "85d62bd80193177b19267b40b26a809ba849c14d",
+  "started": "2026-12-04T23:02:43.455172+00:00",
+  "finished": "2026-12-04T23:02:44.466286+00:00",
+  "source": [
+    "install.sh",
+    "python/build-requirements.txt",
+    "python/runtime-requirements.txt",
+    "tools/python/setup_environment.py"
+  ],
+  "tests": [
+    "tools/quality/test_python_setup.py"
+  ],
+  "files": {
+    "install.sh": "a0d6ad9b6c0830814f99f11d8fc96cec24dd8210239806c36e0633f861c727fc",
+    "python/build-requirements.txt": "5c1b8408cc82a4c07e3517888f0a05aa54354e6a804f612036e918b9fbbefb80",
+    "python/runtime-requirements.txt": "a88e003a2a641f38d48a6ee69cf54d678778ff2723c5e5d9694195c555de6668",
+    "tools/python/setup_environment.py": "a915e3bb1497c6c8b0dde63b49f5e2202ce51d8ec947bd1e6b225363d73c69ab",
+    "tools/quality/test_python_setup.py": "3eda39db94588b397942f844a4872c2433a58f7bf44c5baed324df3e4c84bbbe"
+  },
+  "task_scopes": {
+    "JP-T7": {
+      "source": [
+        "install.sh",
+        "tools/python/setup_environment.py",
+        "python/runtime-requirements.txt",
+        "python/build-requirements.txt"
+      ],
+      "tests": [
+        "tools/quality/test_python_setup.py"
+      ],
+      "contract": "8ea67a068d277f4412e5b5dd2e7c7e7f9876161c2af982a09e06ed78dabe3e81"
+    }
+  },
+  "output": ".arc/evidence/jpype-setup-reviewed-2026-12-04.json.log",
+  "output_sha256": "f81c1dfb514a115b47c11eaf321fb14f406a0e3d29686b2e965ef621e7d28fe5"
+}

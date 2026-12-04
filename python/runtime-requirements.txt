@@ -1,0 +1,4 @@
+# Reproducible validation wheelhouse; package metadata allows reviewed 1.7.x patches.
+# Install/download with --only-binary=:all:; never compile JPype implicitly.
+JPype1==1.7.1
+packaging==26.4

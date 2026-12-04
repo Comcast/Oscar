@@ -94,7 +94,7 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
     "anchor": "py-r1",
     "title": "Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "approved": true,
     "architecture": [
       "PY-A1"
@@ -102,7 +102,10 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
     "tasks": [
       "PY-T1"
     ],
-    "acceptance": "Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python."
+    "acceptance": "Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.",
+    "successor": "JP-R1",
+    "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+    "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request"
   },
   {
     "id": "PY-R2",
@@ -110,7 +113,7 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
     "anchor": "py-r2",
     "title": "The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "approved": true,
     "architecture": [
       "PY-A1",
@@ -119,7 +122,10 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
     "tasks": [
       "PY-T1"
     ],
-    "acceptance": "The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished."
+    "acceptance": "The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.",
+    "successor": "JP-R2",
+    "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+    "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request"
   },
   {
     "id": "PY-R3",
@@ -127,7 +133,7 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
     "anchor": "py-r3",
     "title": "The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "approved": true,
     "architecture": [
       "PY-A1",
@@ -136,7 +142,10 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
     "tasks": [
       "PY-T1"
     ],
-    "acceptance": "The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files."
+    "acceptance": "The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.",
+    "successor": "JP-R3",
+    "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+    "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request"
   },
   {
     "id": "PY-R4",
@@ -144,7 +153,7 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
     "anchor": "py-r4",
     "title": "File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "approved": true,
     "architecture": [
       "PY-A2"
@@ -152,7 +161,10 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
     "tasks": [
       "PY-T1"
     ],
-    "acceptance": "File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure."
+    "acceptance": "File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.",
+    "successor": "JP-R4",
+    "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+    "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request"
   },
   {
     "id": "PY-R5",
@@ -160,7 +172,7 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
     "anchor": "py-r5",
     "title": "All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "approved": true,
     "architecture": [
       "PY-A3"
@@ -168,7 +180,10 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
     "tasks": [
       "PY-T2"
     ],
-    "acceptance": "All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair."
+    "acceptance": "All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.",
+    "successor": "JP-R5",
+    "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+    "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request"
   },
   {
     "id": "PY-R6",
@@ -176,7 +191,7 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
     "anchor": "py-r6",
     "title": "The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "approved": true,
     "architecture": [
       "PY-A3"
@@ -184,7 +199,10 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
     "tasks": [
       "PY-T3"
     ],
-    "acceptance": "The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment."
+    "acceptance": "The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.",
+    "successor": "JP-R6",
+    "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+    "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request"
   },
   {
     "id": "PY-R7",
@@ -192,7 +210,7 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
     "anchor": "py-r7",
     "title": "CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "approved": true,
     "architecture": [
       "PY-A3"
@@ -201,7 +219,10 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
       "PY-T4",
       "PY-T5"
     ],
-    "acceptance": "CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution."
+    "acceptance": "CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.",
+    "successor": "JP-R7",
+    "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+    "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request"
   }
 ]
 ```
@@ -220,3 +241,204 @@ permission to normalize binary comparisons or change existing Java consumers.
 
 Captured ARC data and logs SHALL retain exact bytes through Git checkout; source
 whitespace rules SHALL NOT normalize immutable execution evidence.
+
+## JPype migration requirements
+
+PY-R1 through PY-R7 above are preserved historical contracts, superseded by the
+following user-approved successors. In particular PY-R3 process IPC/timeouts and
+PY-R6 dependency-free Python are deliberately replaced, not silently redefined.
+
+## JP-R1
+
+Python SHALL invoke existing Java APIs through JPype1 without production Java subprocesses or custom JNI; existing Java API, Maven, CLI and packaging contracts SHALL remain compatible and independent of Python.
+
+Architecture: [JP-A1](../architecture.md#jp-a1). Tasks: [JP-T1](../development/checklist.md#jp-t1), [JP-T5](../development/checklist.md#jp-t5).
+
+## JP-R2
+
+OscarCodec SHALL be the primary typed API with instance-local ConfigType, operation-local secrets, native Python return values, all 12 editions, explicit ambiguity and preserved raw/finalized semantics; compatibility helpers SHALL delegate once.
+
+Architecture: [JP-A1](../architecture.md#jp-a1). Tasks: [JP-T1](../development/checklist.md#jp-t1).
+
+## JP-R3
+
+A process-wide synchronized lazy JVM manager SHALL validate JVM library architecture, Java 21+, engine identity and dependencies, reject fork/restart/incompatible existing JVMs, configure an isolated cache before engine loading and never automatically shut down the JVM. Operations SHALL serialize shared Java state, redact failures and suppress only operation-thread OSCAR diagnostics; embedded timeouts SHALL NOT be promised.
+
+Architecture: [JP-A2](../architecture.md#jp-a2). Tasks: [JP-T1](../development/checklist.md#jp-t1), [JP-T2](../development/checklist.md#jp-t2).
+
+## JP-R4
+
+Class file methods SHALL reuse memory methods and preserve bounded input, source-alias rejection, atomic publication, explicit overwrite authorization and existing destinations on failure.
+
+Architecture: [JP-A2](../architecture.md#jp-a2). Tasks: [JP-T1](../development/checklist.md#jp-t1), [JP-T2](../development/checklist.md#jp-t2).
+
+## JP-R5
+
+JPype SHALL match independent Java and original subprocess binaries/text for all 12 cases, two unchanged full-binary iterations and the existing 56 CVC, 4 external PacketCable and 26 vendor cases; lifecycle, byte values, Unicode, errors, concurrency, secret and cache isolation SHALL be tested.
+
+Architecture: [JP-A1](../architecture.md#jp-a1), [JP-A3](../architecture.md#jp-a3). Tasks: [JP-T0](../development/checklist.md#jp-t0), [JP-T2](../development/checklist.md#jp-t2).
+
+## JP-R6
+
+The POM-versioned OSCAR wheel SHALL bundle Java dependencies/notices, declare JPype1 with a reviewed version policy, install using only compatible binary Python dependencies, and pass clean installed tests/examples without a source checkout or compilers.
+
+Architecture: [JP-A3](../architecture.md#jp-a3). Tasks: [JP-T3](../development/checklist.md#jp-t3).
+
+## JP-R7
+
+Reproducible subprocess and JPype benchmarks SHALL measure cold/first and repeated encode/decode/roundtrip counts 1,10,100,1000 with parity and environment/latency/throughput; CI SHALL test the same wheel and matching JVM/Python architectures on supported OSs and retain all Java release assets; unexecuted hosted evidence SHALL remain deferred.
+
+Architecture: [JP-A3](../architecture.md#jp-a3). Tasks: [JP-T4](../development/checklist.md#jp-t4), [JP-T5](../development/checklist.md#jp-t5), [JP-T6](../development/checklist.md#jp-t6).
+
+```arc
+[
+  {
+    "id": "JP-R1",
+    "kind": "requirements",
+    "anchor": "jp-r1",
+    "title": "Python SHALL invoke existing Java APIs through JPype1 without production Java subprocesses or custom JNI; existing Java API, Maven, CLI and packaging contracts SHALL remain compatible and independent of Python.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "JP-A1"
+    ],
+    "tasks": [
+      "JP-T1",
+      "JP-T5"
+    ],
+    "acceptance": "Python SHALL invoke existing Java APIs through JPype1 without production Java subprocesses or custom JNI; existing Java API, Maven, CLI and packaging contracts SHALL remain compatible and independent of Python.",
+    "predecessors": [
+      "PY-R1"
+    ]
+  },
+  {
+    "id": "JP-R2",
+    "kind": "requirements",
+    "anchor": "jp-r2",
+    "title": "OscarCodec SHALL be the primary typed API with instance-local ConfigType, operation-local secrets, native Python return values, all 12 editions, explicit ambiguity and preserved raw/finalized semantics; compatibility helpers SHALL delegate once.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "JP-A1"
+    ],
+    "tasks": [
+      "JP-T1"
+    ],
+    "acceptance": "OscarCodec SHALL be the primary typed API with instance-local ConfigType, operation-local secrets, native Python return values, all 12 editions, explicit ambiguity and preserved raw/finalized semantics; compatibility helpers SHALL delegate once.",
+    "predecessors": [
+      "PY-R2"
+    ]
+  },
+  {
+    "id": "JP-R3",
+    "kind": "requirements",
+    "anchor": "jp-r3",
+    "title": "A process-wide synchronized lazy JVM manager SHALL validate JVM library architecture, Java 21+, engine identity and dependencies, reject fork/restart/incompatible existing JVMs, configure an isolated cache before engine loading and never automatically shut down the JVM. Operations SHALL serialize shared Java state, redact failures and suppress only operation-thread OSCAR diagnostics; embedded timeouts SHALL NOT be promised.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "JP-A2"
+    ],
+    "tasks": [
+      "JP-T1",
+      "JP-T2"
+    ],
+    "acceptance": "A process-wide synchronized lazy JVM manager SHALL validate JVM library architecture, Java 21+, engine identity and dependencies, reject fork/restart/incompatible existing JVMs, configure an isolated cache before engine loading and never automatically shut down the JVM. Operations SHALL serialize shared Java state, redact failures and suppress only operation-thread OSCAR diagnostics; embedded timeouts SHALL NOT be promised.",
+    "predecessors": [
+      "PY-R3"
+    ]
+  },
+  {
+    "id": "JP-R4",
+    "kind": "requirements",
+    "anchor": "jp-r4",
+    "title": "Class file methods SHALL reuse memory methods and preserve bounded input, source-alias rejection, atomic publication, explicit overwrite authorization and existing destinations on failure.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "JP-A2"
+    ],
+    "tasks": [
+      "JP-T1",
+      "JP-T2"
+    ],
+    "acceptance": "Class file methods SHALL reuse memory methods and preserve bounded input, source-alias rejection, atomic publication, explicit overwrite authorization and existing destinations on failure.",
+    "predecessors": [
+      "PY-R4"
+    ]
+  },
+  {
+    "id": "JP-R5",
+    "kind": "requirements",
+    "anchor": "jp-r5",
+    "title": "JPype SHALL match independent Java and original subprocess binaries/text for all 12 cases, two unchanged full-binary iterations and the existing 56 CVC, 4 external PacketCable and 26 vendor cases; lifecycle, byte values, Unicode, errors, concurrency, secret and cache isolation SHALL be tested.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "JP-A1",
+      "JP-A3"
+    ],
+    "tasks": [
+      "JP-T0",
+      "JP-T2"
+    ],
+    "acceptance": "JPype SHALL match independent Java and original subprocess binaries/text for all 12 cases, two unchanged full-binary iterations and the existing 56 CVC, 4 external PacketCable and 26 vendor cases; lifecycle, byte values, Unicode, errors, concurrency, secret and cache isolation SHALL be tested.",
+    "predecessors": [
+      "PY-R5"
+    ]
+  },
+  {
+    "id": "JP-R6",
+    "kind": "requirements",
+    "anchor": "jp-r6",
+    "title": "The POM-versioned OSCAR wheel SHALL bundle Java dependencies/notices, declare JPype1 with a reviewed version policy, install using only compatible binary Python dependencies, and pass clean installed tests/examples without a source checkout or compilers.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "JP-A3"
+    ],
+    "tasks": [
+      "JP-T3",
+      "JP-T7"
+    ],
+    "acceptance": "The POM-versioned OSCAR wheel SHALL bundle Java dependencies/notices, declare JPype1 with a reviewed version policy, install using only compatible binary Python dependencies, and pass clean installed tests/examples without a source checkout or compilers.",
+    "predecessors": [
+      "PY-R6"
+    ]
+  },
+  {
+    "id": "JP-R7",
+    "kind": "requirements",
+    "anchor": "jp-r7",
+    "title": "Reproducible subprocess and JPype benchmarks SHALL measure cold/first and repeated encode/decode/roundtrip counts 1,10,100,1000 with parity and environment/latency/throughput; CI SHALL test the same wheel and matching JVM/Python architectures on supported OSs and retain all Java release assets; unexecuted hosted evidence SHALL remain deferred.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "JP-A3"
+    ],
+    "tasks": [
+      "JP-T4",
+      "JP-T5",
+      "JP-T6"
+    ],
+    "acceptance": "Reproducible subprocess and JPype benchmarks SHALL measure cold/first and repeated encode/decode/roundtrip counts 1,10,100,1000 with parity and environment/latency/throughput; CI SHALL test the same wheel and matching JVM/Python architectures on supported OSs and retain all Java release assets; unexecuted hosted evidence SHALL remain deferred.",
+    "predecessors": [
+      "PY-R7"
+    ]
+  }
+]
+```
+
+### JP-R6 development setup clarification
+
+User steering requires install.sh --development to install JPype1, packaging and
+the optional wheel/style tools in a checkout-local virtual environment. A focused
+--python mode and read-only --check/--dry-run reuse the same setup owner.
+Task: [JP-T7](../development/checklist.md#jp-t7).
