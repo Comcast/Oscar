@@ -6,6 +6,7 @@ package com.comcast.oscar.cli;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.comcast.oscar.compiler.DocsisMicVerifier;
 import com.comcast.oscar.configurationfile.ConfigurationFile;
 import com.comcast.oscar.configurationfile.ConfigurationFileImport;
 import com.comcast.oscar.utilities.Zip;
@@ -26,6 +27,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.CleanupMode;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** CLI argument parsing, on-disk bulk outputs, merge combinations and ZIP interoperability. */
 class BulkCliTest {
@@ -101,10 +104,12 @@ class BulkCliTest {
         "Legacy space-path defect changed; replace with a successful-output regression");
   }
 
-  @Test
-  void compileWithoutKeyReportsMissingSecretWithoutOutput() throws Exception {
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void compileWithoutKeyReportsMissingSecretWithoutOutput(boolean dpoe) throws Exception {
     Path root = Files.createDirectory(temporary.resolve("no-key-compile"));
-    Path input = Files.writeString(root.resolve("docsis.txt"), source(0), StandardCharsets.UTF_8);
+    String text = dpoe ? "DPoE { NetworkAccess 1; }" : source(0);
+    Path input = Files.writeString(root.resolve("docsis.txt"), text, StandardCharsets.UTF_8);
     Path output = root.resolve("docsis.bin");
 
     var result =
@@ -113,8 +118,8 @@ class BulkCliTest {
             "no-key-compile",
             "-c",
             "-s",
-            "d",
-            "3.1",
+            dpoe ? "de" : "d",
+            dpoe ? "2.0" : "3.1",
             "-i",
             input.toString(),
             "-o",
@@ -126,14 +131,61 @@ class BulkCliTest {
     assertFalse(result.log().contains("\tat "), result.log());
   }
 
-  @Test
-  void singleDirectoryMergeUsesSuppliedKey() throws Exception {
+  @ParameterizedTest
+  @ValueSource(strings = {"bare", "missing", "directory", "empty"})
+  void invalidExplicitKeyFailsCleanlyWithoutChangingOutput(String keyCase) throws Exception {
+    Path root = Files.createDirectory(temporary.resolve("invalid-key-" + keyCase));
+    Path input = Files.writeString(root.resolve("docsis.txt"), source(0), StandardCharsets.UTF_8);
+    Path output = root.resolve("docsis.bin");
+    byte[] existingOutput = {11, 22, 33};
+    Files.write(output, existingOutput);
+    Path keyPath = root.resolve("requested.key");
+    String expectedError;
+
+    switch (keyCase) {
+      case "bare" -> expectedError = "Key filename is required after -k";
+      case "missing" -> expectedError = "Key file is not a regular file";
+      case "directory" -> {
+        Files.createDirectory(keyPath);
+        expectedError = "Key file is not a regular file";
+      }
+      case "empty" -> {
+        Files.write(keyPath, new byte[0]);
+        expectedError = "Key file is empty";
+      }
+      default -> throw new IllegalArgumentException("Unknown test case: " + keyCase);
+    }
+
+    var arguments =
+        new ArrayList<>(
+            List.of("-c", "-s", "d", "3.1", "-i", input.toString(), "-o", output.toString(), "-k"));
+    if (!keyCase.equals("bare")) {
+      arguments.add(keyPath.toString());
+    }
+
+    var result = runCli(root, "invalid-key", arguments.toArray(String[]::new));
+
+    assertNotEquals(0, result.exitCode(), result.log());
+    assertTrue(result.log().contains(expectedError), result.log());
+    assertFalse(result.log().contains("\tat "), result.log());
+    assertArrayEquals(existingOutput, Files.readAllBytes(output));
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void singleDirectoryMergeUsesSuppliedKey(boolean binaryInput) throws Exception {
     Path root = Files.createDirectory(temporary.resolve("merge-key"));
     Path input = Files.createDirectory(root.resolve("input"));
     Path output = Files.createDirectory(root.resolve("output"));
     Path key = Files.writeString(root.resolve("lab.key"), LAB_KEY, StandardCharsets.UTF_8);
     String source = source(0);
-    Files.writeString(input.resolve("model.txt"), source, StandardCharsets.UTF_8);
+    String inputName = binaryInput ? "model.bin" : "model.txt";
+    byte[] originalSignedInput = compile(source, "previous-public-lab-key");
+    if (binaryInput) {
+      Files.write(input.resolve(inputName), originalSignedInput);
+    } else {
+      Files.writeString(input.resolve(inputName), source, StandardCharsets.UTF_8);
+    }
 
     var result =
         runCli(
@@ -151,7 +203,25 @@ class BulkCliTest {
             "b");
 
     assertEquals(0, result.exitCode(), result.log());
-    assertArrayEquals(compile(source), Files.readAllBytes(output.resolve("model.txt.cfg")));
+    byte[] actual = Files.readAllBytes(output.resolve(inputName + ".cfg"));
+    assertArrayEquals(compile(source), actual);
+    assertFalse(Arrays.equals(originalSignedInput, actual), "Output must use the new key");
+    // CM-SP-MULPIv3.1-I25-230419, D.1.3 and D.2.1: verify the emitted MICs independently.
+    var verification =
+        DocsisMicVerifier.verify(
+            actual,
+            DocsisMicVerifier.Profile.DOCSIS_31,
+            LAB_KEY.getBytes(StandardCharsets.US_ASCII));
+    assertEquals(DocsisMicVerifier.Status.MATCH, verification.cm());
+    assertEquals(DocsisMicVerifier.Status.MATCH, verification.cmts());
+    assertEquals(
+        DocsisMicVerifier.Status.MISMATCH,
+        DocsisMicVerifier.verify(
+                actual,
+                DocsisMicVerifier.Profile.DOCSIS_31,
+                "previous-public-lab-key".getBytes(StandardCharsets.US_ASCII))
+            .cmts());
+    assertFileCount(output, 1);
   }
 
   private void exercise(int fileCount, int modelCount, int tierCount, boolean record)
@@ -402,10 +472,13 @@ class BulkCliTest {
   }
 
   private static byte[] compile(String source) throws Exception {
+    return compile(source, LAB_KEY);
+  }
+
+  private static byte[] compile(String source, String key) throws Exception {
     var imported = new ConfigurationFileImport(new StringBuilder(source));
     var file =
-        new ConfigurationFile(
-            imported.getConfigurationFileType(), imported.getTlvBuilder(), LAB_KEY);
+        new ConfigurationFile(imported.getConfigurationFileType(), imported.getTlvBuilder(), key);
     file.commit();
     return file.toByteArray();
   }
