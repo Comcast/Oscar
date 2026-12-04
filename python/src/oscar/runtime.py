@@ -18,11 +18,12 @@ import tempfile
 from typing import Any
 
 from .exceptions import ConfigurationError, DecodeError, EncodeError, OscarRuntimeError
-from .types import ConfigType, ErrorCategory, Operation
+from .types import ConfigType, ErrorCategory, Operation, ResponseStatus
 
 # Application allocation policies, not CableLabs format limits. Keep Java Protocol in sync.
 MAX_PAYLOAD_BYTES = 4 * 1024 * 1024
 MAX_FRAME_BYTES = 8 * 1024 * 1024
+MAX_SECRET_CHARACTERS = 65536
 MAGIC = b"OSC1"
 DEFAULT_TIMEOUT_SECONDS = 30.0
 JAVA_MINIMUM_MAJOR = 21
@@ -47,27 +48,20 @@ class RuntimeOptions:
 
     def __post_init__(self) -> None:
         """Reject invalid paths or nonpositive/nonfinite timeout before starting Java."""
-        if (
-            not isinstance(self.java_executable, Path)
-            or not self.java_executable.is_file()
-        ):
-            raise OscarRuntimeError(
-                "Java executable is unavailable; set JAVA_HOME or OSCAR_JAVA"
-            )
+        if not isinstance(self.java_executable, Path) or not self.java_executable.is_file():
+            raise OscarRuntimeError("Java executable is unavailable; set JAVA_HOME or OSCAR_JAVA")
         if not isinstance(self.jar_path, Path) or not self.jar_path.is_file():
-            raise OscarRuntimeError(
-                "OSCAR engine JAR is unavailable; install a complete wheel"
-            )
+            raise OscarRuntimeError("OSCAR engine JAR is unavailable; install a complete wheel")
         if (
             isinstance(self.timeout_seconds, bool)
             or not isinstance(self.timeout_seconds, (int, float))
             or not math.isfinite(self.timeout_seconds)
             or self.timeout_seconds <= 0
         ):
-            raise OscarRuntimeError(
-                "Java timeout must be a finite positive number of seconds"
-            )
-        if self.cache_parent is not None and not self.cache_parent.is_dir():
+            raise OscarRuntimeError("Java timeout must be a finite positive number of seconds")
+        if self.cache_parent is not None and (
+            not isinstance(self.cache_parent, Path) or not self.cache_parent.is_dir()
+        ):
             raise OscarRuntimeError("OSCAR_CACHE_DIR must be an existing directory")
 
     @classmethod
@@ -83,29 +77,19 @@ class RuntimeOptions:
         java = os.environ.get("OSCAR_JAVA")
         if not java and os.environ.get("JAVA_HOME"):
             java = str(
-                Path(os.environ["JAVA_HOME"])
-                / "bin"
-                / ("java.exe" if os.name == "nt" else "java")
+                Path(os.environ["JAVA_HOME"]) / "bin" / ("java.exe" if os.name == "nt" else "java")
             )
         if not java:
             java = shutil.which("java")
         if not java:
-            raise OscarRuntimeError(
-                "Java is unavailable; install Java 21 and configure JAVA_HOME"
-            )
+            raise OscarRuntimeError("Java is unavailable; install Java 21 and configure JAVA_HOME")
         jar = os.environ.get("OSCAR_JAR")
         if not jar:
-            jar = str(
-                importlib.resources.files("oscar").joinpath("_java/oscar-all.jar")
-            )
+            jar = str(importlib.resources.files("oscar").joinpath("_java/oscar-all.jar"))
         try:
-            timeout = float(
-                os.environ.get("OSCAR_TIMEOUT_SECONDS", str(DEFAULT_TIMEOUT_SECONDS))
-            )
+            timeout = float(os.environ.get("OSCAR_TIMEOUT_SECONDS", str(DEFAULT_TIMEOUT_SECONDS)))
         except ValueError:
-            raise OscarRuntimeError(
-                "OSCAR_TIMEOUT_SECONDS must be a positive number"
-            ) from None
+            raise OscarRuntimeError("OSCAR_TIMEOUT_SECONDS must be a positive number") from None
         parent = os.environ.get("OSCAR_CACHE_DIR")
         return cls(
             Path(java).resolve(),
@@ -116,9 +100,7 @@ class RuntimeOptions:
 
 
 def _frame(document: dict[str, object]) -> bytes:
-    payload = json.dumps(document, ensure_ascii=True, separators=(",", ":")).encode(
-        "utf-8"
-    )
+    payload = json.dumps(document, ensure_ascii=True, separators=(",", ":")).encode("utf-8")
     if len(payload) > MAX_FRAME_BYTES:
         raise ConfigurationError("Request exceeds the process-frame allocation limit")
     return MAGIC + struct.pack(">I", len(payload)) + payload
@@ -140,9 +122,7 @@ def _response(data: bytes) -> dict[str, Any]:
         length = struct.unpack(">I", data[4:8])[0]
         if not 0 < length <= MAX_FRAME_BYTES or len(data) != length + 8:
             raise ValueError("Invalid response length")
-        document = json.loads(
-            data[8:].decode("utf-8"), object_pairs_hook=_unique_object
-        )
+        document = json.loads(data[8:].decode("utf-8"), object_pairs_hook=_unique_object)
         if not isinstance(document, dict):
             raise ValueError("Response must be an object")
         return document
@@ -193,14 +173,8 @@ def exchange(
             check=False,
         )
         # Accept both standard Java and OpenJDK version banners; never print the banner.
-        major = re.search(
-            rb'(?:version\s+"|openjdk\s+)(\d+)', version.stdout + version.stderr
-        )
-        if (
-            version.returncode != 0
-            or not major
-            or int(major.group(1)) < JAVA_MINIMUM_MAJOR
-        ):
+        major = re.search(rb'(?:version\s+"|openjdk\s+)(\d+)', version.stdout + version.stderr)
+        if version.returncode != 0 or not major or int(major.group(1)) < JAVA_MINIMUM_MAJOR:
             raise OscarRuntimeError("OSCAR requires Java 21 or newer")
         with tempfile.TemporaryDirectory(
             prefix="oscar-codec-", dir=options.cache_parent
@@ -228,7 +202,11 @@ def exchange(
     except OSError:
         raise OscarRuntimeError("Cannot start the OSCAR Java process") from None
     response = _response(process.stdout)
-    if response.get("status") == "error":
+    try:
+        status = ResponseStatus(response.get("status"))
+    except (ValueError, TypeError):
+        raise OscarRuntimeError("Invalid OSCAR response status") from None
+    if status is ResponseStatus.ERROR:
         try:
             category = ErrorCategory(response["category"])
         except (KeyError, ValueError, TypeError):
@@ -242,10 +220,8 @@ def exchange(
             ErrorCategory.PROTOCOL: OscarRuntimeError,
         }
         # Do not trust or echo a child-supplied diagnostic, even if it looks structured.
-        raise failures[category](
-            "OSCAR " + category.value + " request failed; input withheld"
-        )
-    if response.get("status") != "ok" or process.returncode != 0 or process.stderr:
+        raise failures[category]("OSCAR " + category.value + " request failed; input withheld")
+    if process.returncode != 0 or process.stderr:
         raise OscarRuntimeError("OSCAR Java process failed")
     if operation is Operation.TYPES:
         types = response.get("types")

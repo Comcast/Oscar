@@ -1,0 +1,57 @@
+{
+  "executed": true,
+  "exit_code": 0,
+  "tasks": [
+    "GOV-T1"
+  ],
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/quality",
+    "-p",
+    "test_governance.py",
+    "-v"
+  ],
+  "environment": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "revision": "7d9e68f60aeb8f51a48dde1ab5c5655b62071728",
+  "started": "2026-12-04T22:04:57.552024+00:00",
+  "finished": "2026-12-04T22:04:57.683576+00:00",
+  "source": [
+    ".foundation.json",
+    "AGENTS.md",
+    "dev-scripts/arc/arc.py",
+    "skills/python-coding-style/SKILL.md"
+  ],
+  "tests": [
+    "tools/quality/check_governance.py",
+    "tools/quality/test_governance.py"
+  ],
+  "files": {
+    ".foundation.json": "31278e9e943dfca858b4ee028fd5f326fd530b80a15d3aa2a6fa9bddbdca64d5",
+    "AGENTS.md": "08260d6ea674505a7ffbc7eac87dc8f74ea47d55ed4e0814d6fe3beaab301406",
+    "dev-scripts/arc/arc.py": "7570ede46767cfb15d4cae0ad231a21f7c43be2e12b9fb07587e4d9a8058bff6",
+    "skills/python-coding-style/SKILL.md": "c87f95f6dd00b5285f4ceb264d60afc8e4c9861b8928d0519dee4ea5367be8e5",
+    "tools/quality/check_governance.py": "0ce6dca97f2345314bba2c450e7405b44d3f7afdf790739770439a35159d080a",
+    "tools/quality/test_governance.py": "acdcf33cbde031cf6306f56b01385905e511f79f5c3a53f53ca6221f413bcfd1"
+  },
+  "task_scopes": {
+    "GOV-T1": {
+      "source": [
+        ".foundation.json",
+        "AGENTS.md",
+        "dev-scripts/arc/arc.py",
+        "skills/python-coding-style/SKILL.md"
+      ],
+      "tests": [
+        "tools/quality/check_governance.py",
+        "tools/quality/test_governance.py"
+      ],
+      "contract": "4a847f277f96edf457c3872a72912ba20eea507408b77a1cb03d0c147f37e52b"
+    }
+  },
+  "output": ".arc/evidence/governance-delivery-2026-12-04.json.log",
+  "output_sha256": "f7a3171b8dffacc107fdc94c8d0fff193389167927abf6735cae844986b0cf1c"
+}

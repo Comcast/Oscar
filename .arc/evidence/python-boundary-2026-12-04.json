@@ -1,0 +1,64 @@
+{
+  "executed": true,
+  "exit_code": 0,
+  "tasks": [
+    "PY-T1"
+  ],
+  "command": [
+    "tools/run-all.sh"
+  ],
+  "environment": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "revision": "7d9e68f60aeb8f51a48dde1ab5c5655b62071728",
+  "started": "2026-12-04T21:25:38.859654+00:00",
+  "finished": "2026-12-04T21:27:13.492987+00:00",
+  "source": [
+    "python/src/oscar/__init__.py",
+    "python/src/oscar/codec.py",
+    "python/src/oscar/exceptions.py",
+    "python/src/oscar/runtime.py",
+    "python/src/oscar/types.py",
+    "src/com/comcast/oscar/python/Bridge.java",
+    "src/com/comcast/oscar/python/ConfigurationType.java",
+    "src/com/comcast/oscar/python/Protocol.java"
+  ],
+  "tests": [
+    "python/tests/unit/test_api.py",
+    "python/tests/unit/test_runtime.py",
+    "src/test/java/com/comcast/oscar/python/BridgeTest.java"
+  ],
+  "files": {
+    "python/src/oscar/__init__.py": "ef71649391843c62d7a243886261abd2549f9a3c32f268063ebf6f5c7497f20e",
+    "python/src/oscar/codec.py": "1f6ecd0b4ad4503b643e0244b744caa1e15b90406653d9756536da6520152e91",
+    "python/src/oscar/exceptions.py": "c9c65914ced25c477721d948102f778955569873699018e74bb859a5431a4d8b",
+    "python/src/oscar/runtime.py": "40f116ba8a436e223c9d2e5201b803ebea86bf400187019f6a8454a430dc9c67",
+    "python/src/oscar/types.py": "6bb0dfb51c142cf9541174a01ddfba9dfdaefe4e6980f231016de915391e11b2",
+    "src/com/comcast/oscar/python/Bridge.java": "3079c3b616469ac31e11544e0e4355b6d200d8b0c37f7b2a4c5152e69c1b74c3",
+    "src/com/comcast/oscar/python/ConfigurationType.java": "58d439e72639ff9cffbc4213cfc0dd65ed623b451b14db639f78fde2b6792f0f",
+    "src/com/comcast/oscar/python/Protocol.java": "c6a2db5aeccc1dd237f088d55a4f717779d98c618334f18d60b2462b8583389d",
+    "python/tests/unit/test_api.py": "5cca74cbe98ed3061d13c0a81c5aa222badd784513582c9caa1bc64939290248",
+    "python/tests/unit/test_runtime.py": "d8b31af17697af6713ae1a08afa28b401779a7ea293fe16a5299803650fa98b5",
+    "src/test/java/com/comcast/oscar/python/BridgeTest.java": "7972b438098ee705b11d4d5da2e7219abb84f39967f1d9f1408a1f7ac9b44396"
+  },
+  "task_scopes": {
+    "PY-T1": {
+      "source": [
+        "src/com/comcast/oscar/python/Bridge.java",
+        "src/com/comcast/oscar/python/ConfigurationType.java",
+        "python/src/oscar/codec.py",
+        "python/src/oscar/runtime.py",
+        "python/src/oscar/types.py",
+        "python/src/oscar/exceptions.py",
+        "python/src/oscar/__init__.py",
+        "src/com/comcast/oscar/python/Protocol.java"
+      ],
+      "tests": [
+        "src/test/java/com/comcast/oscar/python/BridgeTest.java",
+        "python/tests/unit/test_api.py",
+        "python/tests/unit/test_runtime.py"
+      ],
+      "contract": "7368392545ae5b3fb3d753de0353264d1aab68bc41b5c47352cfc631c39e15b5"
+    }
+  },
+  "output": ".arc/evidence/python-boundary-2026-12-04.json.log",
+  "output_sha256": "b2808fc7d87e74d368dcad7ebd68b49242cb002bd51177bfaf1a00c7f1856ca8"
+}

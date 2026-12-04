@@ -8,7 +8,7 @@ from pathlib import Path
 import tempfile
 
 from .exceptions import ConfigurationError, DecodeError, EncodeError, FileOperationError
-from .runtime import MAX_PAYLOAD_BYTES, exchange
+from .runtime import MAX_PAYLOAD_BYTES, MAX_SECRET_CHARACTERS, exchange
 from .types import ConfigType, Operation
 
 
@@ -44,16 +44,19 @@ def encode(
         raise ConfigurationError("config_text must be str")
     if shared_secret is not None and not isinstance(shared_secret, str):
         raise ConfigurationError("shared_secret must be str or None")
-    if shared_secret is not None and len(shared_secret) > 65536:
-        raise ConfigurationError("shared_secret exceeds the adapter allocation limit")
+    if shared_secret is not None:
+        if len(shared_secret) > MAX_SECRET_CHARACTERS:
+            raise ConfigurationError("shared_secret exceeds the adapter allocation limit")
+        try:
+            shared_secret.encode("utf-8")
+        except UnicodeError:
+            raise ConfigurationError("shared_secret must be valid Unicode") from None
     try:
         data = config_text.encode("utf-8")
     except UnicodeError:
         raise EncodeError("Configuration text is not valid Unicode") from None
     if not data or len(data) > MAX_PAYLOAD_BYTES:
-        raise EncodeError(
-            "Configuration text is empty or exceeds the adapter allocation limit"
-        )
+        raise EncodeError("Configuration text is empty or exceeds the adapter allocation limit")
     result = exchange(Operation.ENCODE, data, config_type, shared_secret)
     if not isinstance(result, bytes):
         raise EncodeError("Unexpected engine result")
@@ -80,9 +83,7 @@ def decode(config_data: bytes, *, config_type: ConfigType | None = None) -> str:
     if not isinstance(config_data, bytes):
         raise ConfigurationError("config_data must be bytes")
     if not config_data or len(config_data) > MAX_PAYLOAD_BYTES:
-        raise DecodeError(
-            "Configuration binary is empty or exceeds the adapter allocation limit"
-        )
+        raise DecodeError("Configuration binary is empty or exceeds the adapter allocation limit")
     result = exchange(Operation.DECODE, config_data, config_type)
     try:
         if not isinstance(result, bytes):
@@ -92,17 +93,13 @@ def decode(config_data: bytes, *, config_type: ConfigType | None = None) -> str:
         raise DecodeError("Engine returned invalid configuration text") from None
 
 
-def _paths(
-    input_file: str | Path, output_file: str | Path, overwrite: bool
-) -> tuple[Path, Path]:
+def _paths(input_file: str | Path, output_file: str | Path, overwrite: bool) -> tuple[Path, Path]:
     if (
         not isinstance(input_file, (str, Path))
         or not isinstance(output_file, (str, Path))
         or type(overwrite) is not bool
     ):
-        raise FileOperationError(
-            "File paths and an explicit Boolean overwrite policy are required"
-        )
+        raise FileOperationError("File paths and an explicit Boolean overwrite policy are required")
     try:
         source = Path(input_file).resolve(strict=True)
         target = Path(output_file).absolute()
@@ -111,9 +108,7 @@ def _paths(
                 "Source must be a file and destination a regular file location"
             )
         if target.exists() and (source.samefile(target) or not overwrite):
-            raise FileOperationError(
-                "Conflicting source/destination or overwrite not authorized"
-            )
+            raise FileOperationError("Conflicting source/destination or overwrite not authorized")
         return source, target
     except (OSError, RuntimeError):
         raise FileOperationError("Cannot resolve input and output files") from None

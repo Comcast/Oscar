@@ -15,3 +15,8 @@
 /src/test/resources/packetcable-public/*.cm -text
 /src/test/resources/packetcable-public/*.txt -text
 /src/test/resources/packetcable-public/*.conf -text
+
+# ARC receipts/log hashes cover exact captured bytes on every checkout platform.
+/.arc/** -text
+# Retain command output verbatim rather than trimming evidence to satisfy source style.
+/.arc/evidence/*.log whitespace=-blank-at-eol,-blank-at-eof

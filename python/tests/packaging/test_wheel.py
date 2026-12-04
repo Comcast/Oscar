@@ -33,12 +33,13 @@ class WheelTest(unittest.TestCase):
 
     def test_wheel_record_and_engine_are_complete(self) -> None:
         wheel = Path(os.environ["OSCAR_TEST_WHEEL"])
+        self.assertEqual(
+            f"oscar-{importlib.metadata.version('oscar')}-py3-none-any.whl", wheel.name
+        )
         with zipfile.ZipFile(wheel) as archive:
             names = archive.namelist()
             record = next(name for name in names if name.endswith(".dist-info/RECORD"))
-            for name, digest, size in csv.reader(
-                io.StringIO(archive.read(record).decode())
-            ):
+            for name, digest, size in csv.reader(io.StringIO(archive.read(record).decode())):
                 if digest:
                     data = archive.read(name)
                     self.assertEqual(int(size), len(data))
@@ -51,26 +52,17 @@ class WheelTest(unittest.TestCase):
                         .rstrip("="),
                     )
             for required in ("LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.txt"):
-                self.assertTrue(
-                    any(name.endswith(".dist-info/" + required) for name in names)
-                )
+                self.assertTrue(any(name.endswith(".dist-info/" + required) for name in names))
             self.assertFalse(
                 any(
-                    "packetcable-public" in name
-                    or "dev-scripts" in name
-                    or "tests/" in name
+                    "packetcable-public" in name or "dev-scripts" in name or "tests/" in name
                     for name in names
                 )
             )
-            with zipfile.ZipFile(
-                io.BytesIO(archive.read("oscar/_java/oscar-all.jar"))
-            ) as jar:
+            with zipfile.ZipFile(io.BytesIO(archive.read("oscar/_java/oscar-all.jar"))) as jar:
                 self.assertIn("com/comcast/oscar/python/Bridge.class", jar.namelist())
                 self.assertFalse(
-                    any(
-                        name.endswith((".dll", ".so", ".dylib", ".exe"))
-                        for name in jar.namelist()
-                    )
+                    any(name.endswith((".dll", ".so", ".dylib", ".exe")) for name in jar.namelist())
                 )
 
     def test_public_functions_have_annotations_and_contract_docs(self) -> None:

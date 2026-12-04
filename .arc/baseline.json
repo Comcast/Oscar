@@ -422,6 +422,1087 @@
       "status_map": {},
       "actor": "integration-lead",
       "reference": "2026-12-04 user-authorized Python feature and local PDE adoption plan; original historical prose retained with explicit staged gaps"
+    },
+    {
+      "documents": {
+        "architecture": "docs/architecture.md",
+        "requirements": "docs/wiki/Requirements.md",
+        "checklist": "docs/development/checklist.md"
+      },
+      "texts": {
+        "docs/architecture.md": "# OSCAR architecture\n\n## Embedded-device catalogs\n\nStatus: DOCSIS and DOCSIS 4.0 attach the reviewed eRouter subset.\nRegular DOCSIS also attaches OpenCable/eSTB. Selected legacy definitions have moved to shared source catalogs.\neMTA remains subject to verification of its specification and provisioning format.\n\n### Ownership and attachment\n\nBase family catalogs own outer embedded-device containers. Service catalogs own\nrelative child paths. Each base parent definition carries its own `reference`:\n`[202]` references `erouter.json`; regular DOCSIS `[217]` references\n`opencable.json`. All reviewed children are loaded. There is no attachment\narray, selection allowlist or separate profile file.\n\n`reference` is a local filename, not a URL or JSON Schema `$ref`.\nThe service's `parentPath` must match the referencing definition.\nFor example, eRouter `[2,4]` becomes `[202,2,4]`. Base catalogs own applicability.\nDPoE, DPoG and DOCSIS 4.0 require separate applicability decisions. eMTA standalone\nPacketCable provisioning must not be conflated with embedded DOCSIS settings.\n\n```mermaid\nflowchart TD\n    D31[\"docsis.json\"]\n    D40[\"docsis40.json\"]\n    ER[\"erouter.json<br/>parentPath: [202]<br/>Reviewed relative child paths\"]\n    STB[\"opencable.json<br/>parentPath: [217]<br/>Reviewed relative child paths\"]\n    HEX[\"Opaque byte_array definitions<br/>201 ePS, 216 eMTA, 219 eTEA<br/>220 eDVA, 221 eSG\"]\n    LOAD[\"TlvRegistry loader<br/>Validate references and parent paths<br/>Prefix child paths; reject duplicates\"]\n    REG[\"Immutable registry for the selected family<br/>Full paths, names, codecs and bounds\"]\n    API[\"Existing dictionary API<br/>Parser, assembler and disassembler\"]\n\n    D31 -->|\"202 reference\"| ER\n    D40 -->|\"202 reference\"| ER\n    D31 -->|\"217 reference\"| STB\n    D31 -->|\"Defined directly; no reference\"| HEX\n    D31 -->|\"Base definitions\"| LOAD\n    D40 -->|\"Base definitions\"| LOAD\n    ER -->|\"[2,4] becomes [202,2,4]\"| LOAD\n    STB -->|\"[43,8] becomes [217,43,8]\"| LOAD\n    HEX -->|\"Preserve payload bytes; do not decode children\"| LOAD\n    LOAD --> REG\n    REG --> API\n```\n\nEach family is loaded separately; the diagram does not imply that DOCSIS and\nDOCSIS 4.0 definitions are merged. Only regular DOCSIS enables the eSTB reference\nand the five opaque placeholders. Composition resolves definitions, not the\norder of TLV instances in a configuration file.\n\n### Service catalog contract\n\nAll registries use the [common TLV JSON format](tlv-registry-format.md) and\n[JSON Schema](tlv-registry.schema.json), including eRouter and OpenCable.\nDefinitions contain the same `TlvDefinition` fields as DOCSIS: `path`, `name`,\n`codec`, `lengthMin`, `lengthMax`, `lengthBytes`, `supportedVersion`,\n`maxInstances`, and `description`. No separate `kind`/`length` translation exists.\n\nEmbedded catalogs add only a `parentPath` header and relative paths. Their\nentries pass through the same strict deserializer and registry validation.\nDetailed specification notes and deferred definitions live in the corresponding\nskill's `references/tlv-notes.md`, not a second runtime JSON schema. Base\nparent references control activation and family applicability.\n\n### Loader composition and validation\n\nThe loader validates the base catalog and every service before publishing\nan immutable registry. Resolve catalog references only within the configured\ncatalog root; reject traversal, missing files, unsupported schema versions and\nrecursive includes. This initial design permits attachments to base containers,\nnot recursive service-to-service imports.\n\nValidate the attachment is a container, expand relative paths, and reject missing\nparents, duplicate paths, case-insensitive sibling-name collisions, invalid lengths\nand incompatible codecs. No last-definition-wins merging. Unresolved definitions remain in source notes, outside runtime catalogs; a\nmissing referenced catalog is rejected. Declare omitted settings\nrather than claiming full coverage. Composition changes paths and the inherited\nfamily version, not codec names or payload widths.\n\nKeep the public dictionary API based on full numeric paths. Migrate existing\n202 children out of base catalogs atomically with loader activation so definitions\nhave a single active owner. Preserve existing parser names where compatible;\nreport changes such as legacy `202.43.11` versus source-defined `202.11` and provide\nexplicit compatibility/error behavior. Never silently reinterpret an old path.\n\n### Configuration order, integrity and secrets\n\nDefinition lookup order is not configuration instance order. Preserve repeated\ncontainers, children, unknown data and encounter order; B.3 treats successive\n202 containers as successive portions of one eRouter configuration. Do not sort\ninstances during composition, editing or export. Recompute MICs only through the\nexisting configuration integrity pipeline after actual content changes.\n\nSensitivity metadata applies to display/logging, not stored bytes. Parent hex\npreviews must respect sensitive descendants. Synthetic credentials are required\nfor tests and published examples.\n\n### Delivery checklist\n\n- [x] Extract and verify the eRouter I21 source and provenance.\n- [x] Define embedded-service ownership and attachment architecture.\n- [x] Build the relative-path eRouter catalog with source constraints.\n- [x] Allow repeated eRouter parents in both DOCSIS families; verify order and MICs.\n- [x] Add structural and source-boundary catalog regression coverage.\n- [ ] Resolve ambiguous widths, access-view range and OID representation.\n- [x] Implement direct parent-reference composition and fail-fast validation.\n- [x] Remove base-owned service children and document compatibility below.\n- [ ] Verify codecs, parser/export integration and value constraints.\n- [x] Test subset wire bytes, repeated containers and complete-file MIC round trips.\n- [ ] Verify in-memory round trips for every existing family after activation.\n- [x] Add DOCSIS 4.0 user examples for the enabled subset.\n- [ ] Integrate editor-specific applicability and sensitivity metadata.\n- [x] Review OpenCable/eSTB I17 and activate the verified subset beneath 217.\n- [x] Verify eSTB SNMP/vendor encodings and repeated instances.\n- [x] Allow repeated DOCSIS eSTB parents; test order, bytes and MIC round trips.\n- [ ] Validate eSTB provisioning on hardware and device-specific dependencies.\n- [ ] Review eMTA specifications before adding its catalog.\n\n### Enabled eRouter subset\n\nBoth DOCSIS families declare parent 202 with `maxInstances: -1`. eRouter I21\nAnnex B.3, printed p.87 explicitly permits repeated containers and treats their\nchildren as one configuration in encounter order. Child-specific repetition\nrules still apply. `EmbeddedProfileTest` checks this registry contract, independent\nwire bytes, interleaved containers and complete-file MIC round trips for both\nfamilies.\n\nBoth base catalogs attach 202.1, 202.2.1–6, 202.3, 202.10, 202.12, 202.13 and\n202.42, with the 202.2 container owned by eRouter. Both families use the same\nreviewed subset. DPoE is unchanged.\n\n### Compatibility and opaque eSAFE payloads\n\nLegacy unverified DOCSIS definitions 202.43 (including .8/.11), 202.53\n(including .1–.4 and .2.1/.2.2), 202.54 (including .1–.4), and 202.2.7\nare deferred, not copied into the reviewed catalog. Inputs using these settings\nare preserved as opaque `UnknownTLV` instances when their framing is complete.\nTheir semantics remain unverified pending specification/codec review. Standalone 217.8 is removed; the supported VendorID is 217.43.8.\n25.14 MaximumDownstreamLatency is grouped after 25.13 in catalog order.\n\nDOCSIS 201 (ePS), 216 (eMTA), 219 (eTEA), 220 (eDVA), and 221 (eSG)\nare opaque hex payloads, without invented child definitions. Users supply only\npayload bytes; OSCAR writes the outer type and length. Reserved 203–215, 218,\nand 222–231 are not assigned placeholder service names. This does not enable\nthese services in DOCSIS 4.0.\n\nAuthority: MULPI I21 C.3.2 delegates assignments to\n[CM-SP-eDOCSIS-I30-190213 section 5.2.8.1, Table 5](https://account.cablelabs.com/server/alfresco/2cc53697-0e59-4983-a5ae-c08d4ab70136),\nprinted pp.46–47. Each opaque instance is bounded to 254 payload octets;\nchild semantics are not validated. No automatic fragmentation is provided.\n\nD4 uses MULPI I12 Table 117 and C.3.2, p.848, for eSAFE applicability; eRouter\nI21 B.3–B.4 supplies type 202 and child encodings. Variable payloads are bounded\nby one-octet TLV lengths; no automatic fragmentation is introduced. Registry\nmetadata describes value constraints; this change does not add a general\ncross-field/device-behavior validator.\n\n## Configuration text strings\n\nThe ANTLR grammar accepts quoted scalar strings and quoted SNMP values.\n`TlvTextString` owns escape decoding, export quoting and quote-aware comment\nsuppression. This keeps URL punctuation and whitespace out of grammar syntax\nwhile preserving decoded bytes. Generated parser files are regenerated with\nANTLR 4.13.2; they are not edited manually. Quoted-string JUnit tests cover literal\nURL bytes, escapes, nesting, SNMP, malformed input and binary/text round trips.\nThis parser capability is independent of embedded-service catalog activation.\n\n### OpenCable/eSTB coverage\n\n[opencable.json](../res/tlv-registry/opencable.json) attaches beneath 217 in\nregular DOCSIS only. HOST2.1-CFR I17 targets DOCSIS 2.0/3.0 embedded modems;\nno D4 attachment is inferred. The regular OSCAR `Docsis` parser uses its common\nlegacy family (internally named DOCSIS_VER_31); this is not a claim of D3.1 hardware.\n\nAll 34 source definitions are attached: IP mode, prefix validation, notification\nreceivers, SNMP coexistence/access views, VarBind, vendor container/ID and SEB\ncipher bitmap. Legacy standalone 217.8 is removed; the supported VendorID\nis 217.43.8. Opaque vendor child definitions are not\ninvented. Nested `Snmp11` replaces the unusable legacy `SnmpOID` spelling; scalar\nVarBind syntax uses the existing grammar. Vendor data uses nested form, not an\nopaque hexadecimal value on the container. Notification numeric fields now use\ndecimal integers of the specified width (previously raw hexadecimal).\n\nRegular DOCSIS parent 217 has `maxInstances: -1`: eDOCSIS I30 section\n5.2.8.1 permits multiple eSAFE containers and requires forwarding their contents\nin received order. Child-specific repetition rules still apply. Each supported\ncontainer must contain complete child TLVs; automatic fragmentation and\nreassembly of children split across containers remain unsupported.\n\nFor 217, import creates independent instances in encounter order; export walks\nbounded child payloads in wire order and rejects unknown/truncated child data.\nIt reuses the existing scalar codecs. Other families retain their current parsing\nbehavior. The existing D4 duplicate-container rejection is a separate TODO.\n\nSee [OpenCable verification](opencable-verification.md) for\nsource interpretations, test coverage, compatibility changes and the hardware\nacceptance checklist. Historical cipher assignments are encoding facts, not\nrecommendations to enable obsolete TLS suites.\n\n## SNMP VarBind naming and editing contract\n\nWhen adding a specification-backed SNMP VarBind definition, use the OSCAR grammar\nstatement matching its TLV length field: `Snmp11` for the one-byte-length form,\nand `Snmp64` for the two-byte-length form. Length means the outer TLV length\nfield width, not payload size or the SNMP BER length. Preserve the numeric TLV\npath and confirm type/length encoding against the applicable specification;\nnaming does not authorize changing wire types.\n\nThis convention applies to complete SNMP VarBinds (OID, type, value), not bare\nOID-valued settings such as access-view subtrees. Do not rename every `oid`\ncodec entry. New VarBind entries must agree across registry, grammar, parser,\nexporter and UI, including nested parent paths. Avoid ambiguous `SnmpOID`\nVarBind names. Cover independent wire bytes and binary/text round trips.\n\nThe UI presents OID, Type and Value fields for supported VarBind statements.\nValidation must wrap nested statements in their actual registry ancestors before\ncompiling with OSCAR; validating a nested statement at the root is incorrect.\n\n## Complete-file minimum validation\n\nThe user-facing [minimum configuration matrix](minimum-configuration.md) records\nwhich family compilers enforce required settings and which checks remain absent.\nUpdate that guide whenever family minimum-validation behavior changes.\n\n`DocsisMinimumRequirements` owns top-level minimum checks as a public, stateless\nmodule shared by compilers and UI/API callers. It accepts text or binary files\nwith explicit `InputFormat` and `DocsisVersion` enums, or in-memory text/bytes.\nLegacy file-type integers are converted through `DocsisVersion.fromConfigurationFileType`\nat compiler/API boundaries; validation never accepts an ambiguous integer version. Parsing and complete\nassembly precede validation; missing parameters prevent finalization and writing.\nCompilers validate generated integrity fields and End after finalization. Fragment\nimport/export remains available for editor drafts and codec tests.\n\n- [x] Share one minimum validator across regular DOCSIS and DOCSIS 4.0 compilation.\n- [x] Require 3/24/25 before finalization; preserve legacy DOCSIS 1.0 Class of Service.\n- [x] Require 6/7/255 in finalized output; fix inverted legacy presence check.\n- [x] Test text/binary inputs, missing settings, framing and valid shipped profiles.\n- [x] Supply positive/negative examples and complete eRouter lab profiles.\n- [ ] Integrate explicit minimum-validation feedback in OSCAR-UI after dependency update.\n\nSee [minimum validation](docsis-minimum-validation.md) for source boundaries,\nAPI usage and limitations. Requiredness is separate from repetition, fragmentation,\nchild semantics and MIC authentication; this change does not implement those checks.\n\n## Diagnostic logging\n\nLog4j owns level filtering for simple parameterized messages. Expensive hex/JSON\nformatting uses lazy suppliers where practical. Guards remain for diagnostic-only\nloops, database iteration/checked operations and mutable state where unwrapping\nwould change evaluation or side effects. Shared-secret values are not logged.\n\n- [x] Remove redundant guards and route debug-only console output through Log4j.\n- [x] Remove legacy regex-group, parser/export hex, strip-loop and disassembly\n  buffer traces, plus normal-operation stack dumps; preserve matcher state and\n  processing loops.\n- [x] Verify DOCSIS 3.1/4.0 compile/export/recompile bytes with DEBUG on and off.\n\nFollow the [QA logging guidance](../skills/qa-hygiene/SKILL.md#debug-logging).\n\n## Registry-only dictionary access\n\n`TlvDictionary` and `TlvRegistry` own lookup and catalog loading. Dictionary\nidentifiers remain unchanged; their constants now live in `TlvDictionary`.\nThe retired SQL connection/query package, SQL-backed dictionary overload and\ndatabase export/path helpers have been removed. This is an intentional public\nAPI removal during the revamp. Useful examples now use registry lookups;\ndatabase-only demos have been removed.\n\n- [x] Remove database implementation and obsolete setup from examples.\n- [x] Route remaining dictionary references through the JSON registry.\n\n## Data type pattern validation\n\n`DataTypeFormatConversion` shares octet/port fragments and precompiles its patterns.\nIPv6 alternatives bound the number of explicit words, including dotted tails;\ntransport encoders read named captures from a single whole-input match.\nPair/MAC list repetition is possessive to avoid stack growth on large lists.\nMapped IPv6 transports retain 16 address bytes, and accepted MAC separators are\nnormalized before encoding. See [format contracts](data-type-formats.md).\n\n- [x] Document pattern examples and remove the external regex reference.\n- [x] Test range boundaries, malformed inputs, large lists and binary round trips.\n\n## QA enforcement and build identity\n\nThe release number has one owner: the Maven project version. Resource filtering\nis limited to `oscar-build.properties`; registries, MIB data and other resources\nare copied verbatim. `BuildInfo` reads that metadata and fails explicitly when it\nis missing or unfiltered. `Constants.OSCAR_VERSION` remains an API alias rather\nthan an independent literal; callers should rebuild to avoid old inlined constants.\nRelease tooling changes only the POM and applicable documentation. Packaging checks\ncompare both JAR manifests/resources with the POM; JUnit checks runtime banners.\n\n- [x] Centralize the runtime version and test missing/unfiltered metadata.\n- [x] Enforce SPDX headers on changed handwritten Java; test missing headers.\n- [x] Exclude generated ANTLR files from formatting/manual hygiene, not compilation.\n- [x] Complete reviewed datatype/dictionary API banners and remove byte-pair waste.\n- [x] Replace the always-true bit-mask validator with tested complete-byte validation.\n- [ ] Finish repository-wide legacy API documentation and strict compiler lint.\n\nSee [audit findings and limits](qa-hygiene-audit.md).\n\n## One MIC generation path\n\n`DocsisMicFinalizer` owns MIC insertion and End/padding for every DOCSIS compiler\nrevision. `DocsisMicRules` owns ordered legacy coverage and the MD5/HMAC-MD5\nprimitives; generation and `DocsisMicVerifier` share those rules. The verifier\nstill hashes original byte slices, never compiled replacement data. Family\nvalidation stays in the compilers; DPoE uses the shared generation path with its\nhistorical coverage, and DPoG retains its optional unsigned output.\n\nCoverage is explicit: `LEGACY_COMPATIBILITY` preserves OSCAR's existing\nDOCSIS 1.0-3.0/DPoE selection. `DOCSIS_31_AND_40` applies the separately reviewed\nMULPI 3.1 I21 and 4.0 I12 Annex D.2.1 rules. The latter removes legacy types 4/26\nand adds type 59 after type 20. This refactor does not certify the historical\nprofile against older specifications. There is one base ordering plus these\nexplicit differences, not independently maintained duplicate lists.\n\n`DocsisTlvTypes` owns primitive compile-time wire identifiers. MIC coverage lists\nuse those names throughout; the original boxed `Constants` fields are compatibility\naliases. The identifier owner never depends on MIC rules, avoiding circular class\ninitialization. `TlvRegistry` owns named family identifiers used by compiler,\nminimum-validation, dictionary and MIC profile selection; those callers do not\nrepeat catalog-name string literals. Tests check alias values and both initialization orders.\n\nThe old public MIC list remains a deprecated immutable alias; `getCmMIC(byte[])`\nremains a compatibility delegate. Callers can no longer mutate the global list.\nStandard MIC compilation retains parameter order; the existing extended-MIC\nordering behavior is unchanged. Complete output has one End byte and only the\nzero padding needed for four-byte alignment. All string keys use UTF-8.\n\n- [x] Remove duplicate compiler digest, stripping and trailer code.\n- [x] Share selection and cryptographic primitives with verification.\n- [x] Keep legacy/current coverage explicit and preserve public entry points.\n- [x] Test independent digest inputs for all six DOCSIS revisions and repeated TLVs.\n- [x] Retain explicit/implicit HMAC-MD5 and MMH regression coverage.\n\nSee [MIC API and compatibility notes](mic-verification.md#shared-generation-and-compatibility).\n\n## Valueless text-template TLVs\n\nA recognized valueless placeholder such as `NetworkAccess;` is accepted as\nreference-template syntax. `TlvConfigurationFileParser.enterEmptyTLV()` validates\nthe name without assigning a value; the placeholder contributes no encoded TLV\nto binary output. Unknown names are still errors. An explicit value such as\n`NetworkAccess 0;` is not a placeholder and is encoded normally. This rule does\nnot classify an explicitly quoted empty string as an absent value; its handling\nbelongs to the relevant datatype and length constraints.\n\nParsing a template does not establish a complete configuration. If a required\nTLV remains valueless, it is absent from the assembled binary and applicable\ncomplete-file minimum validation can reject finalization. Keep fragment/template\nparsing separate from those checks; do not silently supply deployment defaults.\n\n## Configuration text export\n\n`ConfigurationFileExport` separates input/family selection, ordered decoding and\ncertificate-fragment assembly, syntax rendering, catalog help, and file writing.\nInput adapters share initialization. One append buffer renders the body; shared\nleaf/SNMP/annotation helpers preserve values and paths. `PrettyPrint` remains the\nowner of final indentation and empty-template-container removal. Public overloads\nand per-instance option persistence remain compatible.\n`TemplateBannerLevel` independently controls the leading comment: `FULL` is the\ncompatible default, `SPDX` retains copyright/license, and `SPDX_AUTHOR` adds\nattribution; `DISABLE` omits the leading banner entirely. The exporter setter applies to subsequent text and file exports;\nTLV selection, annotations, and binary encoding are unaffected.\n\n- [x] Replace loop string concatenation and repeated constructor setup.\n- [x] Document rendering stages, public contracts and shared immutable BER names.\n- [x] Preserve exact body formatting with fixed pre-refactor fixtures.\n- [x] Keep binary round trips and all-family template coverage as regression gates.\n- [x] Bound definition lookup and reject incomplete rendering; report write failures.\n\nSee [text export](text-export.md) for the output and error contracts.\n\n### Raw SNMP builder encoding\n\nThe three OID-based `TlvBuilder.add` overloads share one VarBind encoder.\nThe caller selects Snmp11 (one length byte) or Snmp64 (two length bytes);\nshort Snmp64 values retain the leading zero length byte. Limits apply to the\ncomplete BER payload, including the OID and BER headers, not string characters.\nSnmp11's 255-byte VarBind limit follows CM-SP-MULPIv3.1-I21-201020,\nC.1.2.5, printed pp. 617–618. Snmp64 uses the existing PacketCable two-byte\nwire contract; this does not make type 64 a DOCSIS SNMP definition.\n\nInvalid inputs and oversized payloads throw `IllegalArgumentException` without\nchanging bytes or metadata. No automatic type promotion or fragmentation occurs.\nSNMP4J encodes the VarBind directly, avoiding BERService's value logging on this\nAPI path. Counter64 accepts the raw unsigned 64-bit pattern in a Java long;\nInteger32 and unsigned 32-bit values are range-checked before conversion.\n\n`TlvBuilderSnmpTest` locks down fixed headers, all three overloads, full BER\nlength boundaries, multibyte text, numeric types and failure atomicity. Its first\nnine cases reproduced eight failures before the fix. An independent literal\nSnmp64 fixture protects against using the same encoder as the sole test oracle.\n\n## CI and release gate\n\nA single `ci.yml` pipeline runs CodeQL before the supported OS matrix. Branch\npushes validate only. Version tags matching the POM publish JARs and checksums\nonly after every OS passes. Manual publication requests use the same gate.\nSee [development workflow](wiki/development.md#codeql-before-ci-and-release-builds)\nfor the matrix, permissions, recovery procedure and flow diagram.\n\n## ZIP utility dependency\n\n`utilities.Zip` uses OpenJDK `java.util.zip`; Zip4j is no longer a runtime\nor build dependency. The two existing `ZipFile` signatures remain available:\nthe single-entry overload uses the given archive filename, while the map\noverload appends `.zip` to its base name. Both add/replace entries while keeping\nunrelated existing entries. Empty maps do nothing. Entry separators use `/`.\n\nThe utility writes one complete temporary archive, closes it, then replaces the\ndestination (atomic move when supported). Failed archive construction preserves\nthe destination and removes the temporary file. Existing ordinary STORED and\nDEFLATED entries and archive comments are preserved; new entries use DEFLATE.\nThe legacy void methods log I/O failures rather than returning a success flag.\n\nThere is still no ZIP option in the bulk CLI. `ConfigurationFile.writeToZip()`\nremains a deprecated no-op solely for compatibility; its historical `true`\nreturn does not indicate that an archive was created. Its dead Zip4j helpers\nwere removed. OSCAR-UI has no source callers of either ZIP API.\n\n`ZipTest` covers entry bytes, names, empty entries/maps, append/replacement,\nSTORED entries, comments, failed updates and temporary cleanup. The opt-in\n[10,000-entry comparison](benchmarks/jdk-zip/README.md) records timings before\nand after replacing Zip4j.\n\n## Build toolchain security\n\nLocal checks, the installer, release tooling and CI use the checked-in Apache\nMaven Wrapper. Its distribution URL and SHA-256 in\n`.mvn/wrapper/maven-wrapper.properties` own the Maven pin. Wrapper downloads stay\nin the user cache; system Maven and user credentials are not replaced. Use\n`./mvnw` on Unix and `./mvnw.cmd` in Windows PowerShell.\n\nThe POM pins lifecycle plugins, including Clean, Resources, Install and Deploy,\ninstead of inheriting Maven's defaults. Dependency inspection is also\npinned. Clean, Resources, Shade and AntRun temporarily override Plexus Utils\nfor CVE-2025-67030. The inspection plugin overrides BeanUtils for CVE-2025-48734;\nremove those overrides only after upstream plugins resolve\npatched versions and a fresh scan confirms them. Build-plugin dependencies are\nseparate from application dependencies and are not included in the OSCAR JAR.\n\nAudit both resolved dependency trees and the plugin libraries actually loaded\nby the pinned Maven. Advisory matches require reachability review; no matches\nare not proof that a build or application has no vulnerabilities. Installation and\ndeployment are separate from ordinary package/test checks. The unused Maven Site\nlifecycle is disabled in `.mvn/jvm.config`, avoiding its obsolete server stack;\nOSCAR documentation and wiki tooling do not use it. Re-enabling Site requires a\nseparate dependency review.\n\nThe 2026-10-22 OSV audit found no advisory matches across 164 distinct Maven\ncoordinates from application/test dependencies, active plugin dependency graphs,\nobserved package-time plugin class realms and the Maven distribution's embedded\nPOM metadata. This is a point-in-time inventory check, not an exploitability\nassessment or a guarantee of security. Windows/macOS execution remains CI work.\n\n`dependency:resolve-plugins` also inventories the unused Site plugin. Its\ndependencies still have advisory matches; do not report those as fixed. For the\nactive-build inventory, use\n`./mvnw dependency:resolve-plugins -DexcludeArtifactIds=maven-site-plugin`.\nConfirm Site is absent from the effective build plugins and `./mvnw site` rejects\nthe disabled lifecycle before excluding it. Explicit plugin-goal invocation is\nstill possible: this setting is not a plugin execution sandbox. See the\n[Maven release notes](https://maven.apache.org/docs/3.10.0/release-notes.html)\nfor the lifecycle property.\n\n### Monthly dependency monitoring\n\n`dependency-security.yml` runs on the default branch at 08:23 UTC on the first\nday of each month, or manually through Actions. It does not run on pushes or PRs\nand does not gate release publication. One Ubuntu runner invokes\n`tools/quality/dependency-security.py` with the pinned Maven wrapper.\n\nThe scan queries OSV for all resolved application/test dependencies and Maven\nplugins with their transitive dependencies. It excludes the unused Site plugin\nonly when absent from the effective build plugins; if Site is re-enabled, its\ndependencies are included. This scheduled scope does not inspect Maven's own\ndistribution, dynamically loaded plugin libraries, JDK/OS packages, or GitHub\nActions. It supplements CodeQL and Dependabot rather than replacing them.\n\nAny advisory match fails the job for review; an API or resolution error also\nfails instead of reporting a clean scan. OSV pagination is consumed completely.\nOnly public Maven coordinates are sent to OSV. Reports under\n`target/security-audit/` identify affected coordinates and advisory IDs; CI\nretains the summary and JSON report for 35 days. The README badge reflects the\nlatest workflow outcome, not a guarantee of security or a scan of every commit.\n\n## Recoverable text formatting diagnostics\n\n`TextLinter` owns read-only syntax and SNMP value-format lint, exposed independently\nof the compilers through immutable `TextLintReport` results. CLI and future\nOSCAR-UI integrations share this API; neither should duplicate datatype rules.\nSee [text lint API and recovery](text-lint.md) for coordinates, limits, CLI usage,\nexamples and validation scope.\n\nThe generated ANTLR lexer and parser remain the syntax authority. A collecting\nerror listener allows default parser recovery within bounded statements. A\nregression-tested boundary adapter prevents the legacy wildcard SNMP OID rule\nfrom absorbing subsequent valid TLVs, and resumes after malformed quoted lines.\nGenerated parser sources and compilation entry points are unchanged. Unexpected\nJava errors propagate; only expected input problems become lint diagnostics.\n\nDiagnostics carry stable categories, severity, source ranges and lexical TLV\nancestry. Offsets use zero-based UTF-16 with exclusive ends; lines and columns\nare one-based. An editor must associate each immutable report with its exact\nbuffer revision. Lint may skip damaged regions and must never emit a partial\nbinary or claim complete configuration conformance. Limits and invalid wrappers\nare reported as incomplete scans. Compilation and final-file validation remain\nseparate operations.\n\n## DOCSIS 3.1 I25 catalog and container ownership\n\nManufacturer and co-signer CVC chains (81/82) use the existing\n`multi_tlv_byte_array` registry codec. Binary export joins successive fragments;\ntext import emits 254-byte fragments. A chain remains one logical registry\ninstance. Transport preservation does not validate certificate trust or MICs.\n\nSNMP coexistence (53) permits repeated top-level entries and repeated 53.2\naddress-access containers. The parser creates independent container instances\nfrom immutable templates; the decoder bounds child traversal to each instance.\nThe same mechanism applies to every DOCSIS container, including repeated ASF\nmatching criteria and Enhanced HQoS constituents. Registry structure drives this\nbehavior rather than a hard-coded list of special top-level types. IPv4 and IPv6\nrows retain their values and wire order. Other file families retain their own\nparsing rules.\n\nThe DOCSIS catalog edition is `CM-SP-MULPIv3.1-I25-230419`; its source hash\nidentifies the bundled I25 text. I21 remains available for historical citations.\nNew configuration entries include DUT filtering, UNI control, diplexer settings,\nAQM/low-latency/HQoS, light sleep, and DOCSIS SYNC. TLV 88 is an opaque HEX\npayload: the referenced LLX I02 does not publish its child numbers. Do not invent\nchild definitions. Reserved DOCSIS 4.0 and REG-only additions are excluded.\n\nSee the\n[coverage audit](../skills/oscar-docsis-31-config-tlvs/references/coverage-audit.md)\nfor implemented paths, delegated specifications, and compatibility\nlimits. Registry presence and successful round trips do not prove complete\nspecification coverage.\n\n## Vendor-scoped DOCSIS extension data\n\nDOCSIS TLV 43 is scoped by its first child, VendorId (type 8, length 3).\nMULPI 3.1 I25 C.1.1.18, printed p. 600, and C.1.1.18.2, p. 607,\npermit repeated containers and vendor-defined child meanings. MULPI 4.0 I12\nC.1.1.18, pp. 698–699, uses the same VendorId selection rule.\n\n`DocsisVendorExtension` owns the shared instance checks. For VendorId `FFFFFF`,\nthe decoder uses known general-extension definitions and preserves unknown children\nas hex. For any other VendorId, all children other than VendorId are opaque;\nstandard child numbers must not imply standard meanings. No vendor-specific\ncatalog is currently registered. Missing, malformed or duplicate VendorId fields,\ntruncated child framing, and overlong assembled containers are rejected.\n\n### Unknown DOCSIS fields\n\nDOCSIS 3.1 and 4.0 preserve structurally complete unknown fields at the root or\ninside known containers. The instance name is always `UnknownTLV`; its numeric\n`Type`, `ParentTypeList`, `byte_array` codec and hexadecimal `Value` remain separate\nmetadata. Shared registries are unchanged. Unknown contents are opaque, not\nrecursively guessed or declared specification-compliant.\n\n```text\nDocsis {\n    eRouterConfig {\n        TR-069ManagementServer {\n            UnknownTLV 7 \"01\";\n        }\n    }\n    UnknownTLV 242 \"00:01:02\";\n}\n```\n\nThis illustrates syntax, not a complete provisioning profile. The numeric type is\nrequired to reconstruct the wire bytes. `UnknownTLV 242 \"\";` preserves a zero-length\nfield. Previous suffixed input names remain readable, but exports use the generic\nname with a separate decimal type. Known identifiers cannot be disguised as raw\nfields outside vendor-specific scope. VendorId-first and duplicate checks remain.\nUnknown framing assumes one length octet; malformed/truncated input still fails.\nByte order, duplicates and payload bytes must survive binary/text/binary round trips.\nPreservation does not authenticate MICs or validate unknown field semantics.\n\n`ConfigurationFileExport.getTopLevelTLVJSON()` exposes opaque instance metadata.\nClients must use instance type/path metadata instead of requiring a registry entry,\nand handle the separate type operand in `UnknownTLV` text. The ANTLR grammar owns\nthis syntax; generated parser files are regenerated, never manually patched.\n`VendorExtensionRoundTripTest` covers nested/root unknown fields, vendor scope,\nzero-length and repeated payloads, and malformed data. ACS Override 202.2.7 remains\nunverified because eRouter I21 B.4.3.7 specifies length N; its bytes are preserved.\n\nThe disassembler reads files completely before decoding and fails construction on\nunreadable input. Diagnostics use Log4j without dumping provisioning payloads;\npublic compatibility signatures remain unchanged. `TlvDisassembleFileTest` covers\nthe read failure and unchanged-input behavior.\n\n\n## PacketCable version profiles and embedded boundaries\n\nPacketCable 1.5/2.0 share `res/tlv-registry/packetcable.json` and its codecs.\n`PacketCableVersion` is the protocol selector. The public\n`TlvRegistry.forPacketCable(version)` API exposes edition-specific metadata:\n1.5 excludes 38.8; 2.0 includes it. Existing `forFamily(\"packetcable\")` exposes\nthe compatibility union, so clients needing edition accuracy must use the typed\nAPI. PacketCable 1.0 remains a legacy compatibility route, not newly certified.\nText headers and explicit export types select the profile. Automatic binary\nidentification cannot reliably choose a PacketCable edition.\n\nType 38 is a composite with independent repeated receivers. Type 43 is opaque\nHEX, including its inner sub-TLV headers. This preserves arbitrary vendor data\nwithout introducing dynamic vendor definitions into the global registry.\n`PacketCablePayloadValidation` checks standalone fragment framing and 2.0 ASCII\nOUI encoding on text assembly and explicit binary export. It is a reusable API;\nit does not validate mandatory MIB objects or authenticate a provisioning file.\n\nStandalone files have 254 start/end markers. DOCSIS 216 (eMTA) and 220 (eDVA)\nare separate eSAFE envelopes and remain opaque; no catalog reference attaches\nthe standalone registry. eDOCSIS permits repeated envelopes with ordered\nforwarding but delegates payload encoding to each service specification. Never\ninfer that an embedded device consumes its whole standalone file inside one TLV.\nSee the [PacketCable source map](../skills/oscar-packetcable-config-tlvs/references/source-map.md)\nfor exact sections, source hashes, coverage and outstanding semantic checks.\n\n\n## Registry source edition notation\n\nA registry's `edition` identifies the specification issue(s) from which its\nreviewed definitions derive, separately from the OSCAR release version. For a\nsingle source, use its complete specification identifier. For multiple sources,\njoin complete identifiers with exactly ` + ` (space, plus, space):\n\n```json\n\"edition\": \"PKT-SP-PROV1.5-C01-191120 + PKT-SP-EUE-PROV-C01-140314\"\n```\n\nUse ` + ` consistently, rather than mixing it with `|`. Preserve the individual\nidentifiers so API/UI consumers, including About, can display each source\nseparately. The combined string records provenance; it does not select a runtime\nprotocol profile or claim complete compliance with every listed specification.\nKeep source hashes and per-definition applicability in the corresponding source\nmanifest and coverage notes. This notation does not change the existing single\n`sourceSha256` field into a hash of all listed sources.\n\n## Deferred numeric presentation of short byte arrays\n\nTrack the proposed optional decimal representation for verified numeric byte-array\nTLVs of one through four bytes in the [text-export TODO](text-export.md#todo-optional-numeric-display-for-short-byte-arrays).\nThis may require registry presentation metadata shared by CLI and UI consumers.\nCanonical hex encoding remains unchanged until display-only versus reimportable\nsyntax, signedness, width and byte order are explicitly defined and tested.\n\n## Deferred digit-map editing and validation support\n\nThe [digit-map TODO](text-lint.md#todo-digit-map-text-validation-and-editing-api)\ntracks specification-based text validation and reusable extraction/replacement\nAPIs. OSCAR owns dialect-aware diagnostics and SNMP encoding; OSCAR-UI owns the\nnotepad-style editor and companion-file save workflow. Validation must be\nread-only and distinguish dial-plan syntax from provisioning/device acceptance.\n\n\n## GOV-A1\n\nLocal governance. Generic standards and original ARC records remain project-local. PDE is reviewed read-only at cf8273f985c7512f008db0ea6977d42800b51e13; copied standards have explicit provenance. Preserve all original protocol/architecture/history sections. Source: .foundation.json, dev-scripts/arc/, skills/. Validation: tools/quality/check_governance.py and test_governance.py.\n\nRequirements: [GOV-R1](wiki/Requirements.md#gov-r1).\n\n\n## PY-A1\n\nPython process boundary. Create src/com/comcast/oscar/python/{Bridge,ConfigurationType,Protocol}.java. Reuse ConfigurationFileImport, ConfigurationFileExport, ConfigurationFile, TlvBuilder, TlvVariableBinding and TlvDictionary. Reject the legacy CLI: file-only I/O, banners, mutable command state and key-path parsing cannot meet this contract. No existing Java public API signatures, coordinates, codecs or CLI behavior change. Python never owns configuration algorithms.\n\nRequirements: [PY-R1](wiki/Requirements.md#py-r1), [PY-R2](wiki/Requirements.md#py-r2), [PY-R3](wiki/Requirements.md#py-r3).\n\n\n## PY-A2\n\nPython package and atomic files. Create python/src/oscar/{codec,runtime,types,exceptions,__init__}.py. Public encode/decode and encode_file/decode_file signatures match the request. ConfigType is a typed enum with stable string wire names validated against Java constants. RuntimeOptions is an immutable validated record; Operation is a closed enum. Reject primitive edition selectors. Decode requires an explicit type; encode detects only unique headers. Docsis and DPoE shared headers require an explicit edition. No secret means import-only bytes, without complete-file validation or generated integrity. A supplied secret invokes existing commit/finalization (including PacketCable hashes and DPoG validation); empty signing secrets are rejected by existing rules. No text repair or codec duplication. Atomic sibling writes use exclusive publication unless overwrite=True; aliases of input are rejected.\n\nRequirements: [PY-R2](wiki/Requirements.md#py-r2), [PY-R3](wiki/Requirements.md#py-r3), [PY-R4](wiki/Requirements.md#py-r4).\n\n\n## PY-A3\n\nDistribution and parity. Create tools/python/{build_wheel,validate}.py, python/pyproject.toml, examples and unittest categories. Wheel bundles the shaded JAR and dependency licenses, uses the POM version, and requires Java 21 and Python 3.10+. Maven remains usable without Python. A Java test-only reference generator independently reuses the original 12-case and 56-case synthetic providers; Python uses those exact vectors and two iterations. Public PacketCable fixture provenance/hashes remain unchanged. Existing cross-platform jobs install and test the same wheel, and release attaches it alongside existing JARs. Hosted execution remains unverified until actually run.\n\nRequirements: [PY-R5](wiki/Requirements.md#py-r5), [PY-R6](wiki/Requirements.md#py-r6), [PY-R7](wiki/Requirements.md#py-r7).\n\n```arc\n[\n  {\n    \"id\": \"GOV-A1\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"gov-a1\",\n    \"title\": \"Local governance\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"requirements\": [\n      \"GOV-R1\"\n    ]\n  },\n  {\n    \"id\": \"PY-A1\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"py-a1\",\n    \"title\": \"Python process boundary\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"requirements\": [\n      \"PY-R1\",\n      \"PY-R2\",\n      \"PY-R3\"\n    ]\n  },\n  {\n    \"id\": \"PY-A2\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"py-a2\",\n    \"title\": \"Python package and atomic files\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"requirements\": [\n      \"PY-R2\",\n      \"PY-R3\",\n      \"PY-R4\"\n    ]\n  },\n  {\n    \"id\": \"PY-A3\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"py-a3\",\n    \"title\": \"Distribution and parity\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"requirements\": [\n      \"PY-R5\",\n      \"PY-R6\",\n      \"PY-R7\"\n    ]\n  }\n]\n```\n\n\n### DPoE loss-guard correspondence\n\nUnder PY-A1, DPoECompiler retains its inherited DocsisCompiler envelope. The\nprocess adapter reuses ConfigurationFile.stripFinalize's legacy DOCSIS-envelope\noperation solely to compare pre/post-export parameter bytes. Actual processing\ncontinues to select DPoE; no existing Java API is changed. This distinguishes\nordinary terminal padding from discarded unknown parameters. The regression\ncompares complete encoded binaries, including all MICs and finalization bytes.\nThe single registered project validation owner is tools/run-all.sh, which invokes\nARC/link checks and the Java/Python source boundary checks. Maven remains Java-only.\n",
+        "docs/wiki/Requirements.md": "# Requirements\n\n## Runtime\n- Java 21 (JRE/JDK)\n\n## Build\n- Maven 3.9+\n\n## Platforms\n- Linux (primary)\n- CI targets Ubuntu 22.04, 24.04, and 26.04 LTS\n\n## Optional\n- Net-SNMP (`snmptranslate`) for dotted/textual OID translation support\n- See [NetSNMP](./NetSNMP.md)\n\n\n## GOV-R1\n\nEvery functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.\n\nArchitecture: [GOV-A1](../architecture.md#gov-a1). Tasks: [GOV-T1](../development/checklist.md#gov-t1).\n\n\n## PY-R1\n\nPython SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.\n\nArchitecture: [PY-A1](../architecture.md#py-a1). Tasks: [PY-T1](../development/checklist.md#py-t1).\n\n\n## PY-R2\n\nThe four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.\n\nArchitecture: [PY-A1](../architecture.md#py-a1), [PY-A2](../architecture.md#py-a2). Tasks: [PY-T1](../development/checklist.md#py-t1).\n\n\n## PY-R3\n\nThe process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.\n\nArchitecture: [PY-A1](../architecture.md#py-a1), [PY-A2](../architecture.md#py-a2). Tasks: [PY-T1](../development/checklist.md#py-t1).\n\n\n## PY-R4\n\nFile APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.\n\nArchitecture: [PY-A2](../architecture.md#py-a2). Tasks: [PY-T1](../development/checklist.md#py-t1).\n\n\n## PY-R5\n\nAll 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.\n\nArchitecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T2](../development/checklist.md#py-t2).\n\n\n## PY-R6\n\nThe standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.\n\nArchitecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T3](../development/checklist.md#py-t3).\n\n\n## PY-R7\n\nCI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.\n\nArchitecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/checklist.md#py-t4), [PY-T5](../development/checklist.md#py-t5).\n\n```arc\n[\n  {\n    \"id\": \"GOV-R1\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"gov-r1\",\n    \"title\": \"Every functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"GOV-A1\"\n    ],\n    \"tasks\": [\n      \"GOV-T1\"\n    ],\n    \"acceptance\": \"Every functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.\"\n  },\n  {\n    \"id\": \"PY-R1\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r1\",\n    \"title\": \"Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A1\"\n    ],\n    \"tasks\": [\n      \"PY-T1\"\n    ],\n    \"acceptance\": \"Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.\"\n  },\n  {\n    \"id\": \"PY-R2\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r2\",\n    \"title\": \"The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A1\",\n      \"PY-A2\"\n    ],\n    \"tasks\": [\n      \"PY-T1\"\n    ],\n    \"acceptance\": \"The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.\"\n  },\n  {\n    \"id\": \"PY-R3\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r3\",\n    \"title\": \"The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A1\",\n      \"PY-A2\"\n    ],\n    \"tasks\": [\n      \"PY-T1\"\n    ],\n    \"acceptance\": \"The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.\"\n  },\n  {\n    \"id\": \"PY-R4\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r4\",\n    \"title\": \"File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A2\"\n    ],\n    \"tasks\": [\n      \"PY-T1\"\n    ],\n    \"acceptance\": \"File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.\"\n  },\n  {\n    \"id\": \"PY-R5\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r5\",\n    \"title\": \"All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A3\"\n    ],\n    \"tasks\": [\n      \"PY-T2\"\n    ],\n    \"acceptance\": \"All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.\"\n  },\n  {\n    \"id\": \"PY-R6\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r6\",\n    \"title\": \"The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A3\"\n    ],\n    \"tasks\": [\n      \"PY-T3\"\n    ],\n    \"acceptance\": \"The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.\"\n  },\n  {\n    \"id\": \"PY-R7\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r7\",\n    \"title\": \"CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A3\"\n    ],\n    \"tasks\": [\n      \"PY-T4\",\n      \"PY-T5\"\n    ],\n    \"acceptance\": \"CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.\"\n  }\n]\n```\n\n\n### PY-R3 and PY-R5 integrity clarification\n\nThe adapter loss guard MUST distinguish inherited compiler-envelope handling\nfrom lost parameter data. Minimal padded DPoE profiles SHALL decode and re-encode\nwithout changing complete binary bytes; unknown unsupported DPoE parameters SHALL\nfail explicitly. This clarifies the original no-loss obligation; it does not grant\npermission to normalize binary comparisons or change existing Java consumers.\n",
+        "docs/development/checklist.md": "# OSCAR delivery checklist\n\nThis is the canonical current status owner. Historical implementation and\nvalidation records remain at their original paths and are not retroactively accepted.\n\n\n## GOV-T1\n\nComplete: Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.\n\nRequirements: [GOV-R1](../wiki/Requirements.md#gov-r1). Dependencies: none.\n\n\n## PY-T1\n\nComplete: Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.\n\nRequirements: [PY-R1](../wiki/Requirements.md#py-r1), [PY-R2](../wiki/Requirements.md#py-r2), [PY-R3](../wiki/Requirements.md#py-r3), [PY-R4](../wiki/Requirements.md#py-r4). Dependencies: GOV-T1.\n\n\n## PY-T2\n\nComplete: 12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.\n\nRequirements: [PY-R5](../wiki/Requirements.md#py-r5). Dependencies: PY-T1.\n\n\n## PY-T3\n\nComplete: Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.\n\nRequirements: [PY-R6](../wiki/Requirements.md#py-r6). Dependencies: PY-T1.\n\n\n## PY-T4\n\nComplete: Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.\n\nRequirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: PY-T2, PY-T3.\n\n\n## PY-T5\n\nDeferred: Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.\n\nRequirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.\n\n```arc\n[\n  {\n    \"id\": \"GOV-T1\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"gov-t1\",\n    \"title\": \"Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"GOV-R1\"\n    ],\n    \"dependencies\": [],\n    \"source\": [\n      \".foundation.json\",\n      \"AGENTS.md\",\n      \"dev-scripts/arc/arc.py\",\n      \"skills/python-coding-style/SKILL.md\"\n    ],\n    \"tests\": [\n      \"tools/quality/check_governance.py\",\n      \"tools/quality/test_governance.py\"\n    ],\n    \"planned\": [\n      \".foundation.json\",\n      \"AGENTS.md\",\n      \"dev-scripts/arc/arc.py\",\n      \"skills/python-coding-style/SKILL.md\",\n      \"tools/quality/check_governance.py\",\n      \"tools/quality/test_governance.py\"\n    ],\n    \"acceptance\": \"Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.\",\n    \"evidence\": [\n      \".arc/evidence/governance-delivery-2026-12-04.json\"\n    ],\n    \"historical_evidence\": [\n      \".arc/evidence/governance-2026-12-04.json\",\n      \".arc/evidence/governance-final-2026-12-04.json\",\n      \".arc/evidence/governance-accepted-2026-12-04.json\"\n    ]\n  },\n  {\n    \"id\": \"PY-T1\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t1\",\n    \"title\": \"Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"PY-R1\",\n      \"PY-R2\",\n      \"PY-R3\",\n      \"PY-R4\"\n    ],\n    \"dependencies\": [\n      \"GOV-T1\"\n    ],\n    \"source\": [\n      \"src/com/comcast/oscar/python/Bridge.java\",\n      \"src/com/comcast/oscar/python/ConfigurationType.java\",\n      \"python/src/oscar/codec.py\",\n      \"python/src/oscar/runtime.py\",\n      \"python/src/oscar/types.py\",\n      \"python/src/oscar/exceptions.py\",\n      \"python/src/oscar/__init__.py\",\n      \"src/com/comcast/oscar/python/Protocol.java\",\n      \"scripts/ci-verify.sh\"\n    ],\n    \"tests\": [\n      \"src/test/java/com/comcast/oscar/python/BridgeTest.java\",\n      \"python/tests/unit/test_api.py\",\n      \"python/tests/unit/test_runtime.py\"\n    ],\n    \"planned\": [\n      \"src/com/comcast/oscar/python/Bridge.java\",\n      \"src/com/comcast/oscar/python/ConfigurationType.java\",\n      \"python/src/oscar/codec.py\",\n      \"python/src/oscar/runtime.py\",\n      \"python/src/oscar/types.py\",\n      \"python/src/oscar/exceptions.py\",\n      \"python/src/oscar/__init__.py\",\n      \"src/test/java/com/comcast/oscar/python/BridgeTest.java\",\n      \"python/tests/unit/test_api.py\",\n      \"python/tests/unit/test_runtime.py\"\n    ],\n    \"acceptance\": \"Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.\",\n    \"evidence\": [\n      \".arc/evidence/python-boundary-accepted-2026-12-04.json\"\n    ],\n    \"historical_evidence\": [\n      \".arc/evidence/python-boundary-2026-12-04.json\"\n    ],\n    \"revisions\": [\n      {\n        \"previous\": \"db656d1cd6edd09c760cb71f674eda5ff66cde800b122b0793e27e73df9ac2dc\",\n        \"compatible\": true,\n        \"reason\": \"Revalidate the DPoE loss guard and add the complete source integration gate; public Java contracts remain unchanged.\",\n        \"reference\": \"2026-12-04 minimal DPoE padding regression\"\n      }\n    ]\n  },\n  {\n    \"id\": \"PY-T2\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t2\",\n    \"title\": \"12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"PY-R5\"\n    ],\n    \"dependencies\": [\n      \"PY-T1\"\n    ],\n    \"source\": [\n      \"src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java\",\n      \"python/tests/roundtrip/test_roundtrip.py\",\n      \"src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java\",\n      \"src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java\"\n    ],\n    \"tests\": [\n      \"python/tests/roundtrip/test_roundtrip.py\",\n      \"python/tests/integration/test_engine.py\"\n    ],\n    \"planned\": [\n      \"src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java\",\n      \"python/tests/roundtrip/test_roundtrip.py\",\n      \"python/tests/integration/test_engine.py\"\n    ],\n    \"acceptance\": \"12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.\",\n    \"evidence\": [\n      \".arc/evidence/python-accepted-cvc-2026-12-04.json\",\n      \".arc/evidence/python-accepted-other-2026-12-04.json\",\n      \".arc/evidence/python-accepted-api-examples-2026-12-04.json\"\n    ]\n  },\n  {\n    \"id\": \"PY-T3\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t3\",\n    \"title\": \"Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"PY-R6\"\n    ],\n    \"dependencies\": [\n      \"PY-T1\"\n    ],\n    \"source\": [\n      \"tools/python/build_wheel.py\",\n      \"tools/python/validate.py\",\n      \"python/pyproject.toml\",\n      \"python/examples/encode_file.py\",\n      \"python/examples/decode_file.py\",\n      \"python/examples/roundtrip_memory.py\",\n      \"python/examples/families_memory.py\"\n    ],\n    \"tests\": [\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"planned\": [\n      \"tools/python/build_wheel.py\",\n      \"tools/python/validate.py\",\n      \"python/pyproject.toml\",\n      \"python/examples/encode_file.py\",\n      \"python/examples/decode_file.py\",\n      \"python/examples/roundtrip_memory.py\",\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"acceptance\": \"Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.\",\n    \"evidence\": [\n      \".arc/evidence/python-wheel-accepted-2026-12-04.json\",\n      \".arc/evidence/python-accepted-api-examples-2026-12-04.json\"\n    ],\n    \"revisions\": [\n      {\n        \"previous\": \"1b6eb441ca83006302f2e66633ca3c2d975585450b93e24a1a97968cf4867ebb\",\n        \"compatible\": true,\n        \"reason\": \"Add explicit examples for each supported family and document empty-string finalization without a fabricated key.\",\n        \"reference\": \"2026-12-04 final requirement/example correspondence review\"\n      }\n    ],\n    \"historical_evidence\": [\n      \".arc/evidence/python-wheel-build-2026-12-04.json\",\n      \".arc/evidence/python-installed-api-package-2026-12-04.json\"\n    ]\n  },\n  {\n    \"id\": \"PY-T4\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t4\",\n    \"title\": \"Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"PY-R7\"\n    ],\n    \"dependencies\": [\n      \"PY-T2\",\n      \"PY-T3\"\n    ],\n    \"source\": [\n      \".github/workflows/ci.yml\",\n      \"docs/python.md\",\n      \"docs/api-roundtrip-tests.md\"\n    ],\n    \"tests\": [\n      \"tools/quality/test_python_workflow.py\"\n    ],\n    \"planned\": [\n      \".github/workflows/ci.yml\",\n      \"docs/python.md\",\n      \"docs/api-roundtrip-tests.md\",\n      \"tools/quality/test_governance.py\",\n      \"tools/quality/test_python_workflow.py\"\n    ],\n    \"acceptance\": \"Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.\",\n    \"evidence\": [\n      \".arc/evidence/python-workflow-docs-2026-12-04.json\"\n    ],\n    \"revisions\": [\n      {\n        \"previous\": \"f97e64c2227cae7151140507e13093f38aa37e03f499b68187ea4be6988fbac6\",\n        \"compatible\": true,\n        \"reason\": \"Make protocol/ref-provider/workflow-test file ownership explicit without changing accepted behavior.\",\n        \"reference\": \"2026-12-04 reviewed implementation checkpoint\"\n      }\n    ]\n  },\n  {\n    \"id\": \"PY-T5\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t5\",\n    \"title\": \"Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Deferred\",\n    \"requirements\": [\n      \"PY-R7\"\n    ],\n    \"dependencies\": [],\n    \"source\": [\n      \".github/workflows/ci.yml\"\n    ],\n    \"tests\": [\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"planned\": [\n      \".github/workflows/ci.yml\",\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"acceptance\": \"Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.\",\n    \"evidence\": [],\n    \"reason\": \"Hosted platform and release lifecycle execution requires an authorized push; local source verification is PY-T4.\"\n  }\n]\n```\n"
+      },
+      "entries": {
+        "GOV-A1": {
+          "id": "GOV-A1",
+          "kind": "architecture",
+          "anchor": "gov-a1",
+          "title": "Local governance",
+          "owner": "integration-lead",
+          "state": "Active",
+          "requirements": [
+            "GOV-R1"
+          ],
+          "document": "docs/architecture.md"
+        },
+        "PY-A1": {
+          "id": "PY-A1",
+          "kind": "architecture",
+          "anchor": "py-a1",
+          "title": "Python process boundary",
+          "owner": "integration-lead",
+          "state": "Active",
+          "requirements": [
+            "PY-R1",
+            "PY-R2",
+            "PY-R3"
+          ],
+          "document": "docs/architecture.md"
+        },
+        "PY-A2": {
+          "id": "PY-A2",
+          "kind": "architecture",
+          "anchor": "py-a2",
+          "title": "Python package and atomic files",
+          "owner": "integration-lead",
+          "state": "Active",
+          "requirements": [
+            "PY-R2",
+            "PY-R3",
+            "PY-R4"
+          ],
+          "document": "docs/architecture.md"
+        },
+        "PY-A3": {
+          "id": "PY-A3",
+          "kind": "architecture",
+          "anchor": "py-a3",
+          "title": "Distribution and parity",
+          "owner": "integration-lead",
+          "state": "Active",
+          "requirements": [
+            "PY-R5",
+            "PY-R6",
+            "PY-R7"
+          ],
+          "document": "docs/architecture.md"
+        },
+        "GOV-R1": {
+          "id": "GOV-R1",
+          "kind": "requirements",
+          "anchor": "gov-r1",
+          "title": "Every functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "GOV-A1"
+          ],
+          "tasks": [
+            "GOV-T1"
+          ],
+          "acceptance": "Every functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R1": {
+          "id": "PY-R1",
+          "kind": "requirements",
+          "anchor": "py-r1",
+          "title": "Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A1"
+          ],
+          "tasks": [
+            "PY-T1"
+          ],
+          "acceptance": "Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R2": {
+          "id": "PY-R2",
+          "kind": "requirements",
+          "anchor": "py-r2",
+          "title": "The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A1",
+            "PY-A2"
+          ],
+          "tasks": [
+            "PY-T1"
+          ],
+          "acceptance": "The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R3": {
+          "id": "PY-R3",
+          "kind": "requirements",
+          "anchor": "py-r3",
+          "title": "The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A1",
+            "PY-A2"
+          ],
+          "tasks": [
+            "PY-T1"
+          ],
+          "acceptance": "The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R4": {
+          "id": "PY-R4",
+          "kind": "requirements",
+          "anchor": "py-r4",
+          "title": "File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A2"
+          ],
+          "tasks": [
+            "PY-T1"
+          ],
+          "acceptance": "File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R5": {
+          "id": "PY-R5",
+          "kind": "requirements",
+          "anchor": "py-r5",
+          "title": "All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A3"
+          ],
+          "tasks": [
+            "PY-T2"
+          ],
+          "acceptance": "All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R6": {
+          "id": "PY-R6",
+          "kind": "requirements",
+          "anchor": "py-r6",
+          "title": "The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A3"
+          ],
+          "tasks": [
+            "PY-T3"
+          ],
+          "acceptance": "The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R7": {
+          "id": "PY-R7",
+          "kind": "requirements",
+          "anchor": "py-r7",
+          "title": "CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A3"
+          ],
+          "tasks": [
+            "PY-T4",
+            "PY-T5"
+          ],
+          "acceptance": "CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "GOV-T1": {
+          "id": "GOV-T1",
+          "kind": "checklist",
+          "anchor": "gov-t1",
+          "title": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "GOV-R1"
+          ],
+          "dependencies": [],
+          "source": [
+            ".foundation.json",
+            "AGENTS.md",
+            "dev-scripts/arc/arc.py",
+            "skills/python-coding-style/SKILL.md"
+          ],
+          "tests": [
+            "tools/quality/check_governance.py",
+            "tools/quality/test_governance.py"
+          ],
+          "planned": [
+            ".foundation.json",
+            "AGENTS.md",
+            "dev-scripts/arc/arc.py",
+            "skills/python-coding-style/SKILL.md",
+            "tools/quality/check_governance.py",
+            "tools/quality/test_governance.py"
+          ],
+          "acceptance": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
+          "evidence": [
+            ".arc/evidence/governance-delivery-2026-12-04.json"
+          ],
+          "historical_evidence": [
+            ".arc/evidence/governance-2026-12-04.json",
+            ".arc/evidence/governance-final-2026-12-04.json",
+            ".arc/evidence/governance-accepted-2026-12-04.json"
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T1": {
+          "id": "PY-T1",
+          "kind": "checklist",
+          "anchor": "py-t1",
+          "title": "Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "PY-R1",
+            "PY-R2",
+            "PY-R3",
+            "PY-R4"
+          ],
+          "dependencies": [
+            "GOV-T1"
+          ],
+          "source": [
+            "src/com/comcast/oscar/python/Bridge.java",
+            "src/com/comcast/oscar/python/ConfigurationType.java",
+            "python/src/oscar/codec.py",
+            "python/src/oscar/runtime.py",
+            "python/src/oscar/types.py",
+            "python/src/oscar/exceptions.py",
+            "python/src/oscar/__init__.py",
+            "src/com/comcast/oscar/python/Protocol.java",
+            "scripts/ci-verify.sh"
+          ],
+          "tests": [
+            "src/test/java/com/comcast/oscar/python/BridgeTest.java",
+            "python/tests/unit/test_api.py",
+            "python/tests/unit/test_runtime.py"
+          ],
+          "planned": [
+            "src/com/comcast/oscar/python/Bridge.java",
+            "src/com/comcast/oscar/python/ConfigurationType.java",
+            "python/src/oscar/codec.py",
+            "python/src/oscar/runtime.py",
+            "python/src/oscar/types.py",
+            "python/src/oscar/exceptions.py",
+            "python/src/oscar/__init__.py",
+            "src/test/java/com/comcast/oscar/python/BridgeTest.java",
+            "python/tests/unit/test_api.py",
+            "python/tests/unit/test_runtime.py"
+          ],
+          "acceptance": "Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.",
+          "evidence": [
+            ".arc/evidence/python-boundary-accepted-2026-12-04.json"
+          ],
+          "historical_evidence": [
+            ".arc/evidence/python-boundary-2026-12-04.json"
+          ],
+          "revisions": [
+            {
+              "previous": "db656d1cd6edd09c760cb71f674eda5ff66cde800b122b0793e27e73df9ac2dc",
+              "compatible": true,
+              "reason": "Revalidate the DPoE loss guard and add the complete source integration gate; public Java contracts remain unchanged.",
+              "reference": "2026-12-04 minimal DPoE padding regression"
+            }
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T2": {
+          "id": "PY-T2",
+          "kind": "checklist",
+          "anchor": "py-t2",
+          "title": "12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "PY-R5"
+          ],
+          "dependencies": [
+            "PY-T1"
+          ],
+          "source": [
+            "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java",
+            "python/tests/roundtrip/test_roundtrip.py",
+            "src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java",
+            "src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java"
+          ],
+          "tests": [
+            "python/tests/roundtrip/test_roundtrip.py",
+            "python/tests/integration/test_engine.py"
+          ],
+          "planned": [
+            "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java",
+            "python/tests/roundtrip/test_roundtrip.py",
+            "python/tests/integration/test_engine.py"
+          ],
+          "acceptance": "12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.",
+          "evidence": [
+            ".arc/evidence/python-accepted-cvc-2026-12-04.json",
+            ".arc/evidence/python-accepted-other-2026-12-04.json",
+            ".arc/evidence/python-accepted-api-examples-2026-12-04.json"
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T3": {
+          "id": "PY-T3",
+          "kind": "checklist",
+          "anchor": "py-t3",
+          "title": "Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "PY-R6"
+          ],
+          "dependencies": [
+            "PY-T1"
+          ],
+          "source": [
+            "tools/python/build_wheel.py",
+            "tools/python/validate.py",
+            "python/pyproject.toml",
+            "python/examples/encode_file.py",
+            "python/examples/decode_file.py",
+            "python/examples/roundtrip_memory.py",
+            "python/examples/families_memory.py"
+          ],
+          "tests": [
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "planned": [
+            "tools/python/build_wheel.py",
+            "tools/python/validate.py",
+            "python/pyproject.toml",
+            "python/examples/encode_file.py",
+            "python/examples/decode_file.py",
+            "python/examples/roundtrip_memory.py",
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "acceptance": "Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.",
+          "evidence": [
+            ".arc/evidence/python-wheel-accepted-2026-12-04.json",
+            ".arc/evidence/python-accepted-api-examples-2026-12-04.json"
+          ],
+          "revisions": [
+            {
+              "previous": "1b6eb441ca83006302f2e66633ca3c2d975585450b93e24a1a97968cf4867ebb",
+              "compatible": true,
+              "reason": "Add explicit examples for each supported family and document empty-string finalization without a fabricated key.",
+              "reference": "2026-12-04 final requirement/example correspondence review"
+            }
+          ],
+          "historical_evidence": [
+            ".arc/evidence/python-wheel-build-2026-12-04.json",
+            ".arc/evidence/python-installed-api-package-2026-12-04.json"
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T4": {
+          "id": "PY-T4",
+          "kind": "checklist",
+          "anchor": "py-t4",
+          "title": "Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "PY-R7"
+          ],
+          "dependencies": [
+            "PY-T2",
+            "PY-T3"
+          ],
+          "source": [
+            ".github/workflows/ci.yml",
+            "docs/python.md",
+            "docs/api-roundtrip-tests.md"
+          ],
+          "tests": [
+            "tools/quality/test_python_workflow.py"
+          ],
+          "planned": [
+            ".github/workflows/ci.yml",
+            "docs/python.md",
+            "docs/api-roundtrip-tests.md",
+            "tools/quality/test_governance.py",
+            "tools/quality/test_python_workflow.py"
+          ],
+          "acceptance": "Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.",
+          "evidence": [
+            ".arc/evidence/python-workflow-docs-2026-12-04.json"
+          ],
+          "revisions": [
+            {
+              "previous": "f97e64c2227cae7151140507e13093f38aa37e03f499b68187ea4be6988fbac6",
+              "compatible": true,
+              "reason": "Make protocol/ref-provider/workflow-test file ownership explicit without changing accepted behavior.",
+              "reference": "2026-12-04 reviewed implementation checkpoint"
+            }
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T5": {
+          "id": "PY-T5",
+          "kind": "checklist",
+          "anchor": "py-t5",
+          "title": "Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.",
+          "owner": "integration-lead",
+          "state": "Deferred",
+          "requirements": [
+            "PY-R7"
+          ],
+          "dependencies": [],
+          "source": [
+            ".github/workflows/ci.yml"
+          ],
+          "tests": [
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "planned": [
+            ".github/workflows/ci.yml",
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "acceptance": "Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.",
+          "evidence": [],
+          "reason": "Hosted platform and release lifecycle execution requires an authorized push; local source verification is PY-T4.",
+          "document": "docs/development/checklist.md"
+        }
+      },
+      "files": {
+        ".foundation.json": "31278e9e943dfca858b4ee028fd5f326fd530b80a15d3aa2a6fa9bddbdca64d5",
+        "AGENTS.md": "08260d6ea674505a7ffbc7eac87dc8f74ea47d55ed4e0814d6fe3beaab301406",
+        "dev-scripts/arc/arc.py": "7570ede46767cfb15d4cae0ad231a21f7c43be2e12b9fb07587e4d9a8058bff6",
+        "skills/python-coding-style/SKILL.md": "c87f95f6dd00b5285f4ceb264d60afc8e4c9861b8928d0519dee4ea5367be8e5",
+        "tools/quality/check_governance.py": "0ce6dca97f2345314bba2c450e7405b44d3f7afdf790739770439a35159d080a",
+        "tools/quality/test_governance.py": "acdcf33cbde031cf6306f56b01385905e511f79f5c3a53f53ca6221f413bcfd1",
+        "src/com/comcast/oscar/python/Bridge.java": "42e633b2df7a502f5ff0a95da4461bee801305c0708721732d4e2cf3e76d26d5",
+        "src/com/comcast/oscar/python/ConfigurationType.java": "58d439e72639ff9cffbc4213cfc0dd65ed623b451b14db639f78fde2b6792f0f",
+        "python/src/oscar/codec.py": "1f6ecd0b4ad4503b643e0244b744caa1e15b90406653d9756536da6520152e91",
+        "python/src/oscar/runtime.py": "40f116ba8a436e223c9d2e5201b803ebea86bf400187019f6a8454a430dc9c67",
+        "python/src/oscar/types.py": "6bb0dfb51c142cf9541174a01ddfba9dfdaefe4e6980f231016de915391e11b2",
+        "python/src/oscar/exceptions.py": "c9c65914ced25c477721d948102f778955569873699018e74bb859a5431a4d8b",
+        "python/src/oscar/__init__.py": "ef71649391843c62d7a243886261abd2549f9a3c32f268063ebf6f5c7497f20e",
+        "src/com/comcast/oscar/python/Protocol.java": "c6a2db5aeccc1dd237f088d55a4f717779d98c618334f18d60b2462b8583389d",
+        "scripts/ci-verify.sh": "52e048649ed75a273aaf4c126e5d0ceb571bad040edfe32966f36c3288e00b03",
+        "src/test/java/com/comcast/oscar/python/BridgeTest.java": "7972b438098ee705b11d4d5da2e7219abb84f39967f1d9f1408a1f7ac9b44396",
+        "python/tests/unit/test_api.py": "5cca74cbe98ed3061d13c0a81c5aa222badd784513582c9caa1bc64939290248",
+        "python/tests/unit/test_runtime.py": "d8b31af17697af6713ae1a08afa28b401779a7ea293fe16a5299803650fa98b5",
+        "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java": "6e3c7059942e37c6ed1f34e824614fd5a02903e7536cc1763e51713aca425902",
+        "python/tests/roundtrip/test_roundtrip.py": "90bfba379a3f324b43ddac6e40d9e3591cdca8aedf386ad54023a114d56c602d",
+        "src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java": "f656e2cc3a116ed859294d521373914ad644e11a3853c216aa5832f8f875a2d4",
+        "src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java": "dfa42dacb4c20792354daeaae3332c1b64f5277f3fde7b599cadd09471659256",
+        "python/tests/integration/test_engine.py": "6703bbc5005e43509d8c60e65db5b7677775387cf8b7edb750a7b34b86580015",
+        "tools/python/build_wheel.py": "94b4e72c182f902f78cb5f664539bf77eae3b89ad230903e3f20571bf084d846",
+        "tools/python/validate.py": "93be19a7e050df2f9983379d8f0f4266b5b887b3e9f1fe266f3bb86e5bfe4cd0",
+        "python/pyproject.toml": "f957dfce265ad1f41f8508368ab712c358c053ce97faa760283dba03d4e22e0d",
+        "python/examples/encode_file.py": "008929d9d27d37696d043650c636b94a0245ec8f820c34599ef673098ea18200",
+        "python/examples/decode_file.py": "54c96c2cc930c5352d8889bae9591d00affbbc96bcd82442e7d5d6732e5095da",
+        "python/examples/roundtrip_memory.py": "e5c89d68fd8df30d62a3e718c20a03776d47dae63a45442faee55590dc633608",
+        "python/examples/families_memory.py": "a97a2dbe4c066763de3a5a1212b8466d5d5bff7e07abf186a7cde1bea952cfd5",
+        "python/tests/packaging/test_wheel.py": "f1a314722c3e18cd2df7c725d94879a5f9550367c52c12896561be3cdea864b6",
+        ".github/workflows/ci.yml": "5dbb258e44653a753c89b2bd81256f78e7ba4ab40adc72fef049a5090524042b",
+        "docs/python.md": "946745e0cd2cd48a1fa2512ad8768127cfe6bb03c1d56a6c65b3550bbc8db144",
+        "docs/api-roundtrip-tests.md": "2c1d6534bb4084fd01642db7304dbea7bd24acf1e07c798fbe8ec7802c61449f",
+        "tools/quality/test_python_workflow.py": "b3fb2dab32b02089ef4c46eb3729722eb8c2170ffd34e4105e054b13e22184ab"
+      },
+      "evidence_files": {
+        ".arc/evidence/governance-delivery-2026-12-04.json": "58c80f45b120b9cee4f89d9b266b17d96c889ab93b2e5bfae0acff08a97e9d1d",
+        ".arc/evidence/governance-delivery-2026-12-04.json.log": "f7a3171b8dffacc107fdc94c8d0fff193389167927abf6735cae844986b0cf1c",
+        ".arc/evidence/governance-2026-12-04.json": "c2a3075202a3f6d3a1c28bc96a55e1b4c201ccc1eadb74ae673556dd10455b37",
+        ".arc/evidence/governance-2026-12-04.json.log": "7feb7bba9de13b7ea29bfe50f8e7c76058dbcf9b184d5afec803acdc1cbf6bb8",
+        ".arc/evidence/governance-final-2026-12-04.json": "0a9e37970e9defd4ee8be8e178302e2fbc9131792d0480701d623a6edc705fd6",
+        ".arc/evidence/governance-final-2026-12-04.json.log": "cac715b3a0994a38501efc463dafb8c174f62d0d8dd471a65a7386fbdcd8f1a0",
+        ".arc/evidence/governance-accepted-2026-12-04.json": "61b583e0369e0621c0855b2b7e2848fcf5a641392cc4b60eec133847f9195ae2",
+        ".arc/evidence/governance-accepted-2026-12-04.json.log": "d77b079bea031662a2a450a017483581d73e7d2accddf90e085078f8a63a7fae",
+        ".arc/evidence/python-boundary-accepted-2026-12-04.json": "4dba06934b752f8c1d3e0cd403701675192ade7b537acb6727f15c87b34f2a49",
+        ".arc/evidence/python-boundary-accepted-2026-12-04.json.log": "b9d7c4a108b5be89400b1d25ce5f30ceb104ed25cd43a80a2e72dbe4bdf60e4e",
+        ".arc/evidence/python-boundary-2026-12-04.json": "031327a3c1301c2de8871f117f9cfddd6c7b29081f1ebb8d42b46823ad16a8a7",
+        ".arc/evidence/python-boundary-2026-12-04.json.log": "b2808fc7d87e74d368dcad7ebd68b49242cb002bd51177bfaf1a00c7f1856ca8",
+        ".arc/evidence/python-accepted-cvc-2026-12-04.json": "3ed384c7e9720ec2356e4fb192dd4b65ded92fd242da9cdd1168dbccb988cfcf",
+        ".arc/evidence/python-accepted-cvc-2026-12-04.json.log": "4f53bd6b7e8a578e6fe9f17fd8d101781d1169f93634a3756ba259fd6ebd6ac4",
+        ".arc/evidence/python-accepted-other-2026-12-04.json": "fa4a295d0a03e99099591167d55da408be1198e61d38ee18fc6fd705f09c821b",
+        ".arc/evidence/python-accepted-other-2026-12-04.json.log": "98e573d9ca21b7d2120c11c2517a29c5f2572eac1513bc95954a645e9a93bee1",
+        ".arc/evidence/python-accepted-api-examples-2026-12-04.json": "8369b62a9ed054c6ae52e1efe651d879d703d85d10a18af3f0029f2a8804a52c",
+        ".arc/evidence/python-accepted-api-examples-2026-12-04.json.log": "bdc6f64e52ae49ab5b8f7ae882871c704856134e42195bdfca1633da90a24811",
+        ".arc/evidence/python-wheel-accepted-2026-12-04.json": "7d730a77fb2b919d8d0262856788f586854751e89d4f2c6ba3846f5189337e7c",
+        ".arc/evidence/python-wheel-accepted-2026-12-04.json.log": "f1ed9e3dae14354e563dc1304363c9cc54ee52bc9a5f474152406d596d6edcfc",
+        ".arc/evidence/python-wheel-build-2026-12-04.json": "2737892291850e498179fbf828ea9d345a3ecc954603900adf8b87bf842439f2",
+        ".arc/evidence/python-wheel-build-2026-12-04.json.log": "95845ea02d3f42386921a276afca79495b115404db8472581d428b5241bd8f61",
+        ".arc/evidence/python-installed-api-package-2026-12-04.json": "e6f4c4b96d0a8d40d25926323184dacd3b57f36d8ee18c7a679ce92dff865213",
+        ".arc/evidence/python-installed-api-package-2026-12-04.json.log": "2240f2af0f75d58e4d391540e49c30ca4f4022b581d8143ca6d70c7bb94f4a80",
+        ".arc/evidence/python-workflow-docs-2026-12-04.json": "831bf0792aa6f305f1ccd9837ae6310197d42704b41a7adb442ab38477978131",
+        ".arc/evidence/python-workflow-docs-2026-12-04.json.log": "1021390b4121e6cd8a8d6e85d697b84849a5be39a43157ea32fcf0c05cd9dd9b"
+      },
+      "status_map": {},
+      "actor": "integration-lead",
+      "reference": "2026-12-04 local Python delivery accepted with immutable Java/wheel/parity evidence; legacy mapping staged and hosted PY-T5 deferred, no global milestone claimed"
+    },
+    {
+      "documents": {
+        "architecture": "docs/architecture.md",
+        "requirements": "docs/wiki/Requirements.md",
+        "checklist": "docs/development/checklist.md"
+      },
+      "texts": {
+        "docs/architecture.md": "# OSCAR architecture\n\n## Embedded-device catalogs\n\nStatus: DOCSIS and DOCSIS 4.0 attach the reviewed eRouter subset.\nRegular DOCSIS also attaches OpenCable/eSTB. Selected legacy definitions have moved to shared source catalogs.\neMTA remains subject to verification of its specification and provisioning format.\n\n### Ownership and attachment\n\nBase family catalogs own outer embedded-device containers. Service catalogs own\nrelative child paths. Each base parent definition carries its own `reference`:\n`[202]` references `erouter.json`; regular DOCSIS `[217]` references\n`opencable.json`. All reviewed children are loaded. There is no attachment\narray, selection allowlist or separate profile file.\n\n`reference` is a local filename, not a URL or JSON Schema `$ref`.\nThe service's `parentPath` must match the referencing definition.\nFor example, eRouter `[2,4]` becomes `[202,2,4]`. Base catalogs own applicability.\nDPoE, DPoG and DOCSIS 4.0 require separate applicability decisions. eMTA standalone\nPacketCable provisioning must not be conflated with embedded DOCSIS settings.\n\n```mermaid\nflowchart TD\n    D31[\"docsis.json\"]\n    D40[\"docsis40.json\"]\n    ER[\"erouter.json<br/>parentPath: [202]<br/>Reviewed relative child paths\"]\n    STB[\"opencable.json<br/>parentPath: [217]<br/>Reviewed relative child paths\"]\n    HEX[\"Opaque byte_array definitions<br/>201 ePS, 216 eMTA, 219 eTEA<br/>220 eDVA, 221 eSG\"]\n    LOAD[\"TlvRegistry loader<br/>Validate references and parent paths<br/>Prefix child paths; reject duplicates\"]\n    REG[\"Immutable registry for the selected family<br/>Full paths, names, codecs and bounds\"]\n    API[\"Existing dictionary API<br/>Parser, assembler and disassembler\"]\n\n    D31 -->|\"202 reference\"| ER\n    D40 -->|\"202 reference\"| ER\n    D31 -->|\"217 reference\"| STB\n    D31 -->|\"Defined directly; no reference\"| HEX\n    D31 -->|\"Base definitions\"| LOAD\n    D40 -->|\"Base definitions\"| LOAD\n    ER -->|\"[2,4] becomes [202,2,4]\"| LOAD\n    STB -->|\"[43,8] becomes [217,43,8]\"| LOAD\n    HEX -->|\"Preserve payload bytes; do not decode children\"| LOAD\n    LOAD --> REG\n    REG --> API\n```\n\nEach family is loaded separately; the diagram does not imply that DOCSIS and\nDOCSIS 4.0 definitions are merged. Only regular DOCSIS enables the eSTB reference\nand the five opaque placeholders. Composition resolves definitions, not the\norder of TLV instances in a configuration file.\n\n### Service catalog contract\n\nAll registries use the [common TLV JSON format](tlv-registry-format.md) and\n[JSON Schema](tlv-registry.schema.json), including eRouter and OpenCable.\nDefinitions contain the same `TlvDefinition` fields as DOCSIS: `path`, `name`,\n`codec`, `lengthMin`, `lengthMax`, `lengthBytes`, `supportedVersion`,\n`maxInstances`, and `description`. No separate `kind`/`length` translation exists.\n\nEmbedded catalogs add only a `parentPath` header and relative paths. Their\nentries pass through the same strict deserializer and registry validation.\nDetailed specification notes and deferred definitions live in the corresponding\nskill's `references/tlv-notes.md`, not a second runtime JSON schema. Base\nparent references control activation and family applicability.\n\n### Loader composition and validation\n\nThe loader validates the base catalog and every service before publishing\nan immutable registry. Resolve catalog references only within the configured\ncatalog root; reject traversal, missing files, unsupported schema versions and\nrecursive includes. This initial design permits attachments to base containers,\nnot recursive service-to-service imports.\n\nValidate the attachment is a container, expand relative paths, and reject missing\nparents, duplicate paths, case-insensitive sibling-name collisions, invalid lengths\nand incompatible codecs. No last-definition-wins merging. Unresolved definitions remain in source notes, outside runtime catalogs; a\nmissing referenced catalog is rejected. Declare omitted settings\nrather than claiming full coverage. Composition changes paths and the inherited\nfamily version, not codec names or payload widths.\n\nKeep the public dictionary API based on full numeric paths. Migrate existing\n202 children out of base catalogs atomically with loader activation so definitions\nhave a single active owner. Preserve existing parser names where compatible;\nreport changes such as legacy `202.43.11` versus source-defined `202.11` and provide\nexplicit compatibility/error behavior. Never silently reinterpret an old path.\n\n### Configuration order, integrity and secrets\n\nDefinition lookup order is not configuration instance order. Preserve repeated\ncontainers, children, unknown data and encounter order; B.3 treats successive\n202 containers as successive portions of one eRouter configuration. Do not sort\ninstances during composition, editing or export. Recompute MICs only through the\nexisting configuration integrity pipeline after actual content changes.\n\nSensitivity metadata applies to display/logging, not stored bytes. Parent hex\npreviews must respect sensitive descendants. Synthetic credentials are required\nfor tests and published examples.\n\n### Delivery checklist\n\n- [x] Extract and verify the eRouter I21 source and provenance.\n- [x] Define embedded-service ownership and attachment architecture.\n- [x] Build the relative-path eRouter catalog with source constraints.\n- [x] Allow repeated eRouter parents in both DOCSIS families; verify order and MICs.\n- [x] Add structural and source-boundary catalog regression coverage.\n- [ ] Resolve ambiguous widths, access-view range and OID representation.\n- [x] Implement direct parent-reference composition and fail-fast validation.\n- [x] Remove base-owned service children and document compatibility below.\n- [ ] Verify codecs, parser/export integration and value constraints.\n- [x] Test subset wire bytes, repeated containers and complete-file MIC round trips.\n- [ ] Verify in-memory round trips for every existing family after activation.\n- [x] Add DOCSIS 4.0 user examples for the enabled subset.\n- [ ] Integrate editor-specific applicability and sensitivity metadata.\n- [x] Review OpenCable/eSTB I17 and activate the verified subset beneath 217.\n- [x] Verify eSTB SNMP/vendor encodings and repeated instances.\n- [x] Allow repeated DOCSIS eSTB parents; test order, bytes and MIC round trips.\n- [ ] Validate eSTB provisioning on hardware and device-specific dependencies.\n- [ ] Review eMTA specifications before adding its catalog.\n\n### Enabled eRouter subset\n\nBoth DOCSIS families declare parent 202 with `maxInstances: -1`. eRouter I21\nAnnex B.3, printed p.87 explicitly permits repeated containers and treats their\nchildren as one configuration in encounter order. Child-specific repetition\nrules still apply. `EmbeddedProfileTest` checks this registry contract, independent\nwire bytes, interleaved containers and complete-file MIC round trips for both\nfamilies.\n\nBoth base catalogs attach 202.1, 202.2.1–6, 202.3, 202.10, 202.12, 202.13 and\n202.42, with the 202.2 container owned by eRouter. Both families use the same\nreviewed subset. DPoE is unchanged.\n\n### Compatibility and opaque eSAFE payloads\n\nLegacy unverified DOCSIS definitions 202.43 (including .8/.11), 202.53\n(including .1–.4 and .2.1/.2.2), 202.54 (including .1–.4), and 202.2.7\nare deferred, not copied into the reviewed catalog. Inputs using these settings\nare preserved as opaque `UnknownTLV` instances when their framing is complete.\nTheir semantics remain unverified pending specification/codec review. Standalone 217.8 is removed; the supported VendorID is 217.43.8.\n25.14 MaximumDownstreamLatency is grouped after 25.13 in catalog order.\n\nDOCSIS 201 (ePS), 216 (eMTA), 219 (eTEA), 220 (eDVA), and 221 (eSG)\nare opaque hex payloads, without invented child definitions. Users supply only\npayload bytes; OSCAR writes the outer type and length. Reserved 203–215, 218,\nand 222–231 are not assigned placeholder service names. This does not enable\nthese services in DOCSIS 4.0.\n\nAuthority: MULPI I21 C.3.2 delegates assignments to\n[CM-SP-eDOCSIS-I30-190213 section 5.2.8.1, Table 5](https://account.cablelabs.com/server/alfresco/2cc53697-0e59-4983-a5ae-c08d4ab70136),\nprinted pp.46–47. Each opaque instance is bounded to 254 payload octets;\nchild semantics are not validated. No automatic fragmentation is provided.\n\nD4 uses MULPI I12 Table 117 and C.3.2, p.848, for eSAFE applicability; eRouter\nI21 B.3–B.4 supplies type 202 and child encodings. Variable payloads are bounded\nby one-octet TLV lengths; no automatic fragmentation is introduced. Registry\nmetadata describes value constraints; this change does not add a general\ncross-field/device-behavior validator.\n\n## Configuration text strings\n\nThe ANTLR grammar accepts quoted scalar strings and quoted SNMP values.\n`TlvTextString` owns escape decoding, export quoting and quote-aware comment\nsuppression. This keeps URL punctuation and whitespace out of grammar syntax\nwhile preserving decoded bytes. Generated parser files are regenerated with\nANTLR 4.13.2; they are not edited manually. Quoted-string JUnit tests cover literal\nURL bytes, escapes, nesting, SNMP, malformed input and binary/text round trips.\nThis parser capability is independent of embedded-service catalog activation.\n\n### OpenCable/eSTB coverage\n\n[opencable.json](../res/tlv-registry/opencable.json) attaches beneath 217 in\nregular DOCSIS only. HOST2.1-CFR I17 targets DOCSIS 2.0/3.0 embedded modems;\nno D4 attachment is inferred. The regular OSCAR `Docsis` parser uses its common\nlegacy family (internally named DOCSIS_VER_31); this is not a claim of D3.1 hardware.\n\nAll 34 source definitions are attached: IP mode, prefix validation, notification\nreceivers, SNMP coexistence/access views, VarBind, vendor container/ID and SEB\ncipher bitmap. Legacy standalone 217.8 is removed; the supported VendorID\nis 217.43.8. Opaque vendor child definitions are not\ninvented. Nested `Snmp11` replaces the unusable legacy `SnmpOID` spelling; scalar\nVarBind syntax uses the existing grammar. Vendor data uses nested form, not an\nopaque hexadecimal value on the container. Notification numeric fields now use\ndecimal integers of the specified width (previously raw hexadecimal).\n\nRegular DOCSIS parent 217 has `maxInstances: -1`: eDOCSIS I30 section\n5.2.8.1 permits multiple eSAFE containers and requires forwarding their contents\nin received order. Child-specific repetition rules still apply. Each supported\ncontainer must contain complete child TLVs; automatic fragmentation and\nreassembly of children split across containers remain unsupported.\n\nFor 217, import creates independent instances in encounter order; export walks\nbounded child payloads in wire order and rejects unknown/truncated child data.\nIt reuses the existing scalar codecs. Other families retain their current parsing\nbehavior. The existing D4 duplicate-container rejection is a separate TODO.\n\nSee [OpenCable verification](opencable-verification.md) for\nsource interpretations, test coverage, compatibility changes and the hardware\nacceptance checklist. Historical cipher assignments are encoding facts, not\nrecommendations to enable obsolete TLS suites.\n\n## SNMP VarBind naming and editing contract\n\nWhen adding a specification-backed SNMP VarBind definition, use the OSCAR grammar\nstatement matching its TLV length field: `Snmp11` for the one-byte-length form,\nand `Snmp64` for the two-byte-length form. Length means the outer TLV length\nfield width, not payload size or the SNMP BER length. Preserve the numeric TLV\npath and confirm type/length encoding against the applicable specification;\nnaming does not authorize changing wire types.\n\nThis convention applies to complete SNMP VarBinds (OID, type, value), not bare\nOID-valued settings such as access-view subtrees. Do not rename every `oid`\ncodec entry. New VarBind entries must agree across registry, grammar, parser,\nexporter and UI, including nested parent paths. Avoid ambiguous `SnmpOID`\nVarBind names. Cover independent wire bytes and binary/text round trips.\n\nThe UI presents OID, Type and Value fields for supported VarBind statements.\nValidation must wrap nested statements in their actual registry ancestors before\ncompiling with OSCAR; validating a nested statement at the root is incorrect.\n\n## Complete-file minimum validation\n\nThe user-facing [minimum configuration matrix](minimum-configuration.md) records\nwhich family compilers enforce required settings and which checks remain absent.\nUpdate that guide whenever family minimum-validation behavior changes.\n\n`DocsisMinimumRequirements` owns top-level minimum checks as a public, stateless\nmodule shared by compilers and UI/API callers. It accepts text or binary files\nwith explicit `InputFormat` and `DocsisVersion` enums, or in-memory text/bytes.\nLegacy file-type integers are converted through `DocsisVersion.fromConfigurationFileType`\nat compiler/API boundaries; validation never accepts an ambiguous integer version. Parsing and complete\nassembly precede validation; missing parameters prevent finalization and writing.\nCompilers validate generated integrity fields and End after finalization. Fragment\nimport/export remains available for editor drafts and codec tests.\n\n- [x] Share one minimum validator across regular DOCSIS and DOCSIS 4.0 compilation.\n- [x] Require 3/24/25 before finalization; preserve legacy DOCSIS 1.0 Class of Service.\n- [x] Require 6/7/255 in finalized output; fix inverted legacy presence check.\n- [x] Test text/binary inputs, missing settings, framing and valid shipped profiles.\n- [x] Supply positive/negative examples and complete eRouter lab profiles.\n- [ ] Integrate explicit minimum-validation feedback in OSCAR-UI after dependency update.\n\nSee [minimum validation](docsis-minimum-validation.md) for source boundaries,\nAPI usage and limitations. Requiredness is separate from repetition, fragmentation,\nchild semantics and MIC authentication; this change does not implement those checks.\n\n## Diagnostic logging\n\nLog4j owns level filtering for simple parameterized messages. Expensive hex/JSON\nformatting uses lazy suppliers where practical. Guards remain for diagnostic-only\nloops, database iteration/checked operations and mutable state where unwrapping\nwould change evaluation or side effects. Shared-secret values are not logged.\n\n- [x] Remove redundant guards and route debug-only console output through Log4j.\n- [x] Remove legacy regex-group, parser/export hex, strip-loop and disassembly\n  buffer traces, plus normal-operation stack dumps; preserve matcher state and\n  processing loops.\n- [x] Verify DOCSIS 3.1/4.0 compile/export/recompile bytes with DEBUG on and off.\n\nFollow the [QA logging guidance](../skills/qa-hygiene/SKILL.md#debug-logging).\n\n## Registry-only dictionary access\n\n`TlvDictionary` and `TlvRegistry` own lookup and catalog loading. Dictionary\nidentifiers remain unchanged; their constants now live in `TlvDictionary`.\nThe retired SQL connection/query package, SQL-backed dictionary overload and\ndatabase export/path helpers have been removed. This is an intentional public\nAPI removal during the revamp. Useful examples now use registry lookups;\ndatabase-only demos have been removed.\n\n- [x] Remove database implementation and obsolete setup from examples.\n- [x] Route remaining dictionary references through the JSON registry.\n\n## Data type pattern validation\n\n`DataTypeFormatConversion` shares octet/port fragments and precompiles its patterns.\nIPv6 alternatives bound the number of explicit words, including dotted tails;\ntransport encoders read named captures from a single whole-input match.\nPair/MAC list repetition is possessive to avoid stack growth on large lists.\nMapped IPv6 transports retain 16 address bytes, and accepted MAC separators are\nnormalized before encoding. See [format contracts](data-type-formats.md).\n\n- [x] Document pattern examples and remove the external regex reference.\n- [x] Test range boundaries, malformed inputs, large lists and binary round trips.\n\n## QA enforcement and build identity\n\nThe release number has one owner: the Maven project version. Resource filtering\nis limited to `oscar-build.properties`; registries, MIB data and other resources\nare copied verbatim. `BuildInfo` reads that metadata and fails explicitly when it\nis missing or unfiltered. `Constants.OSCAR_VERSION` remains an API alias rather\nthan an independent literal; callers should rebuild to avoid old inlined constants.\nRelease tooling changes only the POM and applicable documentation. Packaging checks\ncompare both JAR manifests/resources with the POM; JUnit checks runtime banners.\n\n- [x] Centralize the runtime version and test missing/unfiltered metadata.\n- [x] Enforce SPDX headers on changed handwritten Java; test missing headers.\n- [x] Exclude generated ANTLR files from formatting/manual hygiene, not compilation.\n- [x] Complete reviewed datatype/dictionary API banners and remove byte-pair waste.\n- [x] Replace the always-true bit-mask validator with tested complete-byte validation.\n- [ ] Finish repository-wide legacy API documentation and strict compiler lint.\n\nSee [audit findings and limits](qa-hygiene-audit.md).\n\n## One MIC generation path\n\n`DocsisMicFinalizer` owns MIC insertion and End/padding for every DOCSIS compiler\nrevision. `DocsisMicRules` owns ordered legacy coverage and the MD5/HMAC-MD5\nprimitives; generation and `DocsisMicVerifier` share those rules. The verifier\nstill hashes original byte slices, never compiled replacement data. Family\nvalidation stays in the compilers; DPoE uses the shared generation path with its\nhistorical coverage, and DPoG retains its optional unsigned output.\n\nCoverage is explicit: `LEGACY_COMPATIBILITY` preserves OSCAR's existing\nDOCSIS 1.0-3.0/DPoE selection. `DOCSIS_31_AND_40` applies the separately reviewed\nMULPI 3.1 I21 and 4.0 I12 Annex D.2.1 rules. The latter removes legacy types 4/26\nand adds type 59 after type 20. This refactor does not certify the historical\nprofile against older specifications. There is one base ordering plus these\nexplicit differences, not independently maintained duplicate lists.\n\n`DocsisTlvTypes` owns primitive compile-time wire identifiers. MIC coverage lists\nuse those names throughout; the original boxed `Constants` fields are compatibility\naliases. The identifier owner never depends on MIC rules, avoiding circular class\ninitialization. `TlvRegistry` owns named family identifiers used by compiler,\nminimum-validation, dictionary and MIC profile selection; those callers do not\nrepeat catalog-name string literals. Tests check alias values and both initialization orders.\n\nThe old public MIC list remains a deprecated immutable alias; `getCmMIC(byte[])`\nremains a compatibility delegate. Callers can no longer mutate the global list.\nStandard MIC compilation retains parameter order; the existing extended-MIC\nordering behavior is unchanged. Complete output has one End byte and only the\nzero padding needed for four-byte alignment. All string keys use UTF-8.\n\n- [x] Remove duplicate compiler digest, stripping and trailer code.\n- [x] Share selection and cryptographic primitives with verification.\n- [x] Keep legacy/current coverage explicit and preserve public entry points.\n- [x] Test independent digest inputs for all six DOCSIS revisions and repeated TLVs.\n- [x] Retain explicit/implicit HMAC-MD5 and MMH regression coverage.\n\nSee [MIC API and compatibility notes](mic-verification.md#shared-generation-and-compatibility).\n\n## Valueless text-template TLVs\n\nA recognized valueless placeholder such as `NetworkAccess;` is accepted as\nreference-template syntax. `TlvConfigurationFileParser.enterEmptyTLV()` validates\nthe name without assigning a value; the placeholder contributes no encoded TLV\nto binary output. Unknown names are still errors. An explicit value such as\n`NetworkAccess 0;` is not a placeholder and is encoded normally. This rule does\nnot classify an explicitly quoted empty string as an absent value; its handling\nbelongs to the relevant datatype and length constraints.\n\nParsing a template does not establish a complete configuration. If a required\nTLV remains valueless, it is absent from the assembled binary and applicable\ncomplete-file minimum validation can reject finalization. Keep fragment/template\nparsing separate from those checks; do not silently supply deployment defaults.\n\n## Configuration text export\n\n`ConfigurationFileExport` separates input/family selection, ordered decoding and\ncertificate-fragment assembly, syntax rendering, catalog help, and file writing.\nInput adapters share initialization. One append buffer renders the body; shared\nleaf/SNMP/annotation helpers preserve values and paths. `PrettyPrint` remains the\nowner of final indentation and empty-template-container removal. Public overloads\nand per-instance option persistence remain compatible.\n`TemplateBannerLevel` independently controls the leading comment: `FULL` is the\ncompatible default, `SPDX` retains copyright/license, and `SPDX_AUTHOR` adds\nattribution; `DISABLE` omits the leading banner entirely. The exporter setter applies to subsequent text and file exports;\nTLV selection, annotations, and binary encoding are unaffected.\n\n- [x] Replace loop string concatenation and repeated constructor setup.\n- [x] Document rendering stages, public contracts and shared immutable BER names.\n- [x] Preserve exact body formatting with fixed pre-refactor fixtures.\n- [x] Keep binary round trips and all-family template coverage as regression gates.\n- [x] Bound definition lookup and reject incomplete rendering; report write failures.\n\nSee [text export](text-export.md) for the output and error contracts.\n\n### Raw SNMP builder encoding\n\nThe three OID-based `TlvBuilder.add` overloads share one VarBind encoder.\nThe caller selects Snmp11 (one length byte) or Snmp64 (two length bytes);\nshort Snmp64 values retain the leading zero length byte. Limits apply to the\ncomplete BER payload, including the OID and BER headers, not string characters.\nSnmp11's 255-byte VarBind limit follows CM-SP-MULPIv3.1-I21-201020,\nC.1.2.5, printed pp. 617–618. Snmp64 uses the existing PacketCable two-byte\nwire contract; this does not make type 64 a DOCSIS SNMP definition.\n\nInvalid inputs and oversized payloads throw `IllegalArgumentException` without\nchanging bytes or metadata. No automatic type promotion or fragmentation occurs.\nSNMP4J encodes the VarBind directly, avoiding BERService's value logging on this\nAPI path. Counter64 accepts the raw unsigned 64-bit pattern in a Java long;\nInteger32 and unsigned 32-bit values are range-checked before conversion.\n\n`TlvBuilderSnmpTest` locks down fixed headers, all three overloads, full BER\nlength boundaries, multibyte text, numeric types and failure atomicity. Its first\nnine cases reproduced eight failures before the fix. An independent literal\nSnmp64 fixture protects against using the same encoder as the sole test oracle.\n\n## CI and release gate\n\nA single `ci.yml` pipeline runs CodeQL before the supported OS matrix. Branch\npushes validate only. Version tags matching the POM publish JARs and checksums\nonly after every OS passes. Manual publication requests use the same gate.\nSee [development workflow](wiki/development.md#codeql-before-ci-and-release-builds)\nfor the matrix, permissions, recovery procedure and flow diagram.\n\n## ZIP utility dependency\n\n`utilities.Zip` uses OpenJDK `java.util.zip`; Zip4j is no longer a runtime\nor build dependency. The two existing `ZipFile` signatures remain available:\nthe single-entry overload uses the given archive filename, while the map\noverload appends `.zip` to its base name. Both add/replace entries while keeping\nunrelated existing entries. Empty maps do nothing. Entry separators use `/`.\n\nThe utility writes one complete temporary archive, closes it, then replaces the\ndestination (atomic move when supported). Failed archive construction preserves\nthe destination and removes the temporary file. Existing ordinary STORED and\nDEFLATED entries and archive comments are preserved; new entries use DEFLATE.\nThe legacy void methods log I/O failures rather than returning a success flag.\n\nThere is still no ZIP option in the bulk CLI. `ConfigurationFile.writeToZip()`\nremains a deprecated no-op solely for compatibility; its historical `true`\nreturn does not indicate that an archive was created. Its dead Zip4j helpers\nwere removed. OSCAR-UI has no source callers of either ZIP API.\n\n`ZipTest` covers entry bytes, names, empty entries/maps, append/replacement,\nSTORED entries, comments, failed updates and temporary cleanup. The opt-in\n[10,000-entry comparison](benchmarks/jdk-zip/README.md) records timings before\nand after replacing Zip4j.\n\n## Build toolchain security\n\nLocal checks, the installer, release tooling and CI use the checked-in Apache\nMaven Wrapper. Its distribution URL and SHA-256 in\n`.mvn/wrapper/maven-wrapper.properties` own the Maven pin. Wrapper downloads stay\nin the user cache; system Maven and user credentials are not replaced. Use\n`./mvnw` on Unix and `./mvnw.cmd` in Windows PowerShell.\n\nThe POM pins lifecycle plugins, including Clean, Resources, Install and Deploy,\ninstead of inheriting Maven's defaults. Dependency inspection is also\npinned. Clean, Resources, Shade and AntRun temporarily override Plexus Utils\nfor CVE-2025-67030. The inspection plugin overrides BeanUtils for CVE-2025-48734;\nremove those overrides only after upstream plugins resolve\npatched versions and a fresh scan confirms them. Build-plugin dependencies are\nseparate from application dependencies and are not included in the OSCAR JAR.\n\nAudit both resolved dependency trees and the plugin libraries actually loaded\nby the pinned Maven. Advisory matches require reachability review; no matches\nare not proof that a build or application has no vulnerabilities. Installation and\ndeployment are separate from ordinary package/test checks. The unused Maven Site\nlifecycle is disabled in `.mvn/jvm.config`, avoiding its obsolete server stack;\nOSCAR documentation and wiki tooling do not use it. Re-enabling Site requires a\nseparate dependency review.\n\nThe 2026-10-22 OSV audit found no advisory matches across 164 distinct Maven\ncoordinates from application/test dependencies, active plugin dependency graphs,\nobserved package-time plugin class realms and the Maven distribution's embedded\nPOM metadata. This is a point-in-time inventory check, not an exploitability\nassessment or a guarantee of security. Windows/macOS execution remains CI work.\n\n`dependency:resolve-plugins` also inventories the unused Site plugin. Its\ndependencies still have advisory matches; do not report those as fixed. For the\nactive-build inventory, use\n`./mvnw dependency:resolve-plugins -DexcludeArtifactIds=maven-site-plugin`.\nConfirm Site is absent from the effective build plugins and `./mvnw site` rejects\nthe disabled lifecycle before excluding it. Explicit plugin-goal invocation is\nstill possible: this setting is not a plugin execution sandbox. See the\n[Maven release notes](https://maven.apache.org/docs/3.10.0/release-notes.html)\nfor the lifecycle property.\n\n### Monthly dependency monitoring\n\n`dependency-security.yml` runs on the default branch at 08:23 UTC on the first\nday of each month, or manually through Actions. It does not run on pushes or PRs\nand does not gate release publication. One Ubuntu runner invokes\n`tools/quality/dependency-security.py` with the pinned Maven wrapper.\n\nThe scan queries OSV for all resolved application/test dependencies and Maven\nplugins with their transitive dependencies. It excludes the unused Site plugin\nonly when absent from the effective build plugins; if Site is re-enabled, its\ndependencies are included. This scheduled scope does not inspect Maven's own\ndistribution, dynamically loaded plugin libraries, JDK/OS packages, or GitHub\nActions. It supplements CodeQL and Dependabot rather than replacing them.\n\nAny advisory match fails the job for review; an API or resolution error also\nfails instead of reporting a clean scan. OSV pagination is consumed completely.\nOnly public Maven coordinates are sent to OSV. Reports under\n`target/security-audit/` identify affected coordinates and advisory IDs; CI\nretains the summary and JSON report for 35 days. The README badge reflects the\nlatest workflow outcome, not a guarantee of security or a scan of every commit.\n\n## Recoverable text formatting diagnostics\n\n`TextLinter` owns read-only syntax and SNMP value-format lint, exposed independently\nof the compilers through immutable `TextLintReport` results. CLI and future\nOSCAR-UI integrations share this API; neither should duplicate datatype rules.\nSee [text lint API and recovery](text-lint.md) for coordinates, limits, CLI usage,\nexamples and validation scope.\n\nThe generated ANTLR lexer and parser remain the syntax authority. A collecting\nerror listener allows default parser recovery within bounded statements. A\nregression-tested boundary adapter prevents the legacy wildcard SNMP OID rule\nfrom absorbing subsequent valid TLVs, and resumes after malformed quoted lines.\nGenerated parser sources and compilation entry points are unchanged. Unexpected\nJava errors propagate; only expected input problems become lint diagnostics.\n\nDiagnostics carry stable categories, severity, source ranges and lexical TLV\nancestry. Offsets use zero-based UTF-16 with exclusive ends; lines and columns\nare one-based. An editor must associate each immutable report with its exact\nbuffer revision. Lint may skip damaged regions and must never emit a partial\nbinary or claim complete configuration conformance. Limits and invalid wrappers\nare reported as incomplete scans. Compilation and final-file validation remain\nseparate operations.\n\n## DOCSIS 3.1 I25 catalog and container ownership\n\nManufacturer and co-signer CVC chains (81/82) use the existing\n`multi_tlv_byte_array` registry codec. Binary export joins successive fragments;\ntext import emits 254-byte fragments. A chain remains one logical registry\ninstance. Transport preservation does not validate certificate trust or MICs.\n\nSNMP coexistence (53) permits repeated top-level entries and repeated 53.2\naddress-access containers. The parser creates independent container instances\nfrom immutable templates; the decoder bounds child traversal to each instance.\nThe same mechanism applies to every DOCSIS container, including repeated ASF\nmatching criteria and Enhanced HQoS constituents. Registry structure drives this\nbehavior rather than a hard-coded list of special top-level types. IPv4 and IPv6\nrows retain their values and wire order. Other file families retain their own\nparsing rules.\n\nThe DOCSIS catalog edition is `CM-SP-MULPIv3.1-I25-230419`; its source hash\nidentifies the bundled I25 text. I21 remains available for historical citations.\nNew configuration entries include DUT filtering, UNI control, diplexer settings,\nAQM/low-latency/HQoS, light sleep, and DOCSIS SYNC. TLV 88 is an opaque HEX\npayload: the referenced LLX I02 does not publish its child numbers. Do not invent\nchild definitions. Reserved DOCSIS 4.0 and REG-only additions are excluded.\n\nSee the\n[coverage audit](../skills/oscar-docsis-31-config-tlvs/references/coverage-audit.md)\nfor implemented paths, delegated specifications, and compatibility\nlimits. Registry presence and successful round trips do not prove complete\nspecification coverage.\n\n## Vendor-scoped DOCSIS extension data\n\nDOCSIS TLV 43 is scoped by its first child, VendorId (type 8, length 3).\nMULPI 3.1 I25 C.1.1.18, printed p. 600, and C.1.1.18.2, p. 607,\npermit repeated containers and vendor-defined child meanings. MULPI 4.0 I12\nC.1.1.18, pp. 698–699, uses the same VendorId selection rule.\n\n`DocsisVendorExtension` owns the shared instance checks. For VendorId `FFFFFF`,\nthe decoder uses known general-extension definitions and preserves unknown children\nas hex. For any other VendorId, all children other than VendorId are opaque;\nstandard child numbers must not imply standard meanings. No vendor-specific\ncatalog is currently registered. Missing, malformed or duplicate VendorId fields,\ntruncated child framing, and overlong assembled containers are rejected.\n\n### Unknown DOCSIS fields\n\nDOCSIS 3.1 and 4.0 preserve structurally complete unknown fields at the root or\ninside known containers. The instance name is always `UnknownTLV`; its numeric\n`Type`, `ParentTypeList`, `byte_array` codec and hexadecimal `Value` remain separate\nmetadata. Shared registries are unchanged. Unknown contents are opaque, not\nrecursively guessed or declared specification-compliant.\n\n```text\nDocsis {\n    eRouterConfig {\n        TR-069ManagementServer {\n            UnknownTLV 7 \"01\";\n        }\n    }\n    UnknownTLV 242 \"00:01:02\";\n}\n```\n\nThis illustrates syntax, not a complete provisioning profile. The numeric type is\nrequired to reconstruct the wire bytes. `UnknownTLV 242 \"\";` preserves a zero-length\nfield. Previous suffixed input names remain readable, but exports use the generic\nname with a separate decimal type. Known identifiers cannot be disguised as raw\nfields outside vendor-specific scope. VendorId-first and duplicate checks remain.\nUnknown framing assumes one length octet; malformed/truncated input still fails.\nByte order, duplicates and payload bytes must survive binary/text/binary round trips.\nPreservation does not authenticate MICs or validate unknown field semantics.\n\n`ConfigurationFileExport.getTopLevelTLVJSON()` exposes opaque instance metadata.\nClients must use instance type/path metadata instead of requiring a registry entry,\nand handle the separate type operand in `UnknownTLV` text. The ANTLR grammar owns\nthis syntax; generated parser files are regenerated, never manually patched.\n`VendorExtensionRoundTripTest` covers nested/root unknown fields, vendor scope,\nzero-length and repeated payloads, and malformed data. ACS Override 202.2.7 remains\nunverified because eRouter I21 B.4.3.7 specifies length N; its bytes are preserved.\n\nThe disassembler reads files completely before decoding and fails construction on\nunreadable input. Diagnostics use Log4j without dumping provisioning payloads;\npublic compatibility signatures remain unchanged. `TlvDisassembleFileTest` covers\nthe read failure and unchanged-input behavior.\n\n\n## PacketCable version profiles and embedded boundaries\n\nPacketCable 1.5/2.0 share `res/tlv-registry/packetcable.json` and its codecs.\n`PacketCableVersion` is the protocol selector. The public\n`TlvRegistry.forPacketCable(version)` API exposes edition-specific metadata:\n1.5 excludes 38.8; 2.0 includes it. Existing `forFamily(\"packetcable\")` exposes\nthe compatibility union, so clients needing edition accuracy must use the typed\nAPI. PacketCable 1.0 remains a legacy compatibility route, not newly certified.\nText headers and explicit export types select the profile. Automatic binary\nidentification cannot reliably choose a PacketCable edition.\n\nType 38 is a composite with independent repeated receivers. Type 43 is opaque\nHEX, including its inner sub-TLV headers. This preserves arbitrary vendor data\nwithout introducing dynamic vendor definitions into the global registry.\n`PacketCablePayloadValidation` checks standalone fragment framing and 2.0 ASCII\nOUI encoding on text assembly and explicit binary export. It is a reusable API;\nit does not validate mandatory MIB objects or authenticate a provisioning file.\n\nStandalone files have 254 start/end markers. DOCSIS 216 (eMTA) and 220 (eDVA)\nare separate eSAFE envelopes and remain opaque; no catalog reference attaches\nthe standalone registry. eDOCSIS permits repeated envelopes with ordered\nforwarding but delegates payload encoding to each service specification. Never\ninfer that an embedded device consumes its whole standalone file inside one TLV.\nSee the [PacketCable source map](../skills/oscar-packetcable-config-tlvs/references/source-map.md)\nfor exact sections, source hashes, coverage and outstanding semantic checks.\n\n\n## Registry source edition notation\n\nA registry's `edition` identifies the specification issue(s) from which its\nreviewed definitions derive, separately from the OSCAR release version. For a\nsingle source, use its complete specification identifier. For multiple sources,\njoin complete identifiers with exactly ` + ` (space, plus, space):\n\n```json\n\"edition\": \"PKT-SP-PROV1.5-C01-191120 + PKT-SP-EUE-PROV-C01-140314\"\n```\n\nUse ` + ` consistently, rather than mixing it with `|`. Preserve the individual\nidentifiers so API/UI consumers, including About, can display each source\nseparately. The combined string records provenance; it does not select a runtime\nprotocol profile or claim complete compliance with every listed specification.\nKeep source hashes and per-definition applicability in the corresponding source\nmanifest and coverage notes. This notation does not change the existing single\n`sourceSha256` field into a hash of all listed sources.\n\n## Deferred numeric presentation of short byte arrays\n\nTrack the proposed optional decimal representation for verified numeric byte-array\nTLVs of one through four bytes in the [text-export TODO](text-export.md#todo-optional-numeric-display-for-short-byte-arrays).\nThis may require registry presentation metadata shared by CLI and UI consumers.\nCanonical hex encoding remains unchanged until display-only versus reimportable\nsyntax, signedness, width and byte order are explicitly defined and tested.\n\n## Deferred digit-map editing and validation support\n\nThe [digit-map TODO](text-lint.md#todo-digit-map-text-validation-and-editing-api)\ntracks specification-based text validation and reusable extraction/replacement\nAPIs. OSCAR owns dialect-aware diagnostics and SNMP encoding; OSCAR-UI owns the\nnotepad-style editor and companion-file save workflow. Validation must be\nread-only and distinguish dial-plan syntax from provisioning/device acceptance.\n\n\n## GOV-A1\n\nLocal governance. Generic standards and original ARC records remain project-local. PDE is reviewed read-only at cf8273f985c7512f008db0ea6977d42800b51e13; copied standards have explicit provenance. Preserve all original protocol/architecture/history sections. Source: .foundation.json, dev-scripts/arc/, skills/. Validation: tools/quality/check_governance.py and test_governance.py.\n\nRequirements: [GOV-R1](wiki/Requirements.md#gov-r1).\n\n\n## PY-A1\n\nPython process boundary. Create src/com/comcast/oscar/python/{Bridge,ConfigurationType,Protocol}.java. Reuse ConfigurationFileImport, ConfigurationFileExport, ConfigurationFile, TlvBuilder, TlvVariableBinding and TlvDictionary. Reject the legacy CLI: file-only I/O, banners, mutable command state and key-path parsing cannot meet this contract. No existing Java public API signatures, coordinates, codecs or CLI behavior change. Python never owns configuration algorithms.\n\nRequirements: [PY-R1](wiki/Requirements.md#py-r1), [PY-R2](wiki/Requirements.md#py-r2), [PY-R3](wiki/Requirements.md#py-r3).\n\n\n## PY-A2\n\nPython package and atomic files. Create python/src/oscar/{codec,runtime,types,exceptions,__init__}.py. Public encode/decode and encode_file/decode_file signatures match the request. ConfigType is a typed enum with stable string wire names validated against Java constants. RuntimeOptions is an immutable validated record; Operation is a closed enum. Reject primitive edition selectors. Decode requires an explicit type; encode detects only unique headers. Docsis and DPoE shared headers require an explicit edition. No secret means import-only bytes, without complete-file validation or generated integrity. A supplied secret invokes existing commit/finalization (including PacketCable hashes and DPoG validation); empty signing secrets are rejected by existing rules. No text repair or codec duplication. Atomic sibling writes use exclusive publication unless overwrite=True; aliases of input are rejected.\n\nRequirements: [PY-R2](wiki/Requirements.md#py-r2), [PY-R3](wiki/Requirements.md#py-r3), [PY-R4](wiki/Requirements.md#py-r4).\n\n\n## PY-A3\n\nDistribution and parity. Create tools/python/{build_wheel,validate}.py, python/pyproject.toml, examples and unittest categories. Wheel bundles the shaded JAR and dependency licenses, uses the POM version, and requires Java 21 and Python 3.10+. Maven remains usable without Python. A Java test-only reference generator independently reuses the original 12-case and 56-case synthetic providers; Python uses those exact vectors and two iterations. Public PacketCable fixture provenance/hashes remain unchanged. Existing cross-platform jobs install and test the same wheel, and release attaches it alongside existing JARs. Hosted execution remains unverified until actually run.\n\nRequirements: [PY-R5](wiki/Requirements.md#py-r5), [PY-R6](wiki/Requirements.md#py-r6), [PY-R7](wiki/Requirements.md#py-r7).\n\n```arc\n[\n  {\n    \"id\": \"GOV-A1\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"gov-a1\",\n    \"title\": \"Local governance\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"requirements\": [\n      \"GOV-R1\"\n    ]\n  },\n  {\n    \"id\": \"PY-A1\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"py-a1\",\n    \"title\": \"Python process boundary\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"requirements\": [\n      \"PY-R1\",\n      \"PY-R2\",\n      \"PY-R3\"\n    ]\n  },\n  {\n    \"id\": \"PY-A2\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"py-a2\",\n    \"title\": \"Python package and atomic files\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"requirements\": [\n      \"PY-R2\",\n      \"PY-R3\",\n      \"PY-R4\"\n    ]\n  },\n  {\n    \"id\": \"PY-A3\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"py-a3\",\n    \"title\": \"Distribution and parity\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"requirements\": [\n      \"PY-R5\",\n      \"PY-R6\",\n      \"PY-R7\"\n    ]\n  }\n]\n```\n\n\n### DPoE loss-guard correspondence\n\nUnder PY-A1, DPoECompiler retains its inherited DocsisCompiler envelope. The\nprocess adapter reuses ConfigurationFile.stripFinalize's legacy DOCSIS-envelope\noperation solely to compare pre/post-export parameter bytes. Actual processing\ncontinues to select DPoE; no existing Java API is changed. This distinguishes\nordinary terminal padding from discarded unknown parameters. The regression\ncompares complete encoded binaries, including all MICs and finalization bytes.\nThe single registered project validation owner is tools/run-all.sh, which invokes\nARC/link checks and the Java/Python source boundary checks. Maven remains Java-only.\n\n\n### Verbatim execution evidence\n\nGOV-A1 also owns .gitattributes: ARC receipts and command logs use -text, so\ncheckout line-ending conversion cannot invalidate recorded byte hashes. Raw log\nwhitespace is preserved with a narrowly scoped Git whitespace exception. This\nnever relaxes handwritten source checks or edits captured output.\n",
+        "docs/wiki/Requirements.md": "# Requirements\n\n## Runtime\n- Java 21 (JRE/JDK)\n\n## Build\n- Maven 3.9+\n\n## Platforms\n- Linux (primary)\n- CI targets Ubuntu 22.04, 24.04, and 26.04 LTS\n\n## Optional\n- Net-SNMP (`snmptranslate`) for dotted/textual OID translation support\n- See [NetSNMP](./NetSNMP.md)\n\n\n## GOV-R1\n\nEvery functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.\n\nArchitecture: [GOV-A1](../architecture.md#gov-a1). Tasks: [GOV-T1](../development/checklist.md#gov-t1).\n\n\n## PY-R1\n\nPython SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.\n\nArchitecture: [PY-A1](../architecture.md#py-a1). Tasks: [PY-T1](../development/checklist.md#py-t1).\n\n\n## PY-R2\n\nThe four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.\n\nArchitecture: [PY-A1](../architecture.md#py-a1), [PY-A2](../architecture.md#py-a2). Tasks: [PY-T1](../development/checklist.md#py-t1).\n\n\n## PY-R3\n\nThe process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.\n\nArchitecture: [PY-A1](../architecture.md#py-a1), [PY-A2](../architecture.md#py-a2). Tasks: [PY-T1](../development/checklist.md#py-t1).\n\n\n## PY-R4\n\nFile APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.\n\nArchitecture: [PY-A2](../architecture.md#py-a2). Tasks: [PY-T1](../development/checklist.md#py-t1).\n\n\n## PY-R5\n\nAll 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.\n\nArchitecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T2](../development/checklist.md#py-t2).\n\n\n## PY-R6\n\nThe standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.\n\nArchitecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T3](../development/checklist.md#py-t3).\n\n\n## PY-R7\n\nCI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.\n\nArchitecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/checklist.md#py-t4), [PY-T5](../development/checklist.md#py-t5).\n\n```arc\n[\n  {\n    \"id\": \"GOV-R1\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"gov-r1\",\n    \"title\": \"Every functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"GOV-A1\"\n    ],\n    \"tasks\": [\n      \"GOV-T1\"\n    ],\n    \"acceptance\": \"Every functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.\"\n  },\n  {\n    \"id\": \"PY-R1\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r1\",\n    \"title\": \"Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A1\"\n    ],\n    \"tasks\": [\n      \"PY-T1\"\n    ],\n    \"acceptance\": \"Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.\"\n  },\n  {\n    \"id\": \"PY-R2\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r2\",\n    \"title\": \"The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A1\",\n      \"PY-A2\"\n    ],\n    \"tasks\": [\n      \"PY-T1\"\n    ],\n    \"acceptance\": \"The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.\"\n  },\n  {\n    \"id\": \"PY-R3\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r3\",\n    \"title\": \"The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A1\",\n      \"PY-A2\"\n    ],\n    \"tasks\": [\n      \"PY-T1\"\n    ],\n    \"acceptance\": \"The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.\"\n  },\n  {\n    \"id\": \"PY-R4\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r4\",\n    \"title\": \"File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A2\"\n    ],\n    \"tasks\": [\n      \"PY-T1\"\n    ],\n    \"acceptance\": \"File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.\"\n  },\n  {\n    \"id\": \"PY-R5\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r5\",\n    \"title\": \"All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A3\"\n    ],\n    \"tasks\": [\n      \"PY-T2\"\n    ],\n    \"acceptance\": \"All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.\"\n  },\n  {\n    \"id\": \"PY-R6\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r6\",\n    \"title\": \"The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A3\"\n    ],\n    \"tasks\": [\n      \"PY-T3\"\n    ],\n    \"acceptance\": \"The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.\"\n  },\n  {\n    \"id\": \"PY-R7\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r7\",\n    \"title\": \"CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A3\"\n    ],\n    \"tasks\": [\n      \"PY-T4\",\n      \"PY-T5\"\n    ],\n    \"acceptance\": \"CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.\"\n  }\n]\n```\n\n\n### PY-R3 and PY-R5 integrity clarification\n\nThe adapter loss guard MUST distinguish inherited compiler-envelope handling\nfrom lost parameter data. Minimal padded DPoE profiles SHALL decode and re-encode\nwithout changing complete binary bytes; unknown unsupported DPoE parameters SHALL\nfail explicitly. This clarifies the original no-loss obligation; it does not grant\npermission to normalize binary comparisons or change existing Java consumers.\n\n\n### GOV-R1 evidence-byte preservation\n\nCaptured ARC data and logs SHALL retain exact bytes through Git checkout; source\nwhitespace rules SHALL NOT normalize immutable execution evidence.\n",
+        "docs/development/checklist.md": "# OSCAR delivery checklist\n\nThis is the canonical current status owner. Historical implementation and\nvalidation records remain at their original paths and are not retroactively accepted.\n\n\n## GOV-T1\n\nComplete: Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.\n\nRequirements: [GOV-R1](../wiki/Requirements.md#gov-r1). Dependencies: none.\n\n\n## PY-T1\n\nComplete: Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.\n\nRequirements: [PY-R1](../wiki/Requirements.md#py-r1), [PY-R2](../wiki/Requirements.md#py-r2), [PY-R3](../wiki/Requirements.md#py-r3), [PY-R4](../wiki/Requirements.md#py-r4). Dependencies: GOV-T1.\n\n\n## PY-T2\n\nComplete: 12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.\n\nRequirements: [PY-R5](../wiki/Requirements.md#py-r5). Dependencies: PY-T1.\n\n\n## PY-T3\n\nComplete: Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.\n\nRequirements: [PY-R6](../wiki/Requirements.md#py-r6). Dependencies: PY-T1.\n\n\n## PY-T4\n\nComplete: Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.\n\nRequirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: PY-T2, PY-T3.\n\n\n## PY-T5\n\nDeferred: Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.\n\nRequirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.\n\n```arc\n[\n  {\n    \"id\": \"GOV-T1\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"gov-t1\",\n    \"title\": \"Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"GOV-R1\"\n    ],\n    \"dependencies\": [],\n    \"source\": [\n      \".foundation.json\",\n      \"AGENTS.md\",\n      \"dev-scripts/arc/arc.py\",\n      \"skills/python-coding-style/SKILL.md\",\n      \".gitattributes\"\n    ],\n    \"tests\": [\n      \"tools/quality/check_governance.py\",\n      \"tools/quality/test_governance.py\"\n    ],\n    \"planned\": [\n      \".foundation.json\",\n      \"AGENTS.md\",\n      \"dev-scripts/arc/arc.py\",\n      \"skills/python-coding-style/SKILL.md\",\n      \"tools/quality/check_governance.py\",\n      \"tools/quality/test_governance.py\"\n    ],\n    \"acceptance\": \"Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.\",\n    \"evidence\": [\n      \".arc/evidence/governance-verbatim-2026-12-04.json\"\n    ],\n    \"historical_evidence\": [\n      \".arc/evidence/governance-2026-12-04.json\",\n      \".arc/evidence/governance-final-2026-12-04.json\",\n      \".arc/evidence/governance-accepted-2026-12-04.json\",\n      \".arc/evidence/governance-delivery-2026-12-04.json\"\n    ],\n    \"revisions\": [\n      {\n        \"previous\": \"a41735aa7583e2427e2838547d5f6446fe1ee8091de22ccd572176f6a1bf0121\",\n        \"compatible\": true,\n        \"reason\": \"Preserve exact evidence bytes and raw log whitespace across Git checkout platforms.\",\n        \"reference\": \"2026-12-04 final raw-evidence integrity review\"\n      }\n    ]\n  },\n  {\n    \"id\": \"PY-T1\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t1\",\n    \"title\": \"Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"PY-R1\",\n      \"PY-R2\",\n      \"PY-R3\",\n      \"PY-R4\"\n    ],\n    \"dependencies\": [\n      \"GOV-T1\"\n    ],\n    \"source\": [\n      \"src/com/comcast/oscar/python/Bridge.java\",\n      \"src/com/comcast/oscar/python/ConfigurationType.java\",\n      \"python/src/oscar/codec.py\",\n      \"python/src/oscar/runtime.py\",\n      \"python/src/oscar/types.py\",\n      \"python/src/oscar/exceptions.py\",\n      \"python/src/oscar/__init__.py\",\n      \"src/com/comcast/oscar/python/Protocol.java\",\n      \"scripts/ci-verify.sh\"\n    ],\n    \"tests\": [\n      \"src/test/java/com/comcast/oscar/python/BridgeTest.java\",\n      \"python/tests/unit/test_api.py\",\n      \"python/tests/unit/test_runtime.py\"\n    ],\n    \"planned\": [\n      \"src/com/comcast/oscar/python/Bridge.java\",\n      \"src/com/comcast/oscar/python/ConfigurationType.java\",\n      \"python/src/oscar/codec.py\",\n      \"python/src/oscar/runtime.py\",\n      \"python/src/oscar/types.py\",\n      \"python/src/oscar/exceptions.py\",\n      \"python/src/oscar/__init__.py\",\n      \"src/test/java/com/comcast/oscar/python/BridgeTest.java\",\n      \"python/tests/unit/test_api.py\",\n      \"python/tests/unit/test_runtime.py\"\n    ],\n    \"acceptance\": \"Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.\",\n    \"evidence\": [\n      \".arc/evidence/python-boundary-accepted-2026-12-04.json\"\n    ],\n    \"historical_evidence\": [\n      \".arc/evidence/python-boundary-2026-12-04.json\"\n    ],\n    \"revisions\": [\n      {\n        \"previous\": \"db656d1cd6edd09c760cb71f674eda5ff66cde800b122b0793e27e73df9ac2dc\",\n        \"compatible\": true,\n        \"reason\": \"Revalidate the DPoE loss guard and add the complete source integration gate; public Java contracts remain unchanged.\",\n        \"reference\": \"2026-12-04 minimal DPoE padding regression\"\n      }\n    ]\n  },\n  {\n    \"id\": \"PY-T2\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t2\",\n    \"title\": \"12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"PY-R5\"\n    ],\n    \"dependencies\": [\n      \"PY-T1\"\n    ],\n    \"source\": [\n      \"src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java\",\n      \"python/tests/roundtrip/test_roundtrip.py\",\n      \"src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java\",\n      \"src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java\"\n    ],\n    \"tests\": [\n      \"python/tests/roundtrip/test_roundtrip.py\",\n      \"python/tests/integration/test_engine.py\"\n    ],\n    \"planned\": [\n      \"src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java\",\n      \"python/tests/roundtrip/test_roundtrip.py\",\n      \"python/tests/integration/test_engine.py\"\n    ],\n    \"acceptance\": \"12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.\",\n    \"evidence\": [\n      \".arc/evidence/python-accepted-cvc-2026-12-04.json\",\n      \".arc/evidence/python-accepted-other-2026-12-04.json\",\n      \".arc/evidence/python-accepted-api-examples-2026-12-04.json\"\n    ]\n  },\n  {\n    \"id\": \"PY-T3\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t3\",\n    \"title\": \"Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"PY-R6\"\n    ],\n    \"dependencies\": [\n      \"PY-T1\"\n    ],\n    \"source\": [\n      \"tools/python/build_wheel.py\",\n      \"tools/python/validate.py\",\n      \"python/pyproject.toml\",\n      \"python/examples/encode_file.py\",\n      \"python/examples/decode_file.py\",\n      \"python/examples/roundtrip_memory.py\",\n      \"python/examples/families_memory.py\"\n    ],\n    \"tests\": [\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"planned\": [\n      \"tools/python/build_wheel.py\",\n      \"tools/python/validate.py\",\n      \"python/pyproject.toml\",\n      \"python/examples/encode_file.py\",\n      \"python/examples/decode_file.py\",\n      \"python/examples/roundtrip_memory.py\",\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"acceptance\": \"Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.\",\n    \"evidence\": [\n      \".arc/evidence/python-wheel-accepted-2026-12-04.json\",\n      \".arc/evidence/python-accepted-api-examples-2026-12-04.json\"\n    ],\n    \"revisions\": [\n      {\n        \"previous\": \"1b6eb441ca83006302f2e66633ca3c2d975585450b93e24a1a97968cf4867ebb\",\n        \"compatible\": true,\n        \"reason\": \"Add explicit examples for each supported family and document empty-string finalization without a fabricated key.\",\n        \"reference\": \"2026-12-04 final requirement/example correspondence review\"\n      }\n    ],\n    \"historical_evidence\": [\n      \".arc/evidence/python-wheel-build-2026-12-04.json\",\n      \".arc/evidence/python-installed-api-package-2026-12-04.json\"\n    ]\n  },\n  {\n    \"id\": \"PY-T4\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t4\",\n    \"title\": \"Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"PY-R7\"\n    ],\n    \"dependencies\": [\n      \"PY-T2\",\n      \"PY-T3\"\n    ],\n    \"source\": [\n      \".github/workflows/ci.yml\",\n      \"docs/python.md\",\n      \"docs/api-roundtrip-tests.md\"\n    ],\n    \"tests\": [\n      \"tools/quality/test_python_workflow.py\"\n    ],\n    \"planned\": [\n      \".github/workflows/ci.yml\",\n      \"docs/python.md\",\n      \"docs/api-roundtrip-tests.md\",\n      \"tools/quality/test_governance.py\",\n      \"tools/quality/test_python_workflow.py\"\n    ],\n    \"acceptance\": \"Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.\",\n    \"evidence\": [\n      \".arc/evidence/python-workflow-docs-2026-12-04.json\"\n    ],\n    \"revisions\": [\n      {\n        \"previous\": \"f97e64c2227cae7151140507e13093f38aa37e03f499b68187ea4be6988fbac6\",\n        \"compatible\": true,\n        \"reason\": \"Make protocol/ref-provider/workflow-test file ownership explicit without changing accepted behavior.\",\n        \"reference\": \"2026-12-04 reviewed implementation checkpoint\"\n      }\n    ]\n  },\n  {\n    \"id\": \"PY-T5\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t5\",\n    \"title\": \"Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Deferred\",\n    \"requirements\": [\n      \"PY-R7\"\n    ],\n    \"dependencies\": [],\n    \"source\": [\n      \".github/workflows/ci.yml\"\n    ],\n    \"tests\": [\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"planned\": [\n      \".github/workflows/ci.yml\",\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"acceptance\": \"Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.\",\n    \"evidence\": [],\n    \"reason\": \"Hosted platform and release lifecycle execution requires an authorized push; local source verification is PY-T4.\"\n  }\n]\n```\n"
+      },
+      "entries": {
+        "GOV-A1": {
+          "id": "GOV-A1",
+          "kind": "architecture",
+          "anchor": "gov-a1",
+          "title": "Local governance",
+          "owner": "integration-lead",
+          "state": "Active",
+          "requirements": [
+            "GOV-R1"
+          ],
+          "document": "docs/architecture.md"
+        },
+        "PY-A1": {
+          "id": "PY-A1",
+          "kind": "architecture",
+          "anchor": "py-a1",
+          "title": "Python process boundary",
+          "owner": "integration-lead",
+          "state": "Active",
+          "requirements": [
+            "PY-R1",
+            "PY-R2",
+            "PY-R3"
+          ],
+          "document": "docs/architecture.md"
+        },
+        "PY-A2": {
+          "id": "PY-A2",
+          "kind": "architecture",
+          "anchor": "py-a2",
+          "title": "Python package and atomic files",
+          "owner": "integration-lead",
+          "state": "Active",
+          "requirements": [
+            "PY-R2",
+            "PY-R3",
+            "PY-R4"
+          ],
+          "document": "docs/architecture.md"
+        },
+        "PY-A3": {
+          "id": "PY-A3",
+          "kind": "architecture",
+          "anchor": "py-a3",
+          "title": "Distribution and parity",
+          "owner": "integration-lead",
+          "state": "Active",
+          "requirements": [
+            "PY-R5",
+            "PY-R6",
+            "PY-R7"
+          ],
+          "document": "docs/architecture.md"
+        },
+        "GOV-R1": {
+          "id": "GOV-R1",
+          "kind": "requirements",
+          "anchor": "gov-r1",
+          "title": "Every functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "GOV-A1"
+          ],
+          "tasks": [
+            "GOV-T1"
+          ],
+          "acceptance": "Every functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R1": {
+          "id": "PY-R1",
+          "kind": "requirements",
+          "anchor": "py-r1",
+          "title": "Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A1"
+          ],
+          "tasks": [
+            "PY-T1"
+          ],
+          "acceptance": "Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R2": {
+          "id": "PY-R2",
+          "kind": "requirements",
+          "anchor": "py-r2",
+          "title": "The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A1",
+            "PY-A2"
+          ],
+          "tasks": [
+            "PY-T1"
+          ],
+          "acceptance": "The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R3": {
+          "id": "PY-R3",
+          "kind": "requirements",
+          "anchor": "py-r3",
+          "title": "The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A1",
+            "PY-A2"
+          ],
+          "tasks": [
+            "PY-T1"
+          ],
+          "acceptance": "The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R4": {
+          "id": "PY-R4",
+          "kind": "requirements",
+          "anchor": "py-r4",
+          "title": "File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A2"
+          ],
+          "tasks": [
+            "PY-T1"
+          ],
+          "acceptance": "File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R5": {
+          "id": "PY-R5",
+          "kind": "requirements",
+          "anchor": "py-r5",
+          "title": "All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A3"
+          ],
+          "tasks": [
+            "PY-T2"
+          ],
+          "acceptance": "All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R6": {
+          "id": "PY-R6",
+          "kind": "requirements",
+          "anchor": "py-r6",
+          "title": "The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A3"
+          ],
+          "tasks": [
+            "PY-T3"
+          ],
+          "acceptance": "The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R7": {
+          "id": "PY-R7",
+          "kind": "requirements",
+          "anchor": "py-r7",
+          "title": "CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "PY-A3"
+          ],
+          "tasks": [
+            "PY-T4",
+            "PY-T5"
+          ],
+          "acceptance": "CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "GOV-T1": {
+          "id": "GOV-T1",
+          "kind": "checklist",
+          "anchor": "gov-t1",
+          "title": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "GOV-R1"
+          ],
+          "dependencies": [],
+          "source": [
+            ".foundation.json",
+            "AGENTS.md",
+            "dev-scripts/arc/arc.py",
+            "skills/python-coding-style/SKILL.md",
+            ".gitattributes"
+          ],
+          "tests": [
+            "tools/quality/check_governance.py",
+            "tools/quality/test_governance.py"
+          ],
+          "planned": [
+            ".foundation.json",
+            "AGENTS.md",
+            "dev-scripts/arc/arc.py",
+            "skills/python-coding-style/SKILL.md",
+            "tools/quality/check_governance.py",
+            "tools/quality/test_governance.py"
+          ],
+          "acceptance": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
+          "evidence": [
+            ".arc/evidence/governance-verbatim-2026-12-04.json"
+          ],
+          "historical_evidence": [
+            ".arc/evidence/governance-2026-12-04.json",
+            ".arc/evidence/governance-final-2026-12-04.json",
+            ".arc/evidence/governance-accepted-2026-12-04.json",
+            ".arc/evidence/governance-delivery-2026-12-04.json"
+          ],
+          "revisions": [
+            {
+              "previous": "a41735aa7583e2427e2838547d5f6446fe1ee8091de22ccd572176f6a1bf0121",
+              "compatible": true,
+              "reason": "Preserve exact evidence bytes and raw log whitespace across Git checkout platforms.",
+              "reference": "2026-12-04 final raw-evidence integrity review"
+            }
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T1": {
+          "id": "PY-T1",
+          "kind": "checklist",
+          "anchor": "py-t1",
+          "title": "Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "PY-R1",
+            "PY-R2",
+            "PY-R3",
+            "PY-R4"
+          ],
+          "dependencies": [
+            "GOV-T1"
+          ],
+          "source": [
+            "src/com/comcast/oscar/python/Bridge.java",
+            "src/com/comcast/oscar/python/ConfigurationType.java",
+            "python/src/oscar/codec.py",
+            "python/src/oscar/runtime.py",
+            "python/src/oscar/types.py",
+            "python/src/oscar/exceptions.py",
+            "python/src/oscar/__init__.py",
+            "src/com/comcast/oscar/python/Protocol.java",
+            "scripts/ci-verify.sh"
+          ],
+          "tests": [
+            "src/test/java/com/comcast/oscar/python/BridgeTest.java",
+            "python/tests/unit/test_api.py",
+            "python/tests/unit/test_runtime.py"
+          ],
+          "planned": [
+            "src/com/comcast/oscar/python/Bridge.java",
+            "src/com/comcast/oscar/python/ConfigurationType.java",
+            "python/src/oscar/codec.py",
+            "python/src/oscar/runtime.py",
+            "python/src/oscar/types.py",
+            "python/src/oscar/exceptions.py",
+            "python/src/oscar/__init__.py",
+            "src/test/java/com/comcast/oscar/python/BridgeTest.java",
+            "python/tests/unit/test_api.py",
+            "python/tests/unit/test_runtime.py"
+          ],
+          "acceptance": "Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.",
+          "evidence": [
+            ".arc/evidence/python-boundary-accepted-2026-12-04.json"
+          ],
+          "historical_evidence": [
+            ".arc/evidence/python-boundary-2026-12-04.json"
+          ],
+          "revisions": [
+            {
+              "previous": "db656d1cd6edd09c760cb71f674eda5ff66cde800b122b0793e27e73df9ac2dc",
+              "compatible": true,
+              "reason": "Revalidate the DPoE loss guard and add the complete source integration gate; public Java contracts remain unchanged.",
+              "reference": "2026-12-04 minimal DPoE padding regression"
+            }
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T2": {
+          "id": "PY-T2",
+          "kind": "checklist",
+          "anchor": "py-t2",
+          "title": "12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "PY-R5"
+          ],
+          "dependencies": [
+            "PY-T1"
+          ],
+          "source": [
+            "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java",
+            "python/tests/roundtrip/test_roundtrip.py",
+            "src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java",
+            "src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java"
+          ],
+          "tests": [
+            "python/tests/roundtrip/test_roundtrip.py",
+            "python/tests/integration/test_engine.py"
+          ],
+          "planned": [
+            "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java",
+            "python/tests/roundtrip/test_roundtrip.py",
+            "python/tests/integration/test_engine.py"
+          ],
+          "acceptance": "12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.",
+          "evidence": [
+            ".arc/evidence/python-accepted-cvc-2026-12-04.json",
+            ".arc/evidence/python-accepted-other-2026-12-04.json",
+            ".arc/evidence/python-accepted-api-examples-2026-12-04.json"
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T3": {
+          "id": "PY-T3",
+          "kind": "checklist",
+          "anchor": "py-t3",
+          "title": "Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "PY-R6"
+          ],
+          "dependencies": [
+            "PY-T1"
+          ],
+          "source": [
+            "tools/python/build_wheel.py",
+            "tools/python/validate.py",
+            "python/pyproject.toml",
+            "python/examples/encode_file.py",
+            "python/examples/decode_file.py",
+            "python/examples/roundtrip_memory.py",
+            "python/examples/families_memory.py"
+          ],
+          "tests": [
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "planned": [
+            "tools/python/build_wheel.py",
+            "tools/python/validate.py",
+            "python/pyproject.toml",
+            "python/examples/encode_file.py",
+            "python/examples/decode_file.py",
+            "python/examples/roundtrip_memory.py",
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "acceptance": "Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.",
+          "evidence": [
+            ".arc/evidence/python-wheel-accepted-2026-12-04.json",
+            ".arc/evidence/python-accepted-api-examples-2026-12-04.json"
+          ],
+          "revisions": [
+            {
+              "previous": "1b6eb441ca83006302f2e66633ca3c2d975585450b93e24a1a97968cf4867ebb",
+              "compatible": true,
+              "reason": "Add explicit examples for each supported family and document empty-string finalization without a fabricated key.",
+              "reference": "2026-12-04 final requirement/example correspondence review"
+            }
+          ],
+          "historical_evidence": [
+            ".arc/evidence/python-wheel-build-2026-12-04.json",
+            ".arc/evidence/python-installed-api-package-2026-12-04.json"
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T4": {
+          "id": "PY-T4",
+          "kind": "checklist",
+          "anchor": "py-t4",
+          "title": "Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "PY-R7"
+          ],
+          "dependencies": [
+            "PY-T2",
+            "PY-T3"
+          ],
+          "source": [
+            ".github/workflows/ci.yml",
+            "docs/python.md",
+            "docs/api-roundtrip-tests.md"
+          ],
+          "tests": [
+            "tools/quality/test_python_workflow.py"
+          ],
+          "planned": [
+            ".github/workflows/ci.yml",
+            "docs/python.md",
+            "docs/api-roundtrip-tests.md",
+            "tools/quality/test_governance.py",
+            "tools/quality/test_python_workflow.py"
+          ],
+          "acceptance": "Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.",
+          "evidence": [
+            ".arc/evidence/python-workflow-docs-2026-12-04.json"
+          ],
+          "revisions": [
+            {
+              "previous": "f97e64c2227cae7151140507e13093f38aa37e03f499b68187ea4be6988fbac6",
+              "compatible": true,
+              "reason": "Make protocol/ref-provider/workflow-test file ownership explicit without changing accepted behavior.",
+              "reference": "2026-12-04 reviewed implementation checkpoint"
+            }
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T5": {
+          "id": "PY-T5",
+          "kind": "checklist",
+          "anchor": "py-t5",
+          "title": "Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.",
+          "owner": "integration-lead",
+          "state": "Deferred",
+          "requirements": [
+            "PY-R7"
+          ],
+          "dependencies": [],
+          "source": [
+            ".github/workflows/ci.yml"
+          ],
+          "tests": [
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "planned": [
+            ".github/workflows/ci.yml",
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "acceptance": "Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.",
+          "evidence": [],
+          "reason": "Hosted platform and release lifecycle execution requires an authorized push; local source verification is PY-T4.",
+          "document": "docs/development/checklist.md"
+        }
+      },
+      "files": {
+        ".foundation.json": "3af3dc494ab109cdfab936063e5292b56cb2f0a2e1eaded4c52b6365a8eeb3f9",
+        "AGENTS.md": "08260d6ea674505a7ffbc7eac87dc8f74ea47d55ed4e0814d6fe3beaab301406",
+        "dev-scripts/arc/arc.py": "7570ede46767cfb15d4cae0ad231a21f7c43be2e12b9fb07587e4d9a8058bff6",
+        "skills/python-coding-style/SKILL.md": "c87f95f6dd00b5285f4ceb264d60afc8e4c9861b8928d0519dee4ea5367be8e5",
+        ".gitattributes": "54a4fb75a1111971e6b54960e1992804137eeb1d8d952db8246aa9f439ff5342",
+        "tools/quality/check_governance.py": "0ce6dca97f2345314bba2c450e7405b44d3f7afdf790739770439a35159d080a",
+        "tools/quality/test_governance.py": "9a855cbc5dc9ef0c923d4284c9da6fc48f21d9a1459b721f3eddc9f0d2997ed6",
+        "src/com/comcast/oscar/python/Bridge.java": "42e633b2df7a502f5ff0a95da4461bee801305c0708721732d4e2cf3e76d26d5",
+        "src/com/comcast/oscar/python/ConfigurationType.java": "58d439e72639ff9cffbc4213cfc0dd65ed623b451b14db639f78fde2b6792f0f",
+        "python/src/oscar/codec.py": "1f6ecd0b4ad4503b643e0244b744caa1e15b90406653d9756536da6520152e91",
+        "python/src/oscar/runtime.py": "40f116ba8a436e223c9d2e5201b803ebea86bf400187019f6a8454a430dc9c67",
+        "python/src/oscar/types.py": "6bb0dfb51c142cf9541174a01ddfba9dfdaefe4e6980f231016de915391e11b2",
+        "python/src/oscar/exceptions.py": "c9c65914ced25c477721d948102f778955569873699018e74bb859a5431a4d8b",
+        "python/src/oscar/__init__.py": "ef71649391843c62d7a243886261abd2549f9a3c32f268063ebf6f5c7497f20e",
+        "src/com/comcast/oscar/python/Protocol.java": "c6a2db5aeccc1dd237f088d55a4f717779d98c618334f18d60b2462b8583389d",
+        "scripts/ci-verify.sh": "52e048649ed75a273aaf4c126e5d0ceb571bad040edfe32966f36c3288e00b03",
+        "src/test/java/com/comcast/oscar/python/BridgeTest.java": "7972b438098ee705b11d4d5da2e7219abb84f39967f1d9f1408a1f7ac9b44396",
+        "python/tests/unit/test_api.py": "5cca74cbe98ed3061d13c0a81c5aa222badd784513582c9caa1bc64939290248",
+        "python/tests/unit/test_runtime.py": "d8b31af17697af6713ae1a08afa28b401779a7ea293fe16a5299803650fa98b5",
+        "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java": "6e3c7059942e37c6ed1f34e824614fd5a02903e7536cc1763e51713aca425902",
+        "python/tests/roundtrip/test_roundtrip.py": "90bfba379a3f324b43ddac6e40d9e3591cdca8aedf386ad54023a114d56c602d",
+        "src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java": "f656e2cc3a116ed859294d521373914ad644e11a3853c216aa5832f8f875a2d4",
+        "src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java": "dfa42dacb4c20792354daeaae3332c1b64f5277f3fde7b599cadd09471659256",
+        "python/tests/integration/test_engine.py": "6703bbc5005e43509d8c60e65db5b7677775387cf8b7edb750a7b34b86580015",
+        "tools/python/build_wheel.py": "94b4e72c182f902f78cb5f664539bf77eae3b89ad230903e3f20571bf084d846",
+        "tools/python/validate.py": "93be19a7e050df2f9983379d8f0f4266b5b887b3e9f1fe266f3bb86e5bfe4cd0",
+        "python/pyproject.toml": "f957dfce265ad1f41f8508368ab712c358c053ce97faa760283dba03d4e22e0d",
+        "python/examples/encode_file.py": "008929d9d27d37696d043650c636b94a0245ec8f820c34599ef673098ea18200",
+        "python/examples/decode_file.py": "54c96c2cc930c5352d8889bae9591d00affbbc96bcd82442e7d5d6732e5095da",
+        "python/examples/roundtrip_memory.py": "e5c89d68fd8df30d62a3e718c20a03776d47dae63a45442faee55590dc633608",
+        "python/examples/families_memory.py": "a97a2dbe4c066763de3a5a1212b8466d5d5bff7e07abf186a7cde1bea952cfd5",
+        "python/tests/packaging/test_wheel.py": "f1a314722c3e18cd2df7c725d94879a5f9550367c52c12896561be3cdea864b6",
+        ".github/workflows/ci.yml": "5dbb258e44653a753c89b2bd81256f78e7ba4ab40adc72fef049a5090524042b",
+        "docs/python.md": "946745e0cd2cd48a1fa2512ad8768127cfe6bb03c1d56a6c65b3550bbc8db144",
+        "docs/api-roundtrip-tests.md": "2c1d6534bb4084fd01642db7304dbea7bd24acf1e07c798fbe8ec7802c61449f",
+        "tools/quality/test_python_workflow.py": "b3fb2dab32b02089ef4c46eb3729722eb8c2170ffd34e4105e054b13e22184ab"
+      },
+      "evidence_files": {
+        ".arc/evidence/governance-verbatim-2026-12-04.json": "494e844518643c1468c9585178199e0526a3f65fa1f5eaa3a803e4869f3de330",
+        ".arc/evidence/governance-verbatim-2026-12-04.json.log": "5437db88e99e1a862b80cd132da90f85013e7548efdc788c478794d2e55aaa43",
+        ".arc/evidence/governance-2026-12-04.json": "c2a3075202a3f6d3a1c28bc96a55e1b4c201ccc1eadb74ae673556dd10455b37",
+        ".arc/evidence/governance-2026-12-04.json.log": "7feb7bba9de13b7ea29bfe50f8e7c76058dbcf9b184d5afec803acdc1cbf6bb8",
+        ".arc/evidence/governance-final-2026-12-04.json": "0a9e37970e9defd4ee8be8e178302e2fbc9131792d0480701d623a6edc705fd6",
+        ".arc/evidence/governance-final-2026-12-04.json.log": "cac715b3a0994a38501efc463dafb8c174f62d0d8dd471a65a7386fbdcd8f1a0",
+        ".arc/evidence/governance-accepted-2026-12-04.json": "61b583e0369e0621c0855b2b7e2848fcf5a641392cc4b60eec133847f9195ae2",
+        ".arc/evidence/governance-accepted-2026-12-04.json.log": "d77b079bea031662a2a450a017483581d73e7d2accddf90e085078f8a63a7fae",
+        ".arc/evidence/governance-delivery-2026-12-04.json": "58c80f45b120b9cee4f89d9b266b17d96c889ab93b2e5bfae0acff08a97e9d1d",
+        ".arc/evidence/governance-delivery-2026-12-04.json.log": "f7a3171b8dffacc107fdc94c8d0fff193389167927abf6735cae844986b0cf1c",
+        ".arc/evidence/python-boundary-accepted-2026-12-04.json": "4dba06934b752f8c1d3e0cd403701675192ade7b537acb6727f15c87b34f2a49",
+        ".arc/evidence/python-boundary-accepted-2026-12-04.json.log": "b9d7c4a108b5be89400b1d25ce5f30ceb104ed25cd43a80a2e72dbe4bdf60e4e",
+        ".arc/evidence/python-boundary-2026-12-04.json": "031327a3c1301c2de8871f117f9cfddd6c7b29081f1ebb8d42b46823ad16a8a7",
+        ".arc/evidence/python-boundary-2026-12-04.json.log": "b2808fc7d87e74d368dcad7ebd68b49242cb002bd51177bfaf1a00c7f1856ca8",
+        ".arc/evidence/python-accepted-cvc-2026-12-04.json": "3ed384c7e9720ec2356e4fb192dd4b65ded92fd242da9cdd1168dbccb988cfcf",
+        ".arc/evidence/python-accepted-cvc-2026-12-04.json.log": "4f53bd6b7e8a578e6fe9f17fd8d101781d1169f93634a3756ba259fd6ebd6ac4",
+        ".arc/evidence/python-accepted-other-2026-12-04.json": "fa4a295d0a03e99099591167d55da408be1198e61d38ee18fc6fd705f09c821b",
+        ".arc/evidence/python-accepted-other-2026-12-04.json.log": "98e573d9ca21b7d2120c11c2517a29c5f2572eac1513bc95954a645e9a93bee1",
+        ".arc/evidence/python-accepted-api-examples-2026-12-04.json": "8369b62a9ed054c6ae52e1efe651d879d703d85d10a18af3f0029f2a8804a52c",
+        ".arc/evidence/python-accepted-api-examples-2026-12-04.json.log": "bdc6f64e52ae49ab5b8f7ae882871c704856134e42195bdfca1633da90a24811",
+        ".arc/evidence/python-wheel-accepted-2026-12-04.json": "7d730a77fb2b919d8d0262856788f586854751e89d4f2c6ba3846f5189337e7c",
+        ".arc/evidence/python-wheel-accepted-2026-12-04.json.log": "f1ed9e3dae14354e563dc1304363c9cc54ee52bc9a5f474152406d596d6edcfc",
+        ".arc/evidence/python-wheel-build-2026-12-04.json": "2737892291850e498179fbf828ea9d345a3ecc954603900adf8b87bf842439f2",
+        ".arc/evidence/python-wheel-build-2026-12-04.json.log": "95845ea02d3f42386921a276afca79495b115404db8472581d428b5241bd8f61",
+        ".arc/evidence/python-installed-api-package-2026-12-04.json": "e6f4c4b96d0a8d40d25926323184dacd3b57f36d8ee18c7a679ce92dff865213",
+        ".arc/evidence/python-installed-api-package-2026-12-04.json.log": "2240f2af0f75d58e4d391540e49c30ca4f4022b581d8143ca6d70c7bb94f4a80",
+        ".arc/evidence/python-workflow-docs-2026-12-04.json": "831bf0792aa6f305f1ccd9837ae6310197d42704b41a7adb442ab38477978131",
+        ".arc/evidence/python-workflow-docs-2026-12-04.json.log": "1021390b4121e6cd8a8d6e85d697b84849a5be39a43157ea32fcf0c05cd9dd9b"
+      },
+      "status_map": {},
+      "actor": "integration-lead",
+      "reference": "2026-12-04 verbatim evidence amendment accepted; all local Python tasks validated, hosted and legacy reconciliation still explicitly pending"
     }
   ]
 }

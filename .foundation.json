@@ -1,7 +1,7 @@
 {
   "validation": [
-    "python3",
-    "tools/quality/check_governance.py"
+    "bash",
+    "tools/run-all.sh"
   ],
   "arc": {
     "version": 1,
@@ -29,10 +29,6 @@
       {
         "path": "docs/wiki/Requirements.md",
         "reason": "Preserve legacy prose and executed evidence; only new Python/governance work is fully structured."
-      },
-      {
-        "path": "docs/development/checklist.md",
-        "reason": "Preserve legacy prose and executed evidence; only new Python/governance work is fully structured."
       }
     ],
     "document_revisions": [
@@ -53,6 +49,42 @@
         "previous": "316df8f24e5eafe1fc6791f42a5de41b5ed54c40e9172f1970b23381e4151736",
         "reason": "Reconcile actual Python implementation and executed evidence while preserving the planned baseline.",
         "reference": "2026-12-04 user-authorized OSCAR Python implementation"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "6a995ef2806bdf4d0d7f0f5c9b794163ec866dadf7e5d182e58191496c61fc1c",
+        "reason": "Reconcile final process-boundary review, distribution workflow and executed acceptance; retain initial implementation checkpoint.",
+        "reference": "User authorized incremental local commits on 2026-12-04"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "059639b189f42f09521d275662c10c828dad6e530b32ac4c61b7464479236d7a",
+        "reason": "Reconcile final process-boundary review, distribution workflow and executed acceptance; retain initial implementation checkpoint.",
+        "reference": "User authorized incremental local commits on 2026-12-04"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "95fcc37b4223b6bea82985ef05978fbb5df5526cff30ffcc39bbf2fbb20ced9c",
+        "reason": "Reconcile final process-boundary review, distribution workflow and executed acceptance; retain initial implementation checkpoint.",
+        "reference": "User authorized incremental local commits on 2026-12-04"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "56ec74908860b4c02470d53fd64ace2d94ed0844082bb4e548f43bfa3101844e",
+        "reason": "Add explicit verbatim Git retention for captured evidence without editing any original output or altering runtime contracts.",
+        "reference": "2026-12-04 final evidence-integrity amendment"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "21640e9508bf4badabc8cee86228530f70cfefc1f86cdf31102618d7304c17f6",
+        "reason": "Add explicit verbatim Git retention for captured evidence without editing any original output or altering runtime contracts.",
+        "reference": "2026-12-04 final evidence-integrity amendment"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "ea736e02f3f581b46b4b6ba8a6dd4c523d64db28ce92e4a9cf5ea22609a25c0f",
+        "reason": "Add explicit verbatim Git retention for captured evidence without editing any original output or altering runtime contracts.",
+        "reference": "2026-12-04 final evidence-integrity amendment"
       }
     ]
   }

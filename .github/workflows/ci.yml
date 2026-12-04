@@ -38,9 +38,43 @@ jobs:
         with:
           category: /language:java-kotlin
 
+  python-wheel:
+    name: Build optional Python wheel
+    needs: codeql
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.10'
+      - name: Install optional wheel and style tools
+        run: |
+          python -m venv .venv-python-build
+          .venv-python-build/bin/python -m pip install -r python/build-requirements.txt
+      - name: Check Python style and strong types
+        run: |
+          .venv-python-build/bin/python -m black --check python/src/oscar python/tests python/examples
+          .venv-python-build/bin/python -m black --check tools/python
+          .venv-python-build/bin/python -m mypy --config-file python/pyproject.toml python/src/oscar
+      - name: Build complete wheel candidate once
+        run: .venv-python-build/bin/python tools/python/build_wheel.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: python-wheel
+          path: |
+            dist/python/*.whl
+            dist/python/*.whl.sha256
+          if-no-files-found: error
+
   os-checks:
     name: Java 21 / ${{ matrix.os }}
-    needs: codeql
+    needs: [codeql, python-wheel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -66,7 +100,6 @@ jobs:
           architecture: ${{ matrix.architecture }}
           cache: maven
       - uses: actions/setup-python@v6
-        if: runner.os != 'Windows'
         with:
           python-version: '3.12'
       - name: Unix quality and tooling checks
@@ -79,6 +112,14 @@ jobs:
       - name: Build JARs and run JUnit tests
         shell: bash
         run: ./mvnw -B clean verify
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-wheel
+          path: local/python-wheel
+      - name: Validate same installed wheel and direct Java parity
+        shell: bash
+        run: |
+          python tools/python/validate.py --wheel local/python-wheel/oscar-*-py3-none-any.whl
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v6
@@ -88,8 +129,8 @@ jobs:
           if-no-files-found: warn
 
   release:
-    name: Publish tagged JARs
-    needs: [codeql, os-checks]
+    name: Publish tagged Java and Python assets
+    needs: [codeql, python-wheel, os-checks]
     if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -134,6 +175,11 @@ jobs:
           cp "${all_jar}" oscar-all.jar
           cp oscar-all.jar oscar.jar
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-wheel
+          path: dist/python
+
       - name: Generate checksums
         run: |
           for artifact in oscar.jar oscar-all.jar oscar-thin.jar; do
@@ -154,3 +200,5 @@ jobs:
             oscar-all.jar.sha256
             oscar-thin.jar
             oscar-thin.jar.sha256
+            dist/python/*.whl
+            dist/python/*.whl.sha256

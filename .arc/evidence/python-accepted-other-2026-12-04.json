@@ -1,0 +1,59 @@
+{
+  "executed": true,
+  "exit_code": 0,
+  "tasks": [
+    "PY-T2"
+  ],
+  "command": [
+    "python3",
+    "tools/python/validate.py",
+    "--wheel",
+    "dist/python-accepted/oscar-3.7.9-py3-none-any.whl",
+    "--category",
+    "roundtrip",
+    "--name-pattern",
+    "configurations",
+    "--name-pattern",
+    "packetcable",
+    "--name-pattern",
+    "vendor"
+  ],
+  "environment": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "revision": "7d9e68f60aeb8f51a48dde1ab5c5655b62071728",
+  "started": "2026-12-04T22:05:53.500154+00:00",
+  "finished": "2026-12-04T22:12:23.782687+00:00",
+  "source": [
+    "python/tests/roundtrip/test_roundtrip.py",
+    "src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java",
+    "src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java",
+    "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java"
+  ],
+  "tests": [
+    "python/tests/integration/test_engine.py",
+    "python/tests/roundtrip/test_roundtrip.py"
+  ],
+  "files": {
+    "python/tests/roundtrip/test_roundtrip.py": "90bfba379a3f324b43ddac6e40d9e3591cdca8aedf386ad54023a114d56c602d",
+    "src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java": "f656e2cc3a116ed859294d521373914ad644e11a3853c216aa5832f8f875a2d4",
+    "src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java": "dfa42dacb4c20792354daeaae3332c1b64f5277f3fde7b599cadd09471659256",
+    "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java": "6e3c7059942e37c6ed1f34e824614fd5a02903e7536cc1763e51713aca425902",
+    "python/tests/integration/test_engine.py": "6703bbc5005e43509d8c60e65db5b7677775387cf8b7edb750a7b34b86580015"
+  },
+  "task_scopes": {
+    "PY-T2": {
+      "source": [
+        "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java",
+        "python/tests/roundtrip/test_roundtrip.py",
+        "src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java",
+        "src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java"
+      ],
+      "tests": [
+        "python/tests/roundtrip/test_roundtrip.py",
+        "python/tests/integration/test_engine.py"
+      ],
+      "contract": "0858bba5ebecb2035f650be8a3d3794a9e5fa3d34548379d301dbeeb5c5de37b"
+    }
+  },
+  "output": ".arc/evidence/python-accepted-other-2026-12-04.json.log",
+  "output_sha256": "98e573d9ca21b7d2120c11c2517a29c5f2572eac1513bc95954a645e9a93bee1"
+}

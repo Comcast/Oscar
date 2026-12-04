@@ -289,3 +289,27 @@ when origin already has the current commit. This option never passes Git's
 force flag, overwrites tags, bypasses checks, or permits uncommitted changes.
 The no-change message suggests this option; dirty checkouts still require
 committing or stashing first.
+
+
+## Optional Python wheel
+
+The ordinary Maven Java build/test remains independent of Python. For the
+additional wheel, use the project-local optional environment described in the
+[Python guide](../python.md#examples-and-development). The wheel helper derives
+its version from pom.xml and bundles the existing shaded JAR and dependency
+notices. End users install the wheel without Maven or a compiler.
+
+Run tools/python/validate.py against the built wheel to create an isolated offline
+installation, execute unittest categories and examples, and check package metadata.
+See [exact parity methodology](../api-roundtrip-tests.md#python-public-api-parity).
+The CI workflow builds one candidate wheel and tests that same artifact in the
+existing OS matrix before adding it alongside the tagged Java release assets.
+The local release helper still performs its documented Java checks/build/tag
+preparation; the tagged hosted pipeline owns wheel production/publication.
+No Python runtime dependency enters the Maven library. No PyPI publication exists.
+Hosted execution/publication remains unverified until actual workflow evidence.
+
+Canonical [ARC registration](../../.foundation.json) retains the original
+[architecture](../architecture.md), [requirements](Requirements.md) and
+[delivery/status checklist](../development/checklist.md). Apply the copied local
+PDE skills and explicit staged-adoption limits before each functional change.

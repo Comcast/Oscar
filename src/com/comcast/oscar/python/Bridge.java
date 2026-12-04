@@ -113,7 +113,8 @@ public final class Bridge {
           result = imported.toByteArray();
         } else {
           String secret = request.getString("shared_secret");
-          if (secret.length() > 65536) {
+          if (secret.codePointCount(0, secret.length()) > Protocol.MAX_SECRET_CHARACTERS
+              || !StandardCharsets.UTF_8.newEncoder().canEncode(secret)) {
             throw new BridgeFailure("configuration");
           }
           var file = new ConfigurationFile(selected.code, imported.getTlvBuilder(), secret);
@@ -128,9 +129,15 @@ public final class Bridge {
         var exporter = new ConfigurationFileExport(builder, selected.code);
         // DPoE's legacy exporter can filter unknown fields: reject loss rather than hiding it.
         if (selected.header.equals("DPoE")) {
-          byte[] before = ConfigurationFile.stripFinalize(builder, selected.code).toByteArray();
+          // DPoECompiler inherits DocsisCompiler's envelope, but the generic strip helper
+          // treats DPoE codes as a no-op. Reuse the existing envelope operation only for
+          // this loss comparison; actual configuration processing still selects DPoE.
+          byte[] before =
+              ConfigurationFile.stripFinalize(builder, ConfigurationType.DOCSIS_3_1.code)
+                  .toByteArray();
           byte[] after =
-              ConfigurationFile.stripFinalize(exporter.getTlvBuilder(), selected.code)
+              ConfigurationFile.stripFinalize(
+                      exporter.getTlvBuilder(), ConfigurationType.DOCSIS_3_1.code)
                   .toByteArray();
           if (!Arrays.equals(before, after)) {
             throw new BridgeFailure("decode");

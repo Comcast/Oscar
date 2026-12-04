@@ -311,3 +311,15 @@ Do not remove a guard if that would make debug-only side effects run uncondition
 Keep diagnostic output in Log4j rather than guarded `System.out.println` calls.
 Never log shared secrets. Verify representative binary round trips with DEBUG both
 on and off when changing logging across parser/compiler paths.
+
+
+## Optional headless Python adapter
+
+Keep Python processing in the existing Java import/export/compiler owners. New
+process-only adapters must isolate logging, stdin secrets and writable SNMP cache;
+never silence logs or change defaults for ordinary Java library/CLI consumers.
+Use typed editions/operations/errors, bounded frames and explicit ambiguity errors.
+Test exact independent Java vectors through the installed wheel, raw and finalized
+encoding separately, atomic overwrite protection, invalid Unicode secrets and
+redacted process failures. New hex-formatting tests reuse HexString/JDK HexFormat;
+there is no Python TLV/hex codec. Maven must remain independent of Python.

@@ -668,7 +668,7 @@ Requirements: [GOV-R1](wiki/Requirements.md#gov-r1).
 
 ## PY-A1
 
-Python process boundary. Create src/com/comcast/oscar/python/{Bridge,ConfigurationType}.java. Reuse ConfigurationFileImport, ConfigurationFileExport, ConfigurationFile, TlvBuilder, TlvVariableBinding and TlvDictionary. Reject the legacy CLI: file-only I/O, banners, mutable command state and key-path parsing cannot meet this contract. No existing Java public API signatures, coordinates, codecs or CLI behavior change. Python never owns configuration algorithms.
+Python process boundary. Create src/com/comcast/oscar/python/{Bridge,ConfigurationType,Protocol}.java. Reuse ConfigurationFileImport, ConfigurationFileExport, ConfigurationFile, TlvBuilder, TlvVariableBinding and TlvDictionary. Reject the legacy CLI: file-only I/O, banners, mutable command state and key-path parsing cannot meet this contract. No existing Java public API signatures, coordinates, codecs or CLI behavior change. Python never owns configuration algorithms.
 
 Requirements: [PY-R1](wiki/Requirements.md#py-r1), [PY-R2](wiki/Requirements.md#py-r2), [PY-R3](wiki/Requirements.md#py-r3).
 
@@ -740,3 +740,23 @@ Requirements: [PY-R5](wiki/Requirements.md#py-r5), [PY-R6](wiki/Requirements.md#
   }
 ]
 ```
+
+
+### DPoE loss-guard correspondence
+
+Under PY-A1, DPoECompiler retains its inherited DocsisCompiler envelope. The
+process adapter reuses ConfigurationFile.stripFinalize's legacy DOCSIS-envelope
+operation solely to compare pre/post-export parameter bytes. Actual processing
+continues to select DPoE; no existing Java API is changed. This distinguishes
+ordinary terminal padding from discarded unknown parameters. The regression
+compares complete encoded binaries, including all MICs and finalization bytes.
+The single registered project validation owner is tools/run-all.sh, which invokes
+ARC/link checks and the Java/Python source boundary checks. Maven remains Java-only.
+
+
+### Verbatim execution evidence
+
+GOV-A1 also owns .gitattributes: ARC receipts and command logs use -text, so
+checkout line-ending conversion cannot invalidate recorded byte hashes. Raw log
+whitespace is preserved with a narrowly scoped Git whitespace exception. This
+never relaxes handwritten source checks or edits captured output.

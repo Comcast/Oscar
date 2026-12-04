@@ -17,11 +17,7 @@ def main() -> int:
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     source = args.output_dir / "modem.txt"
-    secret = (
-        getpass.getpass("Shared secret: ")
-        if args.prompt_secret
-        else "public-example-key"
-    )
+    secret = getpass.getpass("Shared secret: ") if args.prompt_secret else "public-example-key"
     try:
         with source.open("x", encoding="utf-8") as stream:
             stream.write(TEXT)

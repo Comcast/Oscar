@@ -205,3 +205,18 @@ Architecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/c
   }
 ]
 ```
+
+
+### PY-R3 and PY-R5 integrity clarification
+
+The adapter loss guard MUST distinguish inherited compiler-envelope handling
+from lost parameter data. Minimal padded DPoE profiles SHALL decode and re-encode
+without changing complete binary bytes; unknown unsupported DPoE parameters SHALL
+fail explicitly. This clarifies the original no-loss obligation; it does not grant
+permission to normalize binary comparisons or change existing Java consumers.
+
+
+### GOV-R1 evidence-byte preservation
+
+Captured ARC data and logs SHALL retain exact bytes through Git checkout; source
+whitespace rules SHALL NOT normalize immutable execution evidence.

@@ -1,0 +1,49 @@
+{
+  "executed": true,
+  "exit_code": 0,
+  "tasks": [
+    "PY-T4"
+  ],
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/quality",
+    "-v"
+  ],
+  "environment": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "revision": "7d9e68f60aeb8f51a48dde1ab5c5655b62071728",
+  "started": "2026-12-04T22:16:20.933924+00:00",
+  "finished": "2026-12-04T22:16:21.179469+00:00",
+  "source": [
+    ".github/workflows/ci.yml",
+    "docs/api-roundtrip-tests.md",
+    "docs/python.md"
+  ],
+  "tests": [
+    "tools/quality/test_python_workflow.py"
+  ],
+  "files": {
+    ".github/workflows/ci.yml": "5dbb258e44653a753c89b2bd81256f78e7ba4ab40adc72fef049a5090524042b",
+    "docs/api-roundtrip-tests.md": "2c1d6534bb4084fd01642db7304dbea7bd24acf1e07c798fbe8ec7802c61449f",
+    "docs/python.md": "946745e0cd2cd48a1fa2512ad8768127cfe6bb03c1d56a6c65b3550bbc8db144",
+    "tools/quality/test_python_workflow.py": "b3fb2dab32b02089ef4c46eb3729722eb8c2170ffd34e4105e054b13e22184ab"
+  },
+  "task_scopes": {
+    "PY-T4": {
+      "source": [
+        ".github/workflows/ci.yml",
+        "docs/python.md",
+        "docs/api-roundtrip-tests.md"
+      ],
+      "tests": [
+        "tools/quality/test_python_workflow.py"
+      ],
+      "contract": "20c5a561b3915af38aa0ee24f76abb0247962fb0b18ac8453911dd00846511bb"
+    }
+  },
+  "output": ".arc/evidence/python-workflow-docs-2026-12-04.json.log",
+  "output_sha256": "1021390b4121e6cd8a8d6e85d697b84849a5be39a43157ea32fcf0c05cd9dd9b"
+}

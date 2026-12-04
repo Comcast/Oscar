@@ -1,0 +1,56 @@
+{
+  "executed": true,
+  "exit_code": 0,
+  "tasks": [
+    "PY-T3"
+  ],
+  "command": [
+    ".venv-python-build/bin/python",
+    "tools/python/build_wheel.py",
+    "--skip-java-build",
+    "--output",
+    "dist/python-final"
+  ],
+  "environment": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "revision": "7d9e68f60aeb8f51a48dde1ab5c5655b62071728",
+  "started": "2026-12-04T21:30:20.666354+00:00",
+  "finished": "2026-12-04T21:30:27.715156+00:00",
+  "source": [
+    "python/examples/decode_file.py",
+    "python/examples/encode_file.py",
+    "python/examples/roundtrip_memory.py",
+    "python/pyproject.toml",
+    "tools/python/build_wheel.py",
+    "tools/python/validate.py"
+  ],
+  "tests": [
+    "python/tests/packaging/test_wheel.py"
+  ],
+  "files": {
+    "python/examples/decode_file.py": "54c96c2cc930c5352d8889bae9591d00affbbc96bcd82442e7d5d6732e5095da",
+    "python/examples/encode_file.py": "7d29cb7b7dbad5236d4843873f31350eb4282101a7892f6efee6ae8d55d099db",
+    "python/examples/roundtrip_memory.py": "e5c89d68fd8df30d62a3e718c20a03776d47dae63a45442faee55590dc633608",
+    "python/pyproject.toml": "f957dfce265ad1f41f8508368ab712c358c053ce97faa760283dba03d4e22e0d",
+    "tools/python/build_wheel.py": "94b4e72c182f902f78cb5f664539bf77eae3b89ad230903e3f20571bf084d846",
+    "tools/python/validate.py": "7d77d1e0b8361012632198a43decd22f097cd8672fab1f5b76d8fdde0b47c651",
+    "python/tests/packaging/test_wheel.py": "4eb4423d5ca7d7f023d0c086189e2fc211a767d2b602e2bab3c55225d2cbccbf"
+  },
+  "task_scopes": {
+    "PY-T3": {
+      "source": [
+        "tools/python/build_wheel.py",
+        "tools/python/validate.py",
+        "python/pyproject.toml",
+        "python/examples/encode_file.py",
+        "python/examples/decode_file.py",
+        "python/examples/roundtrip_memory.py"
+      ],
+      "tests": [
+        "python/tests/packaging/test_wheel.py"
+      ],
+      "contract": "e0c07ee04977bce61607f0d05927d5f28163c00945432f24f800af35f4588bdd"
+    }
+  },
+  "output": ".arc/evidence/python-wheel-build-2026-12-04.json.log",
+  "output_sha256": "95845ea02d3f42386921a276afca79495b115404db8472581d428b5241bd8f61"
+}

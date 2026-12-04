@@ -33,6 +33,10 @@ java -version
 python -c "from importlib.metadata import version; print(version('oscar'))"
 ```
 
+Verify the wheel against its release checksum before installation. On Ubuntu use
+`sha256sum -c <wheel>.sha256`; on macOS use `shasum -a 256 -c <wheel>.sha256`.
+On Windows compare `Get-FileHash <wheel> -Algorithm SHA256` with the sidecar.
+
 Install Java 21 separately for your OS, following the existing
 [Java installation guide](wiki/Installation.md). Set `JAVA_HOME` to the runtime
 root, or make `java` available through PATH. `OSCAR_JAVA` selects a specific
@@ -81,7 +85,8 @@ neither runs complete-file requiredness checks nor generates integrity fields.
 Supplying a string invokes `ConfigurationFile.commit()` and the existing engine's
 family-specific validation/finalization. An empty key fails where the engine
 requires a nonempty CMTS key. PacketCable hashes and DPoG behavior remain Java-owned.
-Decoding does not authenticate MICs. Successful compilation is not full deployment
+For PacketCable and DPoG, `shared_secret=""` requests their existing unkeyed
+finalization; no fabricated CMTS key is needed. Decoding does not authenticate MICs. Successful compilation is not full deployment
 conformance, certificate trust validation or CM/CMTS interoperability evidence.
 
 ## Configuration editions
@@ -143,7 +148,8 @@ process to keep diagnostics private.
 ## Examples and development
 
 Complete executable examples are under `python/examples/`: roundtrip_memory.py,
-encode_file.py and decode_file.py. Run them using the installed wheel; the file
+encode_file.py, decode_file.py and families_memory.py. The family example covers
+DPoE, DPoG and PacketCable explicitly, including unkeyed finalization. Run them using the installed wheel; the file
 examples use an `oscar-example` folder and intentionally refuse repeat overwrites.
 The encoding example accepts `--prompt-secret`, not an argv secret. The same APIs
 support the other families through their explicit ConfigType members.

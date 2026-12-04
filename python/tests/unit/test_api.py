@@ -47,14 +47,10 @@ class ApiTest(unittest.TestCase):
     def test_memory_apis_delegate_without_files_or_input_changes(self) -> None:
         original = bytes(range(256))
         with patch("oscar.codec.exchange", return_value=original) as exchange:
-            self.assertEqual(
-                original, encode("Docsis {}", config_type=ConfigType.DOCSIS_3_1)
-            )
+            self.assertEqual(original, encode("Docsis {}", config_type=ConfigType.DOCSIS_3_1))
             self.assertTrue(exchange.called)
         with patch("oscar.codec.exchange", return_value=b"Docsis {}"):
-            self.assertEqual(
-                "Docsis {}", decode(original, config_type=ConfigType.DOCSIS_3_1)
-            )
+            self.assertEqual("Docsis {}", decode(original, config_type=ConfigType.DOCSIS_3_1))
         self.assertEqual(bytes(range(256)), original)
 
     def test_atomic_files_unicode_paths_and_overwrite_authorization(self) -> None:
@@ -71,9 +67,7 @@ class ApiTest(unittest.TestCase):
                 self.assertEqual(b"\x00\xffbinary", target.read_bytes())
                 with self.assertRaises(FileOperationError):
                     encode_file(source, target, config_type=ConfigType.DOCSIS_3_1)
-                encode_file(
-                    source, target, config_type=ConfigType.DOCSIS_3_1, overwrite=True
-                )
+                encode_file(source, target, config_type=ConfigType.DOCSIS_3_1, overwrite=True)
             with patch("oscar.codec.exchange", return_value=b"Docsis {}"):
                 restored = root / "restored.txt"
                 decode_file(target, restored, config_type=ConfigType.DOCSIS_3_1)
@@ -96,8 +90,9 @@ class ApiTest(unittest.TestCase):
                         overwrite=True,
                         config_type=ConfigType.DOCSIS_3_1,
                     )
-            with patch("oscar.codec.exchange", return_value=b"new"), patch(
-                "oscar.codec.os.replace", side_effect=OSError("disk failure")
+            with (
+                patch("oscar.codec.exchange", return_value=b"new"),
+                patch("oscar.codec.os.replace", side_effect=OSError("disk failure")),
             ):
                 with self.assertRaises(FileOperationError):
                     encode_file(
@@ -134,8 +129,9 @@ class ApiTest(unittest.TestCase):
                 target.write_bytes(b"another writer")
                 raise FileExistsError()
 
-            with patch("oscar.codec.exchange", return_value=b"our output"), patch(
-                "oscar.codec.os.link", side_effect=race
+            with (
+                patch("oscar.codec.exchange", return_value=b"our output"),
+                patch("oscar.codec.os.link", side_effect=race),
             ):
                 with self.assertRaises(FileOperationError):
                     encode_file(source, target, config_type=ConfigType.DOCSIS_3_1)
@@ -150,3 +146,9 @@ class ApiTest(unittest.TestCase):
             with self.assertRaises(EncodeError):
                 encode_file(source, target)
             self.assertFalse(target.exists())
+
+    def test_invalid_unicode_secret_is_rejected_before_java(self) -> None:
+        with patch("oscar.codec.exchange", return_value=b"encoded") as exchange:
+            with self.assertRaises(ConfigurationError):
+                encode("Docsis {}", config_type=ConfigType.DOCSIS_3_1, shared_secret="\ud800")
+            exchange.assert_not_called()

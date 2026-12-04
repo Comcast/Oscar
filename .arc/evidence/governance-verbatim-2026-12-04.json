@@ -1,0 +1,60 @@
+{
+  "executed": true,
+  "exit_code": 0,
+  "tasks": [
+    "GOV-T1"
+  ],
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/quality",
+    "-p",
+    "test_governance.py",
+    "-v"
+  ],
+  "environment": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "revision": "7d9e68f60aeb8f51a48dde1ab5c5655b62071728",
+  "started": "2026-12-04T22:25:06.732859+00:00",
+  "finished": "2026-12-04T22:25:06.952703+00:00",
+  "source": [
+    ".foundation.json",
+    ".gitattributes",
+    "AGENTS.md",
+    "dev-scripts/arc/arc.py",
+    "skills/python-coding-style/SKILL.md"
+  ],
+  "tests": [
+    "tools/quality/check_governance.py",
+    "tools/quality/test_governance.py"
+  ],
+  "files": {
+    ".foundation.json": "3af3dc494ab109cdfab936063e5292b56cb2f0a2e1eaded4c52b6365a8eeb3f9",
+    ".gitattributes": "54a4fb75a1111971e6b54960e1992804137eeb1d8d952db8246aa9f439ff5342",
+    "AGENTS.md": "08260d6ea674505a7ffbc7eac87dc8f74ea47d55ed4e0814d6fe3beaab301406",
+    "dev-scripts/arc/arc.py": "7570ede46767cfb15d4cae0ad231a21f7c43be2e12b9fb07587e4d9a8058bff6",
+    "skills/python-coding-style/SKILL.md": "c87f95f6dd00b5285f4ceb264d60afc8e4c9861b8928d0519dee4ea5367be8e5",
+    "tools/quality/check_governance.py": "0ce6dca97f2345314bba2c450e7405b44d3f7afdf790739770439a35159d080a",
+    "tools/quality/test_governance.py": "9a855cbc5dc9ef0c923d4284c9da6fc48f21d9a1459b721f3eddc9f0d2997ed6"
+  },
+  "task_scopes": {
+    "GOV-T1": {
+      "source": [
+        ".foundation.json",
+        "AGENTS.md",
+        "dev-scripts/arc/arc.py",
+        "skills/python-coding-style/SKILL.md",
+        ".gitattributes"
+      ],
+      "tests": [
+        "tools/quality/check_governance.py",
+        "tools/quality/test_governance.py"
+      ],
+      "contract": "5008a4fc2292f25a5970499c95f711eb6a7bbc6c7b32a8e623a482f10161ecc5"
+    }
+  },
+  "output": ".arc/evidence/governance-verbatim-2026-12-04.json.log",
+  "output_sha256": "5437db88e99e1a862b80cd132da90f85013e7548efdc788c478794d2e55aaa43"
+}

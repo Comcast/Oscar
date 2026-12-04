@@ -37,3 +37,18 @@ input types, sensitive diagnostics, atomic writes, aliases and wheel contents.
 
 No PyPI, native bridges, persistent services or new codec implementation. Existing
 legacy Java limits are inherited; success is not full deployment conformance.
+
+
+Boundary review: reject malformed Unicode in secret text before subprocess
+execution; Java repeats the validity/code-point bound at its own stdin boundary.
+The regression failed before correction and passes afterward. Fixed request and
+response enums use explicit stable strings, not Python/Java enum ordinals.
+The new download-artifact major was checked against the official actions repository
+README on 2026-12-04; hosted execution remains a separate acceptance requirement.
+
+
+Validation correspondence: the delivery helper supports typed test categories and
+repeatable unittest -k filters to bound local evidence captures. Grouping does not
+change test cases, assertions, vectors or wheel bytes. Full-suite CI remains the
+default. All four families have executable memory examples; empty-string secrets
+request unkeyed PacketCable/DPoG finalization, while None remains import-only.

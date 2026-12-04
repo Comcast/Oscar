@@ -36,3 +36,30 @@ class GovernanceTest(unittest.TestCase):
         ):
             self.assertIn(required, text)
         self.assertNotIn("/home/dev01", text)
+
+    def test_execution_evidence_bytes_are_not_rewritten_by_git(self) -> None:
+        import subprocess
+
+        root = Path(__file__).resolve().parents[2]
+        result = (
+            subprocess.check_output(
+                [
+                    "git",
+                    "check-attr",
+                    "-z",
+                    "text",
+                    "whitespace",
+                    "--",
+                    ".arc/evidence/example.json.log",
+                ],
+                cwd=root,
+            )
+            .decode()
+            .split("\0")
+        )
+        attributes = {
+            result[index + 1]: result[index + 2]
+            for index in range(0, len(result) - 1, 3)
+        }
+        self.assertEqual("unset", attributes["text"])
+        self.assertIn("-blank-at-eol", attributes["whitespace"])

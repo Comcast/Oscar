@@ -1,0 +1,18 @@
+test_dpoe_padding_is_preserved_without_accepting_unknown_fields (test_engine.EngineTest) ... ERROR
+
+======================================================================
+ERROR: test_dpoe_padding_is_preserved_without_accepting_unknown_fields (test_engine.EngineTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/integration/test_engine.py", line 100, in test_dpoe_padding_is_preserved_without_accepting_unknown_fields
+    restored = decode(expected, config_type=ConfigType.DPOE_2_0)
+  File "/home/dev01/Projects/Oscar/python/src/oscar/codec.py", line 87, in decode
+    result = exchange(Operation.DECODE, config_data, config_type)
+  File "/home/dev01/Projects/Oscar/python/src/oscar/runtime.py", line 223, in exchange
+    raise failures[category]("OSCAR " + category.value + " request failed; input withheld")
+oscar.exceptions.DecodeError: OSCAR decode request failed; input withheld
+
+----------------------------------------------------------------------
+Ran 1 test in 2.384s
+
+FAILED (errors=1)

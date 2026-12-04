@@ -45,9 +45,7 @@ def _case(row: dict[str, object], finalized: bool, representative: bool):
             with self.subTest(iteration=iteration + 1):
                 text = decode(current, config_type=config_type)
                 if "decoded" in row:
-                    self.assertEqual(
-                        row["decoded"], text, "Independent direct-Java text parity"
-                    )
+                    self.assertEqual(row["decoded"], text, "Independent direct-Java text parity")
                 else:
                     self.assertEqual(row["text"], text)
                 if representative:

@@ -39,3 +39,14 @@ Validate local links and anchors, command syntax, and the canonical skill plus
 both discovery symlinks. Follow the applicable `AGENTS.md` validation rules,
 including those under `docs/wiki/`. Keep the README brief as features are added:
 add a focused-guide link rather than moving detailed instructions back into it.
+
+
+## Python and adopted ARC
+
+Keep Python installation/API/runtime guidance in docs/python.md, with a short
+README feature link. Keep build/parity commands in docs/api-roundtrip-tests.md
+and link them from the development guide. The canonical authorities remain
+docs/architecture.md, docs/wiki/Requirements.md and docs/development/checklist.md
+as registered in .foundation.json. Feature reports are subordinate; preserve
+original protocol evidence and distinguish staged legacy mapping and unexecuted
+hosted gates. Runtime code uses the copied python-coding-style skill.

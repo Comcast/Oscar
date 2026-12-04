@@ -16,6 +16,7 @@ final class Protocol {
   // Application intake/allocation policies, not normative configuration size limits.
   static final int MAX_FRAME_BYTES = 8 * 1024 * 1024;
   static final int MAX_PAYLOAD_BYTES = 4 * 1024 * 1024;
+  static final int MAX_SECRET_CHARACTERS = 65536;
   static final int MAGIC =
       0x4f534331; // ASCII OSC1: protocol version, independent of OSCAR version.
 

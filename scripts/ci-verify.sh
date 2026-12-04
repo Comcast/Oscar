@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
+# Copyright 2026 Comcast Cable Communications Management, LLC
+# SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
+
+python3 tools/quality/check_governance.py
 
 # Format codebase
 if [ -f "tools/google-java-format.jar" ]; then
@@ -15,9 +19,28 @@ fi
 # Test quality/release helpers without changing Git refs.
 python3 -m unittest discover -s tools/quality -p 'test_*.py'
 python3 -m unittest discover -s tools/release -p 'test_*.py'
+PYTHONPATH="${PWD}/python/src${PYTHONPATH:+:${PYTHONPATH}}" \
+  python3 -m unittest discover -s python/tests/unit -v
 
 # Hygiene and compile
 tools/code-hygene-checker.sh
 
 # Tests
 ./scripts/verify.sh
+
+# The optional adapter's integration tests reuse the just-built same-version JAR.
+python3 - <<'PYTHON'
+import os
+from pathlib import Path
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+
+root = Path.cwd()
+version = ET.parse(root / 'pom.xml').findtext('{*}version')
+environment = os.environ.copy()
+environment['PYTHONPATH'] = str(root / 'python/src')
+environment['OSCAR_JAR'] = str(root / 'target' / f'oscar-{version}-all.jar')
+subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s',
+                'python/tests/integration', '-v'], env=environment, check=True)
+PYTHON

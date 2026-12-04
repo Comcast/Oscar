@@ -38,6 +38,11 @@ No source checkout or Maven is needed to run it. OSCAR is a command-line tool.
 java -jar oscar.jar --help
 ```
 
+## Python API
+
+The optional Python wheel provides typed in-memory and file encode/decode APIs
+using the same Java engine. See [installation, API and wheel build guidance](docs/python.md).
+
 ## Develop OSCAR
 
 See the [development guide](docs/wiki/development.md) for cloning, installing
@@ -52,6 +57,7 @@ The OSCAR UI provides a graphical interface for interacting with the OSCAR Confi
 - [Downloadable examples by file type](examples/README.md)
 - [Minimum TLVs by file type](docs/minimum-configuration.md)
 - [CLI usage](docs/wiki/CLI-Overview.md) and [configuration examples](docs/wiki/CLI-Examples.md)
+- [Python encode/decode](docs/python.md)
 - [Java API](docs/wiki/API-Overview.md) and [MIC verification](docs/mic-verification.md)
 - [SNMP value export](docs/snmp-value-export.md)
 - [DOCSIS 4.0 implementation status](development/docsis40-implementation.md) — partial support

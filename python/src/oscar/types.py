@@ -40,3 +40,10 @@ class ErrorCategory(Enum):
     ENCODE = "encode"
     DECODE = "decode"
     PROTOCOL = "protocol"
+
+
+class ResponseStatus(Enum):
+    """Closed protocol outcomes; unknown outcomes fail instead of implying success."""
+
+    OK = "ok"
+    ERROR = "error"

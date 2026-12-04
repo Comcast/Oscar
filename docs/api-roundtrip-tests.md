@@ -166,9 +166,14 @@ virtual environment and unrelated working directory:
 python3 tools/python/validate.py --wheel dist/python/oscar-<version>-py3-none-any.whl
 ```
 
+For bounded local receipts, repeat `--name-pattern` with unittest -k substrings
+(for example certificates, configurations, packetcable or vendor); the filters
+combine with OR and select the same named cases without weakening assertions.
+The default run retains the complete suite.
+
 Use `--category unit`, `--category integration`, `--category roundtrip` or
 `--category packaging` to select one category. The default `all` also executes
-all three examples with the installed wheel and runs pip check. It removes source
+all four examples with the installed wheel and runs pip check. It removes source
 PYTHONPATH and OSCAR_JAR overrides, uses the bundled Java artifact, installs with
 `--no-index --no-deps`, and cleans the temporary environment on failure or success.
 Missing Java vectors fail rather than skip the parity gate. Full-suite test logs
@@ -178,7 +183,8 @@ The source-style gate uses the copied local Python standards, Black and strict
 mypy from `python/build-requirements.txt`; these are development dependencies only:
 
 ```bash
-.venv-python-build/bin/python -m black --check python/src/oscar python/tests python/examples tools/python
+.venv-python-build/bin/python -m black --config python/pyproject.toml --check python/src/oscar python/tests python/examples
+.venv-python-build/bin/python -m black --check tools/python
 .venv-python-build/bin/python -m mypy --config-file python/pyproject.toml python/src/oscar
 python3 tools/quality/check_governance.py
 ```

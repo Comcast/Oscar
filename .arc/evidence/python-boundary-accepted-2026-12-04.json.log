@@ -1,0 +1,74 @@
+ADOPTION: staged registration is not fully compliant
+ARC: staged adoption; NOT fully compliant
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 0.096s
+
+OK
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.032s
+
+OK
+CI requested. CodeQL and all OS checks must pass before JAR publication.
+Would run ci.yml for Comcast/Oscar v3.2.0; publication requires all checks.
+Release already published: release-url
+test_atomic_files_unicode_paths_and_overwrite_authorization (test_api.ApiTest) ... ok
+test_empty_oversized_and_invalid_unicode_are_rejected_before_java (test_api.ApiTest) ... ok
+test_invalid_unicode_secret_is_rejected_before_java (test_api.ApiTest) ... ok
+test_invalid_utf8_does_not_publish (test_api.ApiTest) ... ok
+test_memory_apis_delegate_without_files_or_input_changes (test_api.ApiTest) ... ok
+test_processing_or_publication_failure_preserves_destination (test_api.ApiTest) ... ok
+test_racing_destination_is_never_clobbered (test_api.ApiTest) ... ok
+test_rejects_primitive_editions_and_wrong_payload_types (test_api.ApiTest) ... ok
+test_source_hardlink_alias_and_invalid_paths_are_rejected (test_api.ApiTest) ... ok
+test_binary_safe_request_no_argv_secret_and_resource_cleanup (test_runtime.RuntimeTest) ... ok
+test_child_failure_discards_raw_diagnostics (test_runtime.RuntimeTest) ... ok
+test_discovery_uses_java_home_and_explicit_overrides (test_runtime.RuntimeTest) ... ok
+test_incompatible_java_and_nonzero_version (test_runtime.RuntimeTest) ... ok
+test_invalid_base64_status_and_category_are_rejected (test_runtime.RuntimeTest) ... ok
+test_malformed_frames_and_duplicate_json_fields (test_runtime.RuntimeTest) ... ok
+test_runtime_options_reject_invalid_quantities (test_runtime.RuntimeTest) ... ok
+test_structured_error_categories_not_messages (test_runtime.RuntimeTest) ... ok
+test_timeout_and_launch_failure_are_typed_and_redacted (test_runtime.RuntimeTest) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.056s
+
+OK
+[INFO] Scanning for projects...
+[INFO] Loaded 24742 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ----------------------< com.comcast.oscar:oscar >-----------------------
+[INFO] Building OSCAR 3.7.9
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ oscar ---
+[INFO] Copying 9 resources from res to target/classes
+[INFO] Copying 1 resource from res to target/classes
+[INFO] The encoding used to copy filtered properties files has not been set. This means that the same encoding will be used to copy filtered properties files as when copying other filtered resources. This might not be what you want! Run your build with --debug to see which files might be affected. Read more at https://maven.apache.org/plugins/maven-resources-plugin/examples/filtering-properties-files.html
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ oscar ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.963 s
+[INFO] Finished at: 2026-12-04T14:58:14-07:00
+[INFO] ------------------------------------------------------------------------
+[QA] oscar-3.7.9.jar: version metadata verified
+[QA] oscar-3.7.9-all.jar: version metadata verified
+test_ambiguous_headers_fail_and_unique_headers_detect (test_engine.EngineTest) ... ok
+test_cache_is_ephemeral_and_tracked_resources_unchanged (test_engine.EngineTest) ... ok
+test_dpoe_padding_is_preserved_without_accepting_unknown_fields (test_engine.EngineTest) ... ok
+test_errors_never_echo_secret_or_sensitive_config (test_engine.EngineTest) ... ok
+test_invalid_binary_and_malformed_unknowns_are_rejected (test_engine.EngineTest) ... ok
+test_signed_incomplete_and_empty_key_requests_fail (test_engine.EngineTest) ... ok
+test_type_manifest_matches_all_twelve_existing_constants (test_engine.EngineTest) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 23.188s
+
+OK

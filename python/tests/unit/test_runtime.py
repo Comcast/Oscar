@@ -30,15 +30,11 @@ class RuntimeTest(unittest.TestCase):
         jar = self.root / "engine ü space.jar"
         jar.write_bytes(b"placeholder")
         self.options = RuntimeOptions(Path(sys.executable), jar, 1.0, self.root)
-        self.discovery = patch(
-            "oscar.runtime.RuntimeOptions.discover", return_value=self.options
-        )
+        self.discovery = patch("oscar.runtime.RuntimeOptions.discover", return_value=self.options)
         self.discovery.start()
         self.addCleanup(self.discovery.stop)
 
-    def version(
-        self, banner: bytes = b'openjdk version "21.0.1"'
-    ) -> subprocess.CompletedProcess:
+    def version(self, banner: bytes = b'openjdk version "21.0.1"') -> subprocess.CompletedProcess:
         return subprocess.CompletedProcess([], 0, b"", banner)
 
     def test_binary_safe_request_no_argv_secret_and_resource_cleanup(self) -> None:
@@ -49,14 +45,10 @@ class RuntimeTest(unittest.TestCase):
             _frame({"status": "ok", "data": base64.b64encode(expected).decode()}),
             b"",
         )
-        with patch(
-            "oscar.runtime.subprocess.run", side_effect=[self.version(), response]
-        ) as run:
+        with patch("oscar.runtime.subprocess.run", side_effect=[self.version(), response]) as run:
             self.assertEqual(
                 expected,
-                exchange(
-                    Operation.ENCODE, expected, ConfigType.DOCSIS_3_1, "PRIVATE-LAB-KEY"
-                ),
+                exchange(Operation.ENCODE, expected, ConfigType.DOCSIS_3_1, "PRIVATE-LAB-KEY"),
             )
         call = run.call_args
         self.assertNotIn("PRIVATE-LAB-KEY", repr(call.args))
@@ -86,9 +78,7 @@ class RuntimeTest(unittest.TestCase):
                 self.assertNotIn("private", str(error.exception))
 
     def test_child_failure_discards_raw_diagnostics(self) -> None:
-        bad = subprocess.CompletedProcess(
-            [], 99, b"private configuration", b"secret key"
-        )
+        bad = subprocess.CompletedProcess([], 99, b"private configuration", b"secret key")
         with patch("oscar.runtime.subprocess.run", side_effect=[self.version(), bad]):
             with self.assertRaises(OscarRuntimeError) as error:
                 exchange(Operation.DECODE, b"x", ConfigType.DOCSIS_3_1)
@@ -108,9 +98,7 @@ class RuntimeTest(unittest.TestCase):
                 _frame({"status": "error", "category": category, "message": "private"}),
                 b"",
             )
-            with patch(
-                "oscar.runtime.subprocess.run", side_effect=[self.version(), response]
-            ):
+            with patch("oscar.runtime.subprocess.run", side_effect=[self.version(), response]):
                 with self.assertRaises(failure) as error:
                     exchange(Operation.DECODE, b"x", ConfigType.DOCSIS_3_1)
                 self.assertNotIn("private", str(error.exception))
@@ -137,18 +125,14 @@ class RuntimeTest(unittest.TestCase):
         ]
         for document in cases:
             response = subprocess.CompletedProcess([], 0, _frame(document), b"")
-            with patch(
-                "oscar.runtime.subprocess.run", side_effect=[self.version(), response]
-            ):
+            with patch("oscar.runtime.subprocess.run", side_effect=[self.version(), response]):
                 with self.assertRaises(OscarRuntimeError):
                     exchange(Operation.DECODE, b"x", ConfigType.DOCSIS_3_1)
 
     def test_runtime_options_reject_invalid_quantities(self) -> None:
         for timeout in (-1, 0, float("inf"), float("nan"), True):
             with self.assertRaises(OscarRuntimeError):
-                RuntimeOptions(
-                    self.options.java_executable, self.options.jar_path, timeout
-                )
+                RuntimeOptions(self.options.java_executable, self.options.jar_path, timeout)
 
     def test_discovery_uses_java_home_and_explicit_overrides(self) -> None:
         self.discovery.stop()
@@ -158,12 +142,11 @@ class RuntimeTest(unittest.TestCase):
         executable.write_bytes(b"placeholder")
         environment = {"JAVA_HOME": str(home), "OSCAR_JAR": str(self.options.jar_path)}
         with patch.dict(os.environ, environment, clear=True):
-            self.assertEqual(
-                executable.resolve(), RuntimeOptions.discover().java_executable
-            )
-        with patch.dict(
-            os.environ, {"OSCAR_JAR": str(self.options.jar_path)}, clear=True
-        ), patch("oscar.runtime.shutil.which", return_value=None):
+            self.assertEqual(executable.resolve(), RuntimeOptions.discover().java_executable)
+        with (
+            patch.dict(os.environ, {"OSCAR_JAR": str(self.options.jar_path)}, clear=True),
+            patch("oscar.runtime.shutil.which", return_value=None),
+        ):
             with self.assertRaises(OscarRuntimeError):
                 RuntimeOptions.discover()
         with patch.dict(
