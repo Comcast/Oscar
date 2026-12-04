@@ -75,3 +75,10 @@ lib/*
 
 # Track Maven regression tests.
 !/src/test/
+
+# Optional Python integration build outputs and isolated build environments
+/.venv-python-*/
+/local/
+/python/build/
+/python/dist/
+*.whl

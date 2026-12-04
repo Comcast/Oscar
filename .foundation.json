@@ -1,0 +1,59 @@
+{
+  "validation": [
+    "python3",
+    "tools/quality/check_governance.py"
+  ],
+  "arc": {
+    "version": 1,
+    "documents": {
+      "architecture": "docs/architecture.md",
+      "requirements": "docs/wiki/Requirements.md",
+      "checklist": "docs/development/checklist.md"
+    },
+    "lead": "integration-lead",
+    "mode": "staged",
+    "baseline": ".arc/baseline.json",
+    "status_map": {},
+    "subordinate": [
+      "docs/api-roundtrip-tests.md",
+      "development/docsis40-implementation.md"
+    ],
+    "scan_roots": [
+      "docs"
+    ],
+    "legacy": [
+      {
+        "path": "docs/architecture.md",
+        "reason": "Preserve legacy prose and executed evidence; only new Python/governance work is fully structured."
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "reason": "Preserve legacy prose and executed evidence; only new Python/governance work is fully structured."
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "reason": "Preserve legacy prose and executed evidence; only new Python/governance work is fully structured."
+      }
+    ],
+    "document_revisions": [
+      {
+        "path": "docs/architecture.md",
+        "previous": "6a995ef2806bdf4d0d7f0f5c9b794163ec866dadf7e5d182e58191496c61fc1c",
+        "reason": "Reconcile actual Python implementation and executed evidence while preserving the planned baseline.",
+        "reference": "2026-12-04 user-authorized OSCAR Python implementation"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "059639b189f42f09521d275662c10c828dad6e530b32ac4c61b7464479236d7a",
+        "reason": "Reconcile actual Python implementation and executed evidence while preserving the planned baseline.",
+        "reference": "2026-12-04 user-authorized OSCAR Python implementation"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "316df8f24e5eafe1fc6791f42a5de41b5ed54c40e9172f1970b23381e4151736",
+        "reason": "Reconcile actual Python implementation and executed evidence while preserving the planned baseline.",
+        "reference": "2026-12-04 user-authorized OSCAR Python implementation"
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+# Optional development tools; none are Python runtime requirements.
+build==1.2.2.post1
+setuptools==75.8.0
+wheel==0.45.1
+black==25.1.0
+mypy==1.15.0

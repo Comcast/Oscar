@@ -141,3 +141,25 @@ The reviewed type-202 subset is now shared by DOCSIS and DOCSIS 4.0 through
 direct parent-definition references. The enabled settings are initialization, TR-069 fields other than ACS Override, RA interval,
 multicast server, Link-ID and topology. Remaining eSAFE settings and unresolved
 eRouter encodings remain deferred. See `docs/architecture.md` in the repository.
+
+<!-- pde-arc-governance -->
+## Mandatory ARC governance
+
+Apply skills/development-workflow/SKILL.md and dev-scripts/arc/workflow.md.
+Use the original authorities in .foundation.json arc.documents for every task.
+Run the ARC prepare, completion and milestone gates; preserve history.
+The integration lead serializes canonical edits and accepts evidence.
+Specialists use scoped claims and handoffs; no competing ARC documents.
+
+## Adopted PDE standards and Python
+
+Apply the copied local skills/development-workflow, coding-style,
+python-coding-style, reuse-first-changes, api-contracts, build-validation and
+git-workflow skills. skills/README.md indexes the adopted standards and protocol
+skills. All operative content resides here; no PDE checkout is required.
+OSCAR protocol sources, Java QA headers, helper syntax and documentation owners
+override generic starter conventions. Preserve original ARC paths registered in
+.foundation.json. New functionality updates all affected original records before
+implementation and validation. Staged adoption never claims legacy conformance.
+Python is optional to the Java build; use strong domain enums/validated records,
+standard-library runtime code and unittest, and isolate build environments here.

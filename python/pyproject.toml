@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools==75.8.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oscar"
+dynamic = ["version"]
+description = "OSCAR configuration encode/decode through the bundled Java engine"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [{name = "Comcast Cable Communications Management, LLC"}]
+dependencies = []
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+license-files = ["LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.txt"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {file = ["VERSION"]}
+
+[tool.setuptools.package-data]
+oscar = ["py.typed", "_java/*.jar", "_java/*.json", "_java/licenses/**/*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src/oscar"]

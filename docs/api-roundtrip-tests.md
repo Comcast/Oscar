@@ -121,3 +121,70 @@ exercise common SNMP and delimiter encodings, not device provisioning validity,
 ```bash
 ./mvnw -B -Dtest=PublicPacketCableRoundTripTest test
 ```
+
+## Python public API parity
+
+The Python wrapper uses the same existing Java owners; Python never parses TLVs.
+`PythonReferenceTest` calls the Java APIs directly and shares the existing
+ConfigurationApiRoundTripTest/CvcApiRoundTripTest case providers. It writes only
+synthetic reference JSON under ignored `target/python-reference/`. It never
+invokes Python or the headless adapter, so expected results are independent of
+the new communication boundary. Existing Java regressions remain intact.
+
+| Existing Java authority | Python coverage |
+| --- | --- |
+| ConfigurationApiRoundTripTest | 12 named edition cases; full independent binary and exact text parity; two unchanged decode/encode iterations |
+| CvcApiRoundTripTest | All 56 payload-size/certificate-order cases, two complete byte-identical iterations |
+| PublicPacketCableRoundTripTest | Four original fixture/edition combinations; pinned SHA-256 and two unchanged import-only iterations |
+| VendorExtensionRoundTripTest | 26 supported opaque/unknown/nested cases; byte/order preservation and malformed-input errors |
+| SnmpExportTest, NetSNMPResourceTest | Dotted OIDs, representative SNMP values, ephemeral writable cache and unchanged tracked resource |
+| ExportText, DEBUG, MIC, I25, CVC-chain, DPoG, PacketCable tests | Original Java suite retained; Python public boundary, error and deterministic-byte checks complement those internal authorities |
+
+The round-trip suite uses memory APIs only. Each named case compares Python
+encoding with independently generated Java bytes, then verifies two decoded-text
+and complete-binary iterations. No fields are normalized, stripped or ignored to
+make assertions pass. Signed reference cases include generated MICs, PacketCable
+hashes, EOF markers and padding. Synthetic certificate preservation is not trust,
+DER or signature validation. The public PacketCable inputs retain their original
+[provenance and GPLv2 fixture license](../src/test/resources/packetcable-public/README.md)
+and are never included in the wheel. Raw fixture/vendor cases use import-only
+encoding; this matches their existing Java `ConfigurationFileImport.toByteArray()`
+authority, rather than silently adding new compiler finalization.
+
+Generate direct Java references and run focused source tests:
+
+```bash
+./mvnw -B -Dtest=PythonReferenceTest,BridgeTest test
+PYTHONPATH=python/src python3 -m unittest discover -s python/tests/unit -v
+```
+
+Build the shaded JAR and wheel using [the optional build environment](python.md#examples-and-development).
+For integration/roundtrip/package tests, validate an installed wheel from a fresh
+virtual environment and unrelated working directory:
+
+```bash
+python3 tools/python/validate.py --wheel dist/python/oscar-<version>-py3-none-any.whl
+```
+
+Use `--category unit`, `--category integration`, `--category roundtrip` or
+`--category packaging` to select one category. The default `all` also executes
+all three examples with the installed wheel and runs pip check. It removes source
+PYTHONPATH and OSCAR_JAR overrides, uses the bundled Java artifact, installs with
+`--no-index --no-deps`, and cleans the temporary environment on failure or success.
+Missing Java vectors fail rather than skip the parity gate. Full-suite test logs
+include individual edition, certificate, fixture and iteration failure identities.
+
+The source-style gate uses the copied local Python standards, Black and strict
+mypy from `python/build-requirements.txt`; these are development dependencies only:
+
+```bash
+.venv-python-build/bin/python -m black --check python/src/oscar python/tests python/examples tools/python
+.venv-python-build/bin/python -m mypy --config-file python/pyproject.toml python/src/oscar
+python3 tools/quality/check_governance.py
+```
+
+The full Java gate remains `tools/run-all.sh`; Java Maven builds never depend on
+Python installation or wheel tooling. Hosted jobs test the same candidate wheel
+across the existing OS matrix before release attachment. Workflow source is not
+platform execution evidence. See [actual scoped validation](development/python/validation.md)
+and the [canonical task status](development/checklist.md#py-t2).

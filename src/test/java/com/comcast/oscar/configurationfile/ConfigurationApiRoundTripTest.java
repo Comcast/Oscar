@@ -59,7 +59,7 @@ class ConfigurationApiRoundTripTest {
     }
   }
 
-  private static Stream<Arguments> configurations() {
+  static Stream<Arguments> configurations() {
     String basic = "NetworkAccess 1; " + SNMP;
     String nested =
         basic

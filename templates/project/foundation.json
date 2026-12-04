@@ -1,0 +1,7 @@
+{
+  "validation": ["bash", "dev-scripts/validation/all.sh"],
+  "version_file": "VERSION",
+  "version_targets": [
+    {"path": "pyproject.toml", "pattern": "version = \"{version}\""}
+  ]
+}

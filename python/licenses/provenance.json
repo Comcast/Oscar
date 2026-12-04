@@ -1,0 +1,19 @@
+{
+  "json-20260814-NOTICE.txt": {
+    "source": "Maven source artifact json-20260814-sources.jar",
+    "member": "org/json/JSONException.java",
+    "source_sha256": "62f3fd2d46c02eb6eb429a1ef6e300967d79f1366b63b6f244073a3555c63664",
+    "sha256": "3a233d2f67ac78151ff95138b2835f4c185c76d8761e697580322a77b4a1f308"
+  },
+  "snmp4j-3.10.0-NOTICE.txt": {
+    "source": "Maven source artifact snmp4j-3.10.0-sources.jar",
+    "member": "module-info.java",
+    "source_sha256": "2448422515f2e7cfdb0074c3bf2fd3ee45db3c29dd45b20700ac6f560d889ffd",
+    "sha256": "abcab35128a41428bcddfc3ac645981fd09f4cd5bffc581142a54a5310417928"
+  },
+  "antlr4-runtime-4.13.2-LICENSE.txt": {
+    "source": "https://github.com/antlr/antlr4/blob/4.13.2/LICENSE.txt",
+    "git_blob": "5d276941558adc380d467a0a34ae92bbeb6e4fec",
+    "sha256": "3db1fb3ee79a4b4f9918fc4d0f6133bf18a3cf787f126cd22f8aa9b862281c0c"
+  }
+}

@@ -657,3 +657,86 @@ tracks specification-based text validation and reusable extraction/replacement
 APIs. OSCAR owns dialect-aware diagnostics and SNMP encoding; OSCAR-UI owns the
 notepad-style editor and companion-file save workflow. Validation must be
 read-only and distinguish dial-plan syntax from provisioning/device acceptance.
+
+
+## GOV-A1
+
+Local governance. Generic standards and original ARC records remain project-local. PDE is reviewed read-only at cf8273f985c7512f008db0ea6977d42800b51e13; copied standards have explicit provenance. Preserve all original protocol/architecture/history sections. Source: .foundation.json, dev-scripts/arc/, skills/. Validation: tools/quality/check_governance.py and test_governance.py.
+
+Requirements: [GOV-R1](wiki/Requirements.md#gov-r1).
+
+
+## PY-A1
+
+Python process boundary. Create src/com/comcast/oscar/python/{Bridge,ConfigurationType}.java. Reuse ConfigurationFileImport, ConfigurationFileExport, ConfigurationFile, TlvBuilder, TlvVariableBinding and TlvDictionary. Reject the legacy CLI: file-only I/O, banners, mutable command state and key-path parsing cannot meet this contract. No existing Java public API signatures, coordinates, codecs or CLI behavior change. Python never owns configuration algorithms.
+
+Requirements: [PY-R1](wiki/Requirements.md#py-r1), [PY-R2](wiki/Requirements.md#py-r2), [PY-R3](wiki/Requirements.md#py-r3).
+
+
+## PY-A2
+
+Python package and atomic files. Create python/src/oscar/{codec,runtime,types,exceptions,__init__}.py. Public encode/decode and encode_file/decode_file signatures match the request. ConfigType is a typed enum with stable string wire names validated against Java constants. RuntimeOptions is an immutable validated record; Operation is a closed enum. Reject primitive edition selectors. Decode requires an explicit type; encode detects only unique headers. Docsis and DPoE shared headers require an explicit edition. No secret means import-only bytes, without complete-file validation or generated integrity. A supplied secret invokes existing commit/finalization (including PacketCable hashes and DPoG validation); empty signing secrets are rejected by existing rules. No text repair or codec duplication. Atomic sibling writes use exclusive publication unless overwrite=True; aliases of input are rejected.
+
+Requirements: [PY-R2](wiki/Requirements.md#py-r2), [PY-R3](wiki/Requirements.md#py-r3), [PY-R4](wiki/Requirements.md#py-r4).
+
+
+## PY-A3
+
+Distribution and parity. Create tools/python/{build_wheel,validate}.py, python/pyproject.toml, examples and unittest categories. Wheel bundles the shaded JAR and dependency licenses, uses the POM version, and requires Java 21 and Python 3.10+. Maven remains usable without Python. A Java test-only reference generator independently reuses the original 12-case and 56-case synthetic providers; Python uses those exact vectors and two iterations. Public PacketCable fixture provenance/hashes remain unchanged. Existing cross-platform jobs install and test the same wheel, and release attaches it alongside existing JARs. Hosted execution remains unverified until actually run.
+
+Requirements: [PY-R5](wiki/Requirements.md#py-r5), [PY-R6](wiki/Requirements.md#py-r6), [PY-R7](wiki/Requirements.md#py-r7).
+
+```arc
+[
+  {
+    "id": "GOV-A1",
+    "kind": "architecture",
+    "anchor": "gov-a1",
+    "title": "Local governance",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "GOV-R1"
+    ]
+  },
+  {
+    "id": "PY-A1",
+    "kind": "architecture",
+    "anchor": "py-a1",
+    "title": "Python process boundary",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "PY-R1",
+      "PY-R2",
+      "PY-R3"
+    ]
+  },
+  {
+    "id": "PY-A2",
+    "kind": "architecture",
+    "anchor": "py-a2",
+    "title": "Python package and atomic files",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "PY-R2",
+      "PY-R3",
+      "PY-R4"
+    ]
+  },
+  {
+    "id": "PY-A3",
+    "kind": "architecture",
+    "anchor": "py-a3",
+    "title": "Distribution and parity",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "PY-R5",
+      "PY-R6",
+      "PY-R7"
+    ]
+  }
+]
+```

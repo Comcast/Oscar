@@ -85,7 +85,7 @@ class CvcApiRoundTripTest {
     }
   }
 
-  private static Stream<Arguments> certificates() {
+  static Stream<Arguments> certificates() {
     return Stream.of(1, 253, 254, 255, 508, 1025, 2409)
         .flatMap(
             length ->
@@ -112,7 +112,7 @@ class CvcApiRoundTripTest {
                         "Reverse order", length, new int[] {CO_SIGNER_CVC, MANUFACTURER_CVC})));
   }
 
-  private static byte[] payload(int length, int certificateType) {
+  static byte[] payload(int length, int certificateType) {
     byte[] payload = new byte[length];
     for (int index = 0; index < length; index++) {
       payload[index] = (byte) (index + certificateType);
