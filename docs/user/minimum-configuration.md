@@ -23,8 +23,8 @@ an identically numbered child TLV does not satisfy them.
 The DOCSIS mandatory items are specified in **CM-SP-MULPIv3.1-I21-201020,
 D.1.2, printed p.733**, and independently in **CM-SP-MULPIv4.0-I12-261014,
 D.1.2, printed p.857**. See the bundled
-[3.1 source](../skills/oscar-docsis-31-config-tlvs/references/sources/CM-SP-MULPIv3.1-I21-201020.txt)
-and [4.0 source](../skills/oscar-docsis-40-config-tlvs/references/sources/CM-SP-MULPIv4.0-I12-261014.txt).
+[3.1 source](../../skills/oscar-docsis-31-config-tlvs/references/sources/CM-SP-MULPIv3.1-I21-201020.txt)
+and [4.0 source](../../skills/oscar-docsis-40-config-tlvs/references/sources/CM-SP-MULPIv4.0-I12-261014.txt).
 Do not transfer these minimum rules to DPoE, DPoG or PacketCable by analogy.
 
 ## Drafts versus finalized files
@@ -45,19 +45,19 @@ adding them does not replace the enclosing DOCSIS minimum.
 Low-level text parsing and TLV APIs intentionally accept fragments for editing
 and codec tests. Use complete-file finalization to apply compiler requirements.
 For a separate read-only DOCSIS check of text or binary input, use
-[`DocsisMinimumRequirements`](docsis-minimum-validation.md#reusable-api-for-oscar-ui-and-other-callers).
+[`DocsisMinimumRequirements`](../references/docsis-minimum-validation.md#reusable-api-for-oscar-ui-and-other-callers).
 It does not authenticate MICs; use [MIC verification](mic-verification.md)
 for that task. This validator rejects non-DOCSIS families.
 
 ## Examples and implementation references
 
-- [DOCSIS positive and intentionally invalid minimum examples](../examples/docsis/3.1/minimum/README.md)
-- [Examples by family](../examples/README.md), with fragment and lab-profile status
-- [Detailed DOCSIS validation behavior](docsis-minimum-validation.md)
-- [DOCSIS validator](../src/com/comcast/oscar/compiler/DocsisMinimumRequirements.java)
-- [DPoE compiler](../src/com/comcast/oscar/compiler/DPoECompiler.java), using the family branch in [DocsisCompiler](../src/com/comcast/oscar/compiler/DocsisCompiler.java)
-- [DPoG finalization and parameter checks](../src/com/comcast/oscar/compiler/DPoGCompiler.java)
-- [PacketCable finalization](../src/com/comcast/oscar/compiler/PacketCableCompiler.java)
+- [DOCSIS positive and intentionally invalid minimum examples](../../examples/docsis/3.1/minimum/README.md)
+- [Examples by family](../../examples/README.md), with fragment and lab-profile status
+- [Detailed DOCSIS validation behavior](../references/docsis-minimum-validation.md)
+- [DOCSIS validator](../../src/com/comcast/oscar/compiler/DocsisMinimumRequirements.java)
+- [DPoE compiler](../../src/com/comcast/oscar/compiler/DPoECompiler.java), using the family branch in [DocsisCompiler](../../src/com/comcast/oscar/compiler/DocsisCompiler.java)
+- [DPoG finalization and parameter checks](../../src/com/comcast/oscar/compiler/DPoGCompiler.java)
+- [PacketCable finalization](../../src/com/comcast/oscar/compiler/PacketCableCompiler.java)
 
 Keep this table synchronized when a compiler's required settings change.
 A future DPoE or PacketCable minimum gate needs its own specification review,

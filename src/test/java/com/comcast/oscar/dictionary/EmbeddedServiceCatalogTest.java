@@ -20,7 +20,8 @@ import org.junit.jupiter.api.Test;
 class EmbeddedServiceCatalogTest {
   @Test
   void everyCatalogUsesTheSameDefinitionContract() throws Exception {
-    JSONObject schema = new JSONObject(Files.readString(Path.of("docs/tlv-registry.schema.json")));
+    JSONObject schema =
+        new JSONObject(Files.readString(Path.of("docs/references/tlv-registry.schema.json")));
     Set<String> fields =
         Arrays.stream(TlvDefinition.class.getRecordComponents())
             .map(component -> component.getName())

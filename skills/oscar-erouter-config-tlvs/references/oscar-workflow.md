@@ -46,7 +46,7 @@ examples and documentation synchronized only when functionality is implemented.
 
 ## Common registry format
 
-Follow `docs/tlv-registry-format.md` and `docs/tlv-registry.schema.json`.
+Follow `docs/references/tlv-registry-format.md` and `docs/references/tlv-registry.schema.json`.
 Use the same flat `TlvDefinition` fields as DOCSIS, with relative paths and a
 `parentPath` header. Do not add `kind` or a nested `length` object. Preserve
 source constraints and deferred definitions in [TLV notes](tlv-notes.md).

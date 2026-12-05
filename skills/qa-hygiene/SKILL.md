@@ -104,8 +104,8 @@ formats hexadecimal data, including private helpers in TLV/parser classes:
 
 ## Common registry contract
 
-All base and embedded catalogs must use `docs/tlv-registry.schema.json` and
-`docs/tlv-registry-format.md`. Keep the JSON Schema aligned with `TlvDefinition`.
+All base and embedded catalogs must use `docs/references/tlv-registry.schema.json` and
+`docs/references/tlv-registry-format.md`. Keep the JSON Schema aligned with `TlvDefinition`.
 Run `EmbeddedServiceCatalogTest` along with the registry checks; it discovers
 all catalogs, including eRouter and OpenCable. Do not add an alternative
 `kind`/nested-length schema for new services.
@@ -121,7 +121,7 @@ catalogs' relative paths, including future catalogs discovered in the directory.
 
 For ordering-only changes, verify that sorting changes no definition fields,
 paths, references, edition or source hash. Follow
-[the registry format](../../docs/tlv-registry-format.md) and run the catalog
+[the registry format](../../docs/references/tlv-registry-format.md) and run the catalog
 checks and `tools/run-all.sh` to catch serializers that depend on catalog order.
 
 Catalog layout does not define wire order. Preserve document-instance order
@@ -209,7 +209,7 @@ establish a speed improvement.
    if making allocation claims. Do not invent performance thresholds.
 5. Retain the benchmark source, commands and before/after results with the
    development documentation, and rerun correctness and round-trip tests.
-   Use [the optimization QA checklist](../../docs/optimization-qa.md).
+   Use [the optimization QA checklist](../../docs/development/testing/optimization-qa.md).
 
 Do not replace correctness assertions with timing assertions. Ordinary JUnit
 runs must remain deterministic; performance tests run separately under controlled

@@ -20,7 +20,7 @@ def problems(root: Path) -> list[str]:
         root: OSCAR checkout containing its registered original ARC documents.
     Returns:
         Diagnostics for missing files, anchors or discovery targets; empty on success.
-        Historical wiki links outside the governed/new scope are not reinterpreted.
+        Generated ARC records remain optional under OSCAR's local storage policy.
     """
     errors: list[str] = []
     sys.path.insert(0, str(root / "tools/dev-scripts/arc"))
@@ -33,14 +33,23 @@ def problems(root: Path) -> list[str]:
         )
     except (ValueError, TypeError):
         return [".foundation.json: evidence_storage must be tracked or local"]
-    docs = [root / value for value in config["arc"]["documents"].values()]
-    docs += list((root / "docs/development").rglob("*.md"))
-    docs += list((root / "skills").rglob("*.md"))
-    docs += [
+    docs = set((root / "docs").rglob("*.md"))
+    docs.update((root / "skills").rglob("*.md"))
+    docs.update((root / "examples").rglob("*.md"))
+    docs.update(
         root / name
-        for name in ("docs/python.md", "python/README.md")
-        if (root / name).exists()
-    ]
+        for name in (
+            "README.md",
+            "AGENTS.md",
+            "python/README.md",
+            "res/README.md",
+            "THIRD_PARTY_NOTICES.md",
+        )
+        if (root / name).is_file()
+    )
+    for guide in (root / "docs").glob("*.md"):
+        if guide.name not in {"README.md", "architecture.md"}:
+            errors.append(f"{guide.relative_to(root)}: place guides in a topic folder")
     for skill in (root / "skills").glob("*/SKILL.md"):
         if f"name: {skill.parent.name}\n" not in skill.read_text():
             errors.append(f"{skill}: invalid skill name")
@@ -50,7 +59,7 @@ def problems(root: Path) -> list[str]:
                 errors.append(
                     f"{target}: discovery must resolve to the local canonical skill"
                 )
-    for doc in docs:
+    for doc in sorted(docs):
         if "sources" in doc.parts:
             continue
         text = doc.read_text(encoding="utf-8")

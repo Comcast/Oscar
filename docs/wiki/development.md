@@ -60,7 +60,7 @@ Run from the checkout root (use `./mvnw.cmd` instead in PowerShell):
 ./mvnw test
 ```
 
-See [in-memory API round-trip coverage](../api-roundtrip-tests.md) for the
+See [in-memory API round-trip coverage](../development/testing/api-roundtrip-tests.md) for the
 supported configuration editions and focused test command.
 
 The package step runs tests and builds executable and thin JARs. To run the
@@ -115,8 +115,8 @@ intended, not as a prerequisite for every build.
 
 Use [CLI Examples](CLI-Examples.md) for DOCSIS lab profiles and compile/decompile
 commands. The public lab key is not a production credential; `-k` takes a file.
-Read [MIC verification](../mic-verification.md),
-[SNMP value export](../snmp-value-export.md), and
+Read [MIC verification](../user/mic-verification.md),
+[SNMP value export](../references/snmp-value-export.md), and
 [DOCSIS 4.0 coverage](../development/docsis40-implementation.md) for API
 behavior and current limitations. Passing fixtures does not establish device
 interoperability.
@@ -217,7 +217,7 @@ build, release, and resource details here or in focused linked guides. Follow
 [documentation-layout](../../skills/documentation-layout/SKILL.md).
 
 Wiki sources live under `docs/wiki/`. Preview with `tools/update-wiki.sh`; see
-[wiki publishing](../wiki-publishing.md) before publishing.
+[wiki publishing](../development/workflows/wiki-publishing.md) before publishing.
 
 ## Push branch changes
 
@@ -242,7 +242,7 @@ for eRouter composition and the planned eSTB/eMTA extension model.
 runs quality/release helper tests, compiles/packages, verifies both JAR versions,
 and runs JUnit. Generated ANTLR sources are excluded from manual formatting and
 header checks, but remain compiled and tested. See the
-[QA audit](../qa-hygiene-audit.md) for manual checks and remaining legacy gaps.
+[QA audit](../development/reviews/qa-hygiene-audit.md) for manual checks and remaining legacy gaps.
 
 
 ## CodeQL before CI and release builds
@@ -295,14 +295,14 @@ committing or stashing first.
 
 The ordinary Maven Java build/test remains independent of Python. For the
 additional wheel, use the project-local optional environment described in the
-[Python guide](../python.md#examples-and-development). The wheel helper derives
+[Python guide](../user/python.md#examples-and-development). The wheel helper derives
 its version from pom.xml and bundles the existing shaded JAR and dependency
 notices. End users install the wheel plus JPype1 binary dependencies without
 Maven or a compiler. Python and Java must have matching 64-bit architectures.
 
 Run tools/python/validate.py against the built wheel to create an isolated offline
 installation, execute unittest categories and examples, and check package metadata.
-See [exact parity methodology](../api-roundtrip-tests.md#python-public-api-parity).
+See [exact parity methodology](../development/testing/api-roundtrip-tests.md#python-public-api-parity).
 The CI workflow builds one candidate wheel and tests that same artifact in the
 Ubuntu x64/ARM64, macOS ARM64/x64 and Windows x64 matrix before adding it alongside
 the tagged Java release assets. Each job selects matching Python/JVM architectures.
@@ -348,6 +348,6 @@ For offline Python dependency setup, supply an existing compatible binary wheelh
 The wheelhouse must include both `python/runtime-requirements.txt` and
 `python/build-requirements.txt` closures for development setup. Offline here applies
 to Python dependencies; it does not make the separate host-tool installer offline.
-See [Python integration](../python.md) and the
+See [Python integration](../user/python.md) and the
 [JPype migration assessment](../development/python/jpype-review.md) for current
 API implementation/acceptance status and remaining hosted validation.

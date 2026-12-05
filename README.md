@@ -41,7 +41,7 @@ java -jar oscar.jar --help
 ## Python API
 
 The optional Python wheel provides `OscarCodec` for typed memory and file
-encode/decode through JPype1 and the same Java engine. See [installation, API and wheel build guidance](docs/python.md).
+encode/decode through JPype1 and the same Java engine. See [installation, API and wheel build guidance](docs/user/python.md).
 
 ## Develop OSCAR
 
@@ -54,11 +54,12 @@ The OSCAR UI provides a graphical interface for interacting with the OSCAR Confi
 
 ## Documentation
 
+- [Documentation by audience and topic](docs/README.md)
 - [Downloadable examples by file type](examples/README.md)
-- [Minimum TLVs by file type](docs/minimum-configuration.md)
+- [Minimum TLVs by file type](docs/user/minimum-configuration.md)
 - [CLI usage](docs/wiki/CLI-Overview.md) and [configuration examples](docs/wiki/CLI-Examples.md)
-- [Python encode/decode](docs/python.md)
-- [Java API](docs/wiki/API-Overview.md) and [MIC verification](docs/mic-verification.md)
-- [SNMP value export](docs/snmp-value-export.md)
+- [Python encode/decode](docs/user/python.md)
+- [Java API](docs/wiki/API-Overview.md) and [MIC verification](docs/user/mic-verification.md)
+- [SNMP value export](docs/references/snmp-value-export.md)
 - [DOCSIS 4.0 implementation status](docs/development/docsis40-implementation.md) — partial support
 - [Apache-2.0 license](LICENSE)

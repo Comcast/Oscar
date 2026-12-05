@@ -57,7 +57,7 @@ an interpretation consistent with [RFC 3415 view names](https://www.rfc-editor.o
 `1.3.6` is `06 02 2B 06`, per [X.690 8.19](https://www.itu.int/rec/dologin_pub.asp?id=T-REC-X.690-201508-S%21%21PDF-E&lang=f&type=items).
 These decisions are documented interpretations, not CableLabs errata.
 15.2.2's duplicate-child reference to “54.4” remains ambiguous; do not invent
-new device discard behavior from it. See `docs/opencable-verification.md`.
+new device discard behavior from it. See `docs/development/testing/opencable-verification.md`.
 
 Do not modernize the historical cipher bitmap in 15.2.8 or treat it as a current
 security recommendation. A future encoder must describe this issue's bits exactly.

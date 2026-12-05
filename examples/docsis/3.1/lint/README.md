@@ -57,5 +57,5 @@ done
 
 Verified against the built CLI: all six files returned the exit codes and
 locations above; every error file retained its final accepted leaf. Source files
-were unchanged. See [text lint documentation](../../../../docs/text-lint.md) for
+were unchanged. See [text lint documentation](../../../../docs/user/text-lint.md) for
 recovery limits and the API contract.

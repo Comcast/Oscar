@@ -152,5 +152,5 @@ This uses synthetic values and is not a complete provisioning profile.
 Repeated prefix and SNMP access entries retain their source order.
 OpenCable is not enabled in the DOCSIS 4.0 registry. See the [coverage and remaining work](../architecture.md#opencableestb-coverage).
 
-Use the [OpenCable verification and lab checklist](../opencable-verification.md)
+Use the [OpenCable verification and lab checklist](../development/testing/opencable-verification.md)
 for SNMP syntax changes, source interpretations and hardware acceptance.

@@ -80,6 +80,22 @@ class LocalEvidencePolicyTest(unittest.TestCase):
         result = self._check()
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
+    def test_topic_guide_links_and_fragments_are_checked(self) -> None:
+        guide = self.project / "docs/user/python.md"
+        original = guide.read_text()
+        for target in ("missing-guide.md", "../architecture.md#missing-section"):
+            with self.subTest(target=target):
+                guide.write_text(original + f"\n[Broken reference]({target})\n")
+                result = self._check()
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(target, result.stderr)
+
+    def test_scattered_root_guide_is_rejected(self) -> None:
+        (self.project / "docs/another-guide.md").write_text("# Stray guide\n")
+        result = self._check()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("place guides in a topic folder", result.stderr)
+
     def test_real_source_and_reverse_links_remain_required(self) -> None:
         source = self.project / "python/src/oscar/codec.py"
         saved = source.read_bytes()
@@ -343,7 +359,7 @@ class GovernedSourceLineEndingTest(unittest.TestCase):
             "python/tests/fixtures/subprocess-baseline.json",
             ".foundation.json",
             "src/com/comcast/oscar/python/EmbeddedCodec.java",
-            "docs/python.md",
+            "docs/user/python.md",
         ]
         output = (
             subprocess.check_output(

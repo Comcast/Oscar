@@ -56,8 +56,8 @@ as unverified rather than inventing standard encodings.
 ## TLV registry format
 
 Every catalog in `res/tlv-registry/` must follow
-[the common format](docs/tlv-registry-format.md) and
-[JSON Schema](docs/tlv-registry.schema.json). Embedded services use the same
+[the common format](docs/references/tlv-registry-format.md) and
+[JSON Schema](docs/references/tlv-registry.schema.json). Embedded services use the same
 TLV fields as base families; only their paths and parent attachment differ.
 Keep unverified definitions and detailed source notes in skill references.
 Do not introduce another runtime TLV schema. Run the catalog contract tests
@@ -76,7 +76,7 @@ Follow the skill's **Hex utility reuse check** and report the existing utility
 reviewed, any semantic gap, and the chosen owner.
 For optimization, benchmark the original implementation before editing, rerun
 the same benchmark afterward, and retain results alongside correctness tests.
-Follow [optimization QA](docs/optimization-qa.md).
+Follow [optimization QA](docs/development/testing/optimization-qa.md).
 For defects, first demonstrate a failing regression test against the unfixed
 code, then fix and rerun it; retain the test and report both outcomes. Exclude ANTLR-generated
 Java from manual style/header cleanup and formatting; retain compilation and
@@ -114,7 +114,7 @@ are intentionally excluded; obtain the matching issue if text is ambiguous.
 ## Commit workflow
 
 Use `tools/git/git-save.sh --commit-msg "<message>"` to stage all repository
-changes and create a local commit when requested. See [usage](docs/git-save.md).
+changes and create a local commit when requested. See [usage](docs/development/workflows/git-save.md).
 Before preparing a commit message, inspect `git status --short`,
 `git diff --stat`, `git diff`, and every untracked file so the message covers
 the complete staged scope. When asked only for a message, return a copy/paste

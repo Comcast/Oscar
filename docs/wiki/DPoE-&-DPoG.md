@@ -1,6 +1,6 @@
 # DPoE and DPoG
 
-DPoE uses `dpoe.json`; the [DPoE review](../dpoe-registry-review.md) tracks its
+DPoE uses `dpoe.json`; the [DPoE review](../development/reviews/dpoe-registry-review.md) tracks its
 remaining metadata issues. DPoG 1.0 uses its own `dpog.json`, text parser,
 compiler and exporter. Select the family explicitly; a binary does not reliably
 identify itself as DOCSIS, DPoE or DPoG.

@@ -26,7 +26,7 @@ The second command must fail and must not create a new output file. Low-level
 text import still accepts the draft: rejection occurs when compiling a complete
 file. The public lab key is `SHAREDSECRET`.
 
-[Validation API](../../../../docs/docsis-minimum-validation.md) accepts either
+[Validation API](../../../../docs/references/docsis-minimum-validation.md) accepts either
 text or binary files. JUnit constructs negative binary fixtures in temporary
 storage (including missing MICs and End), avoiding shipped binaries with fake
 digests. Run `mvn -Dtest=DocsisMinimumRequirementsTest test` or `tools/run-all.sh`.

@@ -91,7 +91,7 @@ def build(output: Path, skip_java_build: bool = False) -> Path:
             "Requires standard CPython 3.10+ and matching 64-bit Python/Java architectures.\n"
             "Install the declared JPype1 dependency using --only-binary=:all: to avoid native compilation.\n"
             "No Maven or compiler is required with compatible dependency wheels.\n"
-            "See https://github.com/Comcast/Oscar/blob/master/docs/python.md for installation and lifecycle guidance.\n",
+            "See https://github.com/Comcast/Oscar/blob/master/docs/user/python.md for installation and lifecycle guidance.\n",
             encoding="utf-8",
         )
         (stage / "VERSION").write_text(version + "\n", encoding="utf-8")

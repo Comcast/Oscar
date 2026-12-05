@@ -15,7 +15,7 @@ visible screenshot fields for follow-up; it is not an OSCAR import file.
 [network-access.txt](network-access.txt) is a synthetic, single-TLV codec
 fragment. It is not the internet lab configuration discussed previously, nor a
 complete deployable DPoE service profile. It avoids the known MESP/I-TCI/name
-codec mismatches in the [registry review](../../../docs/dpoe-registry-review.md).
+codec mismatches in the [registry review](../../../docs/development/reviews/dpoe-registry-review.md).
 
 From the repository root with `oscar.jar` available:
 

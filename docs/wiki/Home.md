@@ -3,6 +3,8 @@
 OSCAR is a Java-based CableLabs configuration file builder for DOCSIS, PacketCable, DPoE, and DPoG workflows.
 
 ## Start Here
+
+- [Documentation by audience and topic](../README.md)
 - [Requirements](./Requirements.md)
 - [Installation](./Installation.md)
 - [CLI Overview](./CLI-Overview.md)
@@ -16,3 +18,12 @@ OSCAR is a Java-based CableLabs configuration file builder for DOCSIS, PacketCab
 - [Template Merge Bulk Build](./Template-Merge-Bulk-Build.md)
 - [ANTLR Parser Code Generator](./ANTLR-Parser-Code-Generator.md)
 - [Licensing](./Licensing.md)
+
+## Focused guides
+
+- [User guides](../user/README.md): Python, minimum configuration, MICs and text tools.
+- [Technical references](../references/README.md): catalogs, formats and API contracts.
+- [Development](../development/README.md): setup, testing, workflows and historical reviews.
+
+These guides are maintained in the main repository. The wiki publication helper
+rewrites these links to their repository URLs; it does not duplicate the guides.

@@ -48,7 +48,7 @@ java -jar oscar.jar -c -s d4 4.0 -k shared-secret.key -i input-d4.txt -o output-
 ```
 
 Use a JAR built with the new extended MIC implementation. For input syntax,
-see [MIC generation](../mic-verification.md#generate-extended-mics-in-docsis-31-and-40).
+see [MIC generation](../user/mic-verification.md#generate-extended-mics-in-docsis-31-and-40).
 The shared-secret **checker is Java API-only**: compilation creates MICs;
 decompilation does not verify the supplied secret. See [API Overview](./API-Overview.md).
 

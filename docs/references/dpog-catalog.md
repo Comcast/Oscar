@@ -6,7 +6,7 @@ This matrix records support classifications, not required file occurrences.
 `dpog.json` now drives parsing, compilation and export. Inherited legacy
 metadata remains subject to field-by-field verification. The source-backed
 additions below close the previously missing named paths; this is not a
-whole-spec conformance claim. See the [implementation guide](wiki/DPoE-&-DPoG.md).
+whole-spec conformance claim. See the [implementation guide](../wiki/DPoE-&-DPoG.md).
 Structural ancestors are retained only to reach listed children; unlisted
 descendants are not automatically inherited. SHOULD NOT rows remain visible.
 
@@ -400,4 +400,4 @@ descendants are not automatically inherited. SHOULD NOT rows remain visible.
   DPoG SHOULD NOT remains a recommendation, not an unconditional rejection.
 
 Exact sources and hashes are in the
-[skill source map](../skills/oscar-dpog-10-config-tlvs/references/source-map.md).
+[skill source map](../../skills/oscar-dpog-10-config-tlvs/references/source-map.md).

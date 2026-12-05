@@ -26,7 +26,7 @@ Pass the explicit configuration type to the exporter. PacketCable editions
 cannot be identified from their common delimiter alone; deprecated automatic
 detection still emits `PacketCable-X.X`. DPoE 1.0 and 2.0 use the existing shared
 DPoE catalog. DPoG has a dedicated parser/compiler/export path; see the
-[DPoG guide](wiki/DPoE-&-DPoG.md) for constraints and additional tests.
+[DPoG guide](../../wiki/DPoE-&-DPoG.md) for constraints and additional tests.
 
 These tests verify representative API behavior, not every TLV or device
 interoperability. The shared key and all SNMP values are synthetic lab values.
@@ -65,7 +65,7 @@ The DOCSIS chain text names are `ManufacturerCVCChain` and `Co-signerCVCChain`.
 They use the same hexadecimal payload syntax as the legacy CVC fields.
 `Docsis31CvcChainTest` also checks independent, repeated TLV 53.2 containers
 with IPv4 and IPv6 address/mask pairs. See the
-[DOCSIS 3.1 coverage audit](../skills/oscar-docsis-31-config-tlvs/references/coverage-audit.md)
+[DOCSIS 3.1 coverage audit](../../../skills/oscar-docsis-31-config-tlvs/references/coverage-audit.md)
 for the exact source editions and coverage limits.
 
 
@@ -83,7 +83,7 @@ SYNC IPv4/IPv6. These fragments test codecs; they are not complete profiles.
 binary round trips: indentation, full TLV paths, repeated containers, SNMP 11/64,
 certificate text, quote-safe comment suppression and family headers. It also
 checks bounded lookup, constructor errors and disk-write behavior. See
-[text export](text-export.md) and the fixed fixtures under
+[text export](../../user/text-export.md) and the fixed fixtures under
 `src/test/resources/export-text/`.
 
 ## Raw SNMP builder regression
@@ -102,7 +102,7 @@ cases produced eight failures against the old implementation before the fix.
 `HexDumpTest` checks exact row layout at 16-byte boundaries, nonzero offsets,
 ASCII limits, every byte value, fixed-width conversions, input immutability and
 invalid ranges/hex. Seven failing cases were reproduced before fixing the
-implementation. See [hexadecimal display](hex-dump.md) and its benchmark record.
+implementation. See [hexadecimal display](../../references/hex-dump.md) and its benchmark record.
 
 ## Public PacketCable interoperability fixtures
 
@@ -113,7 +113,7 @@ are tested under explicit PacketCable 1.5 and 2.0 profiles, with SHA-256 checks
 and exact binary → text → binary comparisons. Tests require no network and use
 numeric OIDs rather than host-specific MIB name resolution.
 
-See [fixture provenance and license](../src/test/resources/packetcable-public/README.md)
+See [fixture provenance and license](../../../src/test/resources/packetcable-public/README.md)
 for source links, unchanged text inputs, hashes and coverage limits. These tests
 exercise common SNMP and delimiter encodings, not device provisioning validity,
 2.0-only fields or embedded DOCSIS payloads. Run with:
@@ -147,7 +147,7 @@ widths, SNMP, MICs/PacketCable hashes, EOF and padding. Python returns native
 bytes/str and keeps Java objects internal. None requests unfinalized import-only
 encoding; supplied strings select existing Java commit/finalization. Source
 fixtures remain unchanged and are excluded from the wheel; their
-[GPLv2 provenance](../src/test/resources/packetcable-public/README.md) remains intact.
+[GPLv2 provenance](../../../src/test/resources/packetcable-public/README.md) remains intact.
 Synthetic certificate preservation is not trust, DER or signature validation.
 
 JPype tests use fresh Python worker processes where JVM state must be isolated.
@@ -200,6 +200,6 @@ The repository gate is tools/run-all.sh; ordinary ./mvnw verify remains Java-onl
 CI builds one wheel and consumes that same candidate across matching Python/JVM
 architectures on Ubuntu, Windows and macOS before release attachment. Prepared
 workflow files do not prove hosted execution. See the
-[delivery checklist](development/checklist.md#current-jpype-migration),
-[actual migration evidence](development/python/jpype-review.md) and
-[benchmark method/results](benchmarks/python-jpype/README.md).
+[delivery checklist](../checklist.md#current-jpype-migration),
+[actual migration evidence](../python/jpype-review.md) and
+[benchmark method/results](../../benchmarks/python-jpype/README.md).

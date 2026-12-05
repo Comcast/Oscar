@@ -20,5 +20,5 @@ into a valid service profile. Use an operator-reviewed profile for actual MTAs.
 With an explicit PacketCable version, decoded text retains its importable
 version header. Recompilation replaces the generated integrity hash rather
 than appending another one. In-memory regression tests cover all three
-PacketCable editions; see [API round-trip tests](../../../docs/api-roundtrip-tests.md).
+PacketCable editions; see [API round-trip tests](../../../docs/development/testing/api-roundtrip-tests.md).
 The source remains only a delimiter demonstration.

@@ -1,3 +1,5 @@
+# Copyright 2026 Comcast Cable Communications Management, LLC
+# SPDX-License-Identifier: Apache-2.0
 """Offline link and Git integration checks for wiki publication."""
 import contextlib
 import importlib.util
@@ -33,6 +35,31 @@ class WikiTests(unittest.TestCase):
         rendered = self.render((self.source / 'Home.md').read_text())
         self.assertIn('/wiki/Help#usage', rendered)
         self.assertIn('/blob/release%2Ftest/LICENSE', rendered)
+
+    def test_topic_guides_render_as_repository_links_with_fragments(self) -> None:
+        guide = self.root / 'docs/user/python.md'
+        guide.parent.mkdir()
+        guide.write_text('# Python\n## JVM discovery and lifecycle\n')
+        (self.root / 'docs/README.md').write_text('# Documentation\n')
+        text = ('[Documentation](../README.md)\n'
+                '[Python](../user/python.md#jvm-discovery-and-lifecycle)\n')
+        rendered = self.render(text)
+        base = 'https://github.com/example/Oscar/blob/release%2Ftest/docs/'
+        self.assertIn(base + 'README.md', rendered)
+        self.assertIn(base + 'user/python.md#jvm-discovery-and-lifecycle', rendered)
+        self.assertNotIn('/wiki/python', rendered)
+
+    def test_repository_wiki_navigation_renders_offline(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        source = root / 'docs/wiki'
+        for page in source.glob('*.md'):
+            if page.name == 'AGENTS.md':
+                continue
+            with self.subTest(page=page.name):
+                rendered = wiki.render(page.read_text(), page, source, root,
+                                       wiki.REPOSITORY_URL, 'master')
+                wiki.validate_communities(rendered, page.name)
+                self.assertNotIn('](../', rendered)
 
     def test_code_external_and_anchors_are_unchanged(self):
         text = ('```markdown\n[x](missing.md)\n```\n`[x](missing.md)`\n'

@@ -25,4 +25,4 @@ retroactive whole-repository licensing audit.
 - Python runtime dependency JPype1 1.7.1 is Apache-2.0 licensed; its packaging
   dependency carries Apache-2.0/BSD-2-Clause licensing. They are installed as
   separate binary wheels with their own notices, not copied into OSCAR's wheel.
-  Acceptance pins and binary-only installation are documented in docs/python.md.
+  Acceptance pins and binary-only installation are documented in docs/user/python.md.

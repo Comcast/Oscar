@@ -15,7 +15,7 @@
     "baseline": ".arc/baseline.json",
     "status_map": {},
     "subordinate": [
-      "docs/api-roundtrip-tests.md",
+      "docs/development/testing/api-roundtrip-tests.md",
       "docs/development/docsis40-implementation.md"
     ],
     "scan_roots": [
@@ -175,6 +175,24 @@
         "previous": "553216415f9dc5b83b8f1b6c29be1b597fc58b4816caafb37a7d32023f5112de",
         "reason": "User-authorized root documentation consolidation and local-only generated ARC state; preserve original authorities/skills, local artifacts and Git history while removing generated state from the remote branch.",
         "reference": "2026-12-04 explicit user direction to gitignore .arc, retain an explanatory README and publish the cleanup"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "7fcdc41f334c0dae1d0c2e703cf36cdc89a8b4de1359aad53c023881aa436c6b",
+        "reason": "Group maintained documentation by audience and repair navigation without changing canonical authority, historical findings, evidence or runtime behavior.",
+        "reference": "2026-12-04 user request to organize scattered Markdown by folder and connect the wiki"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "8a2d28bec2ac3f009f015f6fbf775dfb4714924f0828adbdb6823a0fb9709576",
+        "reason": "Group maintained documentation by audience and repair navigation without changing canonical authority, historical findings, evidence or runtime behavior.",
+        "reference": "2026-12-04 user request to organize scattered Markdown by folder and connect the wiki"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "db38d994fdc46227258945f9a3a8cb2aba7af67b45ac5dafb1e5d1755545a7ae",
+        "reason": "Group maintained documentation by audience and repair navigation without changing canonical authority, historical findings, evidence or runtime behavior.",
+        "reference": "2026-12-04 user request to organize scattered Markdown by folder and connect the wiki"
       }
     ],
     "evidence_storage": "local"

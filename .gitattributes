@@ -37,6 +37,13 @@
 /tools/quality/*.py text eol=lf
 /scripts/ci-verify.sh text eol=lf
 /docs/*.md text eol=lf
+/docs/user/*.md text eol=lf
+/docs/references/*.md text eol=lf
+# Preserve the relocated schema contract bytes across native checkouts.
+/docs/references/tlv-registry.schema.json -text
+/docs/development/**/*.md text eol=lf
+/docs/development/*.md text eol=lf
+/docs/wiki/*.md text eol=lf
 /src/com/comcast/oscar/python/*.java text eol=lf
 /src/test/java/com/comcast/oscar/python/*.java text eol=lf
 /src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java text eol=lf

@@ -90,15 +90,15 @@ The implementation follows these separately pinned sources:
 
 - **CM-SP-MULPIv3.1-I21-201020**, §C.1.1.18.1.6 (extended parameters),
   §D.1.3–D.1.3.1, printed pp. 735–737, and §D.2.1, pp. 737–739.
-  [Bundled source](../skills/oscar-docsis-31-config-tlvs/references/sources/CM-SP-MULPIv3.1-I21-201020.txt).
+  [Bundled source](../../skills/oscar-docsis-31-config-tlvs/references/sources/CM-SP-MULPIv3.1-I21-201020.txt).
 - **CM-SP-MULPIv4.0-I12-261014**, §C.1.1.6 (TLV 7 padding),
   §C.1.1.18.1.6, pp. 700–701; §D.1.3–D.1.3.1, pp. 858–860;
   §D.2.1, pp. 860–863.
-  [Bundled source](../skills/oscar-docsis-40-config-tlvs/references/sources/CM-SP-MULPIv4.0-I12-261014.txt).
+  [Bundled source](../../skills/oscar-docsis-40-config-tlvs/references/sources/CM-SP-MULPIv4.0-I12-261014.txt).
 - **CM-SP-SEC3.0-C01-171207**, §11.7.3–11.7.4, pp. 95–97: MMH output
   size and CMTS key derivation. Reuses `DocsisMmh`, tested against published
   SEC3 vectors.
-  [Bundled source](../skills/oscar-docsis-40-config-tlvs/references/sources/CM-SP-SEC3.0-C01-171207.txt).
+  [Bundled source](../../skills/oscar-docsis-40-config-tlvs/references/sources/CM-SP-SEC3.0-C01-171207.txt).
 
 Tests construct HMAC fixtures independently of OSCAR's compiler, exercise both
 current DOCSIS profiles, both extended algorithms, separate keys, self-coverage, repeated TLVs,
@@ -148,7 +148,7 @@ including the IPv6 provisioning address, for standard/explicit TLV 7.
 
 Registry composition and MIC generation are separate concerns. The finalizer
 uses the selected registry's length widths and retains repeated instances;
-see [registry architecture](architecture.md) for DOCSIS 4.0 composition.
+see [registry architecture](../architecture.md) for DOCSIS 4.0 composition.
 
 Source: MULPI 3.1 I21 §C.1.1.18, printed pp. 596-597 (VendorId first, FF:FF:FF),
 §C.1.1.18.1.6, pp. 598-599 (43.6 children), and §D.1.3/D.2.1; corresponding

@@ -1,6 +1,6 @@
 # DOCSIS minimum top-level validation
 
-For other families, see [minimum configuration by file type](minimum-configuration.md).
+For other families, see [minimum configuration by file type](../user/minimum-configuration.md).
 
 OSCAR checks the minimum top-level settings at complete-file finalization, after
 text parsing and TLV insertions, before writing a compiled file. Incomplete drafts
@@ -11,7 +11,7 @@ They are not complete, deployable configurations.
 
 MULPI **CM-SP-MULPIv3.1-I21-201020**, D.1.2, printed p.733, requires Network Access,
 upstream and downstream service flows, CM MIC, CMTS MIC and End. See the
-[local source](../skills/oscar-docsis-31-config-tlvs/references/sources/CM-SP-MULPIv3.1-I21-201020.txt).
+[local source](../../skills/oscar-docsis-31-config-tlvs/references/sources/CM-SP-MULPIv3.1-I21-201020.txt).
 
 | Stage | Required top-level types |
 | --- | --- |
@@ -73,7 +73,7 @@ validation screen is separate integration work.
 
 ## Examples and verification
 
-Use [positive and negative examples](../examples/docsis/3.1/minimum/README.md).
+Use [positive and negative examples](../../examples/docsis/3.1/minimum/README.md).
 The shipped DOCSIS lab profiles and eRouter profiles contain the minimum settings.
 Tests cover text and binary files, each missing required type, incomplete drafts,
 malformed framing, repeated compilation and unchanged input bytes. Existing

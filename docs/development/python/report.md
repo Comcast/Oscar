@@ -140,7 +140,7 @@ and superseded captures remain distinct from accepted current evidence. See the
 
 ## Distribution
 
-[Build, installation, API, troubleshooting and platform instructions](../../python.md)
+[Build, installation, API, troubleshooting and platform instructions](../../user/python.md)
 are complete. The optional build uses python/build-requirements.txt in a project-local
 environment; the wheel derives its version from the POM, includes the shaded Java
 engine and applicable notices, and contains no test fixtures or PDE governance tools.
@@ -189,7 +189,7 @@ merge, release publication or system-wide installation is authorized or performe
 | New tests | PythonReferenceTest.java, BridgeTest.java, python/tests/{unit,integration,roundtrip,packaging}/, tools/quality/{check_governance,test_governance,test_python_workflow}.py |
 | Existing test-only visibility changes | ConfigurationApiRoundTripTest.configurations, CvcApiRoundTripTest.certificates/payload |
 | CI and quality owner extensions | .github/workflows/ci.yml, scripts/ci-verify.sh; original Java stages retained |
-| Documentation/navigation | README.md, docs/api-roundtrip-tests.md, docs/python.md, docs/wiki/development.md, docs/development/README.md and python/ design/validation/report |
+| Documentation/navigation | README.md, docs/development/testing/api-roundtrip-tests.md, docs/user/python.md, docs/wiki/development.md, docs/development/README.md and python/ design/validation/report |
 | Canonical governance | .foundation.json, original architecture/requirements, new official checklist, .arc/baseline.json and immutable execution artifacts |
 | Adopted standards | skills/ plus local .agents/.claude discovery, templates/, copied dev-scripts/arc and environment helper; source hashes retained |
 | Preservation and notices | .gitignore, THIRD_PARTY_NOTICES.md, existing source/protocol/fixture notices retained; generated artifacts ignored |

@@ -34,7 +34,7 @@ existing identifiers and bit-string syntax replace the source editor labels.
 C.1.2 of DPoE-SP-MULPIv2.0-I14-230322, p. 84 directly defines the two-byte S-VID
 with four reserved bits and twelve VID bits. C.14/Table 11, pp. 104–106 covers
 the service-flow support and QoS-set restriction. Delegated DOCSIS encodings
-remain subject to the [registry review](../../../docs/dpoe-registry-review.md).
+remain subject to the [registry review](../../../docs/development/reviews/dpoe-registry-review.md).
 
 The current DPoE registry lacks `23.13` and structured vendor/L2VPN descendants.
 The runnable file deliberately omits top-level 43, upstream 24.43, downstream

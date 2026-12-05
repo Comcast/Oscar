@@ -2,7 +2,7 @@
 
 Source: **CM-SP-eRouter-I21-220209**. Paths below are relative to 202.
 
-Runtime definitions use the common [registry format](../../../docs/tlv-registry-format.md).
+Runtime definitions use the common [registry format](../../../docs/references/tlv-registry-format.md).
 Unselected definitions remain reference material, not enabled runtime entries.
 
 ## 1 InitializationMode

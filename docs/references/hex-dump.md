@@ -26,4 +26,4 @@ arrays are not modified. Verbose output retains its leading newline and has no
 trailing newline. Byte and integer conversions retain fixed widths and
 big-endian order.
 
-See [regression and benchmark results](benchmarks/hex-dump/README.md).
+See [regression and benchmark results](../benchmarks/hex-dump/README.md).

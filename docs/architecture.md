@@ -51,8 +51,8 @@ order of TLV instances in a configuration file.
 
 ### Service catalog contract
 
-All registries use the [common TLV JSON format](tlv-registry-format.md) and
-[JSON Schema](tlv-registry.schema.json), including eRouter and OpenCable.
+All registries use the [common TLV JSON format](references/tlv-registry-format.md) and
+[JSON Schema](references/tlv-registry.schema.json), including eRouter and OpenCable.
 Definitions contain the same `TlvDefinition` fields as DOCSIS: `path`, `name`,
 `codec`, `lengthMin`, `lengthMax`, `lengthBytes`, `supportedVersion`,
 `maxInstances`, and `description`. No separate `kind`/`length` translation exists.
@@ -193,7 +193,7 @@ bounded child payloads in wire order and rejects unknown/truncated child data.
 It reuses the existing scalar codecs. Other families retain their current parsing
 behavior. The existing D4 duplicate-container rejection is a separate TODO.
 
-See [OpenCable verification](opencable-verification.md) for
+See [OpenCable verification](development/testing/opencable-verification.md) for
 source interpretations, test coverage, compatibility changes and the hardware
 acceptance checklist. Historical cipher assignments are encoding facts, not
 recommendations to enable obsolete TLS suites.
@@ -219,7 +219,7 @@ compiling with OSCAR; validating a nested statement at the root is incorrect.
 
 ## Complete-file minimum validation
 
-The user-facing [minimum configuration matrix](minimum-configuration.md) records
+The user-facing [minimum configuration matrix](user/minimum-configuration.md) records
 which family compilers enforce required settings and which checks remain absent.
 Update that guide whenever family minimum-validation behavior changes.
 
@@ -239,7 +239,7 @@ import/export remains available for editor drafts and codec tests.
 - [x] Supply positive/negative examples and complete eRouter lab profiles.
 - [ ] Integrate explicit minimum-validation feedback in OSCAR-UI after dependency update.
 
-See [minimum validation](docsis-minimum-validation.md) for source boundaries,
+See [minimum validation](references/docsis-minimum-validation.md) for source boundaries,
 API usage and limitations. Requiredness is separate from repetition, fragmentation,
 child semantics and MIC authentication; this change does not implement those checks.
 
@@ -277,7 +277,7 @@ IPv6 alternatives bound the number of explicit words, including dotted tails;
 transport encoders read named captures from a single whole-input match.
 Pair/MAC list repetition is possessive to avoid stack growth on large lists.
 Mapped IPv6 transports retain 16 address bytes, and accepted MAC separators are
-normalized before encoding. See [format contracts](data-type-formats.md).
+normalized before encoding. See [format contracts](references/data-type-formats.md).
 
 - [x] Document pattern examples and remove the external regex reference.
 - [x] Test range boundaries, malformed inputs, large lists and binary round trips.
@@ -299,7 +299,7 @@ compare both JAR manifests/resources with the POM; JUnit checks runtime banners.
 - [x] Replace the always-true bit-mask validator with tested complete-byte validation.
 - [ ] Finish repository-wide legacy API documentation and strict compiler lint.
 
-See [audit findings and limits](qa-hygiene-audit.md).
+See [audit findings and limits](development/reviews/qa-hygiene-audit.md).
 
 ## One MIC generation path
 
@@ -336,7 +336,7 @@ zero padding needed for four-byte alignment. All string keys use UTF-8.
 - [x] Test independent digest inputs for all six DOCSIS revisions and repeated TLVs.
 - [x] Retain explicit/implicit HMAC-MD5 and MMH regression coverage.
 
-See [MIC API and compatibility notes](mic-verification.md#shared-generation-and-compatibility).
+See [MIC API and compatibility notes](user/mic-verification.md#shared-generation-and-compatibility).
 
 ## Valueless text-template TLVs
 
@@ -372,7 +372,7 @@ TLV selection, annotations, and binary encoding are unaffected.
 - [x] Keep binary round trips and all-family template coverage as regression gates.
 - [x] Bound definition lookup and reject incomplete rendering; report write failures.
 
-See [text export](text-export.md) for the output and error contracts.
+See [text export](user/text-export.md) for the output and error contracts.
 
 ### Raw SNMP builder encoding
 
@@ -493,7 +493,7 @@ latest workflow outcome, not a guarantee of security or a scan of every commit.
 `TextLinter` owns read-only syntax and SNMP value-format lint, exposed independently
 of the compilers through immutable `TextLintReport` results. CLI and future
 OSCAR-UI integrations share this API; neither should duplicate datatype rules.
-See [text lint API and recovery](text-lint.md) for coordinates, limits, CLI usage,
+See [text lint API and recovery](user/text-lint.md) for coordinates, limits, CLI usage,
 examples and validation scope.
 
 The generated ANTLR lexer and parser remain the syntax authority. A collecting
@@ -645,14 +645,14 @@ manifest and coverage notes. This notation does not change the existing single
 ## Deferred numeric presentation of short byte arrays
 
 Track the proposed optional decimal representation for verified numeric byte-array
-TLVs of one through four bytes in the [text-export TODO](text-export.md#todo-optional-numeric-display-for-short-byte-arrays).
+TLVs of one through four bytes in the [text-export TODO](user/text-export.md#todo-optional-numeric-display-for-short-byte-arrays).
 This may require registry presentation metadata shared by CLI and UI consumers.
 Canonical hex encoding remains unchanged until display-only versus reimportable
 syntax, signedness, width and byte order are explicitly defined and tested.
 
 ## Deferred digit-map editing and validation support
 
-The [digit-map TODO](text-lint.md#todo-digit-map-text-validation-and-editing-api)
+The [digit-map TODO](user/text-lint.md#todo-digit-map-text-validation-and-editing-api)
 tracks specification-based text validation and reusable extraction/replacement
 APIs. OSCAR owns dialect-aware diagnostics and SNMP encoding; OSCAR-UI owns the
 notepad-style editor and companion-file save workflow. Validation must be
@@ -696,6 +696,18 @@ Existing local records remain on disk; the user authorized removal from the remo
 branch, without rewriting Git history.
 
 
+
+Documentation navigation is owned by docs/README.md, with user guides under
+docs/user/, contracts under docs/references/ and development testing, reviews and
+workflows under docs/development/. Preserve docs/wiki page names and canonical ARC
+paths. Keep scientific/benchmark assets in place. Move the unchanged registry
+schema beside its format reference under docs/references/; update the catalog
+contract test and all documentation/skill links together. The
+[layout record](development/documentation-layout.md) maps moves and their inbound
+references; it is subordinate navigation, never another architecture baseline.
+Extend tools/quality/check_governance.py to validate links across all maintained
+documentation and reject new root-level guides. Reuse the wiki renderer and test
+repository links with fragments through offline publication fixtures.
 
 Requirements: [GOV-R1](wiki/Requirements.md#gov-r1).
 

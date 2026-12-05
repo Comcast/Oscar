@@ -2,7 +2,7 @@
 
 The shared `opencable.json` catalog activates a reviewed subset beneath 217
 for regular DOCSIS only, including the reviewed SNMP/vendor definitions.
-See `docs/opencable-verification.md` for source interpretations and
+See `docs/development/testing/opencable-verification.md` for source interpretations and
 remaining hardware acceptance work.
 
 ## Current entry points and observations
@@ -47,7 +47,7 @@ Report confirmed OSCAR defects before choosing an upstream or UI integration fix
 
 ## Common registry format
 
-Follow `docs/tlv-registry-format.md` and `docs/tlv-registry.schema.json`.
+Follow `docs/references/tlv-registry-format.md` and `docs/references/tlv-registry.schema.json`.
 Use the same flat `TlvDefinition` fields as DOCSIS, with relative paths and a
 `parentPath` header. Do not add `kind` or a nested `length` object. Preserve
 source constraints and deferred definitions in [TLV notes](tlv-notes.md).

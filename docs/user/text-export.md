@@ -78,7 +78,7 @@ comment suppression, certificate text, full leaf paths, all family template
 headers, eight-level indentation, constructor consistency, UTF-8 file bytes,
 invalid lookups, malformed decoded entries and failed writes. Existing API and
 CVC round-trip tests independently check binary preservation, including
-fragmented certificates. See [API round trips](api-roundtrip-tests.md).
+fragmented certificates. See [API round trips](../development/testing/api-roundtrip-tests.md).
 
 ## TODO: Optional numeric display for short byte arrays
 

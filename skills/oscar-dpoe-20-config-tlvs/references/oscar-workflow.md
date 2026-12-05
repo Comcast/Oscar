@@ -1,6 +1,6 @@
 # OSCAR implementation and review
 
-Start with [the registry audit](../../../docs/dpoe-registry-review.md), which
+Start with [the registry audit](../../../docs/development/reviews/dpoe-registry-review.md), which
 records the catalog hash and source-cited findings. Reinspect current files;
 the audit is a snapshot, not a promise that later code is unchanged.
 

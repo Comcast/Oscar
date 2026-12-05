@@ -43,6 +43,6 @@ secrets and exclude generated binaries from source control.
 
 ## Bulk CLI workload
 
-See the [10,000-file bulk CLI and ZIP baseline](benchmarks/bulk-cli/README.md)
+See the [10,000-file bulk CLI and ZIP baseline](../../benchmarks/bulk-cli/README.md)
 for opt-in scale checks, independent ZIP verification, timing boundaries,
 and cleanup behavior.

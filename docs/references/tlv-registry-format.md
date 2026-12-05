@@ -17,7 +17,7 @@ For multiple source specifications, `edition` joins their complete identifiers
 with ` + `, for example
 `PKT-SP-PROV1.5-C01-191120 + PKT-SP-EUE-PROV-C01-140314`.
 Use this separator consistently; do not substitute `|`. See
-[edition notation](architecture.md#registry-source-edition-notation) for the
+[edition notation](../architecture.md#registry-source-edition-notation) for the
 provenance and consumer contract.
 
 Embedded catalogs additionally declare `parentPath`.
@@ -83,10 +83,10 @@ child rejection for DOCSIS 4.0 remains enforced.
 
 Detailed defaults, sensitivity, enum constraints, unresolved encodings and
 unactivated definitions belong in the specification references:
-[eRouter notes](../skills/oscar-erouter-config-tlvs/references/tlv-notes.md) and
-[OpenCable notes](../skills/oscar-opencable-config-tlv/references/tlv-notes.md).
+[eRouter notes](../../skills/oscar-erouter-config-tlvs/references/tlv-notes.md) and
+[OpenCable notes](../../skills/oscar-opencable-config-tlv/references/tlv-notes.md).
 Only reviewed entries are present in embedded runtime catalogs.
-See the compatibility notes in [architecture](architecture.md).
+See the compatibility notes in [architecture](../architecture.md).
 
 The JSON Schema describes structure. `TlvRegistry` additionally validates codec
 names, widths, unique paths and sibling names, parent existence and attachment
@@ -112,7 +112,7 @@ Docsis { eMTAConfig 0102aaff; }
 Supply payload bytes only, without the outer type/length. Hex must contain
 complete byte pairs, with a maximum of 254 bytes per instance. Inner service
 semantics are not checked. This fragment is not a deployable voice configuration.
-See [architecture compatibility notes](architecture.md#compatibility-and-opaque-esafe-payloads)
+See [architecture compatibility notes](../architecture.md#compatibility-and-opaque-esafe-payloads)
 for removed legacy entries and deferred services.
 
 ## SNMP statement names
@@ -121,7 +121,7 @@ For complete VarBind fields, OSCAR uses `Snmp11` with a one-byte TLV length
 field and `Snmp64` with a two-byte length field. These are grammar identifiers;
 retain specification terminology in the description. This rule does not apply
 to bare object identifiers such as access-view subtrees. See the
-[architecture contract](architecture.md#snmp-varbind-naming-and-editing-contract).
+[architecture contract](../architecture.md#snmp-varbind-naming-and-editing-contract).
 
 DPoE's existing 217.11 VarBind is now named `Snmp11` instead of `SnmpOID`.
 Its numeric path, one-byte length, and BER payload are unchanged. Existing
@@ -164,4 +164,4 @@ VendorSpecific (43) takes the entire vendor payload as HEX, including sub-option
 headers. The 2.0 OUI sub-option contains six ASCII hex characters; a binary
 three-octet DOCSIS OUI must not be substituted. DOCSIS 216/220 remain opaque
 wrappers, with no automatic standalone-catalog attachment. See the
-[PacketCable source map](../skills/oscar-packetcable-config-tlvs/references/source-map.md).
+[PacketCable source map](../../skills/oscar-packetcable-config-tlvs/references/source-map.md).

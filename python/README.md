@@ -12,6 +12,6 @@ operations. There is no hard embedded timeout or JVM restart. Use spawn for
 multiprocessing and do not fork after startup.
 
 The wheel is an additional GitHub release asset; OSCAR PyPI publication is out
-of scope. See [installation/API/lifecycle](../docs/python.md),
-[build/test methodology](../docs/api-roundtrip-tests.md) and
+of scope. See [installation/API/lifecycle](../docs/user/python.md),
+[build/test methodology](../docs/development/testing/api-roundtrip-tests.md) and
 [migration evidence](../docs/development/python/jpype-review.md).

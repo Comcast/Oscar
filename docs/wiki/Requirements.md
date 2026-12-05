@@ -25,6 +25,11 @@ SHALL NOT remain as a directory or compatibility link. Original ARC authority,
 upstream hashes and historical evidence SHALL remain preserved.
 Maintained development records SHALL live under docs/development/, preserving
 historical meaning, links, release references and ignored local scratch status.
+Maintained guides SHALL be grouped by audience, discoverable through docs/README.md
+and the wiki, with repaired inbound links and unchanged canonical ARC paths.
+Historical findings, benchmark bytes, source hashes and schema bytes SHALL be
+preserved. Schema relocation SHALL update its test and documentation references. The documentation gate SHALL detect broken links in the reorganized
+guides and prevent scattered root-level Markdown guides.
 Routine commits SHALL NOT require another full ARC snapshot.
 OSCAR SHALL gitignore generated .arc contents except README.md. CI SHALL validate
 tracked ARC documents and skills without those local artifacts. Explicit task

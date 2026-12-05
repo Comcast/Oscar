@@ -2,7 +2,7 @@
 
 Source: **OC-SP-HOST2.1-CFR-I17-130418**. Paths below are relative to 217.
 
-Runtime definitions use the common [registry format](../../../docs/tlv-registry-format.md).
+Runtime definitions use the common [registry format](../../../docs/references/tlv-registry-format.md).
 Unselected definitions remain reference material, not enabled runtime entries.
 
 ## 1 IPModeControl

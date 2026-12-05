@@ -30,5 +30,5 @@ supports unsigned output with an explicit empty/null key.
 
 The commands above were verified locally, alongside in-memory JUnit round trips
 and independent MIC byte-vector checks. Device interoperability is unverified.
-See the [catalog matrix](../../../docs/dpog-catalog.md) for applicability and
+See the [catalog matrix](../../../docs/references/dpog-catalog.md) for applicability and
 remaining inherited metadata review.

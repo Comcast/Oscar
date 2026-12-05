@@ -225,7 +225,7 @@ the wrapper does not add classpaths to or shut down an existing application JVM.
 Four executable examples under python/examples cover memory round trips, atomic
 encoding/decoding files, and explicit DPoE/DPoG/PacketCable profiles. The file
 examples refuse repeat overwrites; encoding accepts --prompt-secret rather than
-an argv secret. Follow [development setup](wiki/development.md#optional-python-development-dependencies):
+an argv secret. Follow [development setup](../wiki/development.md#optional-python-development-dependencies):
 
 ```bash
 ./install.sh --python --development
@@ -243,11 +243,11 @@ changing Java build procedures. Validation downloads compatible dependency wheel
 as a separate step, then installs offline into a fresh environment outside the
 checkout. Supply --offline --wheelhouse DIRECTORY to prohibit the download step.
 
-See [test methodology](api-roundtrip-tests.md#python-public-api-parity),
-[canonical architecture/UML](architecture.md#jp-a1),
-[requirements](wiki/Requirements.md#jp-r1),
-[delivery checklist](development/checklist.md#current-jpype-migration) and
-[migration assessment/evidence](development/python/jpype-review.md).
+See [test methodology](../development/testing/api-roundtrip-tests.md#python-public-api-parity),
+[canonical architecture/UML](../architecture.md#jp-a1),
+[requirements](../wiki/Requirements.md#jp-r1),
+[delivery checklist](../development/checklist.md#current-jpype-migration) and
+[migration assessment/evidence](../development/python/jpype-review.md).
 
 <a id="troubleshooting-and-limits"></a>
 
