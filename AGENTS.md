@@ -145,7 +145,7 @@ eRouter encodings remain deferred. See `docs/architecture.md` in the repository.
 <!-- pde-arc-governance -->
 ## Mandatory ARC governance
 
-Apply skills/development-workflow/SKILL.md and dev-scripts/arc/workflow.md.
+Apply skills/development-workflow/SKILL.md and tools/dev-scripts/arc/workflow.md.
 Use the original authorities in .foundation.json arc.documents for every task.
 Run the ARC prepare, completion and milestone gates; preserve history.
 The integration lead serializes canonical edits and accepts evidence.

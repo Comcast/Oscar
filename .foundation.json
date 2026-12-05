@@ -139,6 +139,24 @@
         "previous": "02ba022a7bb3a0c54c9a687393592b8b059e6caa666bf7d02ec5d491c38fe77b",
         "reason": "Correct workflow YAML rejected by the first v3.8.0 hosted attempt; preserve prior source acceptance and raw evidence while reopening focused CI validation.",
         "reference": "2026-12-04 user release investigation; GitHub Actions run 47463213852"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "437a9fcb868b716701604df73588c4ea1dc046ab95b99df0db771f463eb76646",
+        "reason": "Move local development helpers under tools/dev-scripts as explicitly requested, preserve canonical ARC and historical evidence, and reconcile active navigation/ownership.",
+        "reference": "2026-12-04 user request to keep the OSCAR root lean"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "5d46808f964b1dd403f3159eacf1a0e6f722234b49269a90bce0cdec9117c5e5",
+        "reason": "Move local development helpers under tools/dev-scripts as explicitly requested, preserve canonical ARC and historical evidence, and reconcile active navigation/ownership.",
+        "reference": "2026-12-04 user request to keep the OSCAR root lean"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "9905b79e8eb46c14b5e06f67d2bebece5d96123624e93b495226d61388eb3e29",
+        "reason": "Move local development helpers under tools/dev-scripts as explicitly requested, preserve canonical ARC and historical evidence, and reconcile active navigation/ownership.",
+        "reference": "2026-12-04 user request to keep the OSCAR root lean"
       }
     ]
   }

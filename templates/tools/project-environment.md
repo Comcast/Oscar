@@ -1,6 +1,6 @@
 # Project environment registration adoption
 
-[Procedure](../../skills/modular-bootstrap/references/project-environment.md) · [Helper](../../dev-scripts/environment/project_environment.py) · [Helper license](../../dev-scripts/environment/LICENSE)
+[Procedure](../../skills/modular-bootstrap/references/project-environment.md) · [Helper](../../tools/dev-scripts/environment/project_environment.py) · [Helper license](../../LICENSE)
 
 Choose a lowercase project identifier, namespaced variable, local helper/test
 owners and documented Bash/platform scope. Copy the complete helper/license

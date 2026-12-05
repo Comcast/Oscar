@@ -30,8 +30,8 @@ refresh through explicit review rather than running an external mutable script.
   bootstrap component, with existing-key preservation and explicit consent.
 
 - [Namespaced checkout environment](project-environment.md): working standalone
-  [helper](../../dev-scripts/environment/project_environment.py) and scoped
-  [Apache-2.0 license](../../dev-scripts/environment/LICENSE), explicit installer
+  [helper](../../tools/dev-scripts/environment/project_environment.py) and scoped
+  [Apache-2.0 license](../../LICENSE), explicit installer
   action, backed-up startup blocks and read-only inspection.
 
 ## Foundational ARC governance

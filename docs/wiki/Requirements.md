@@ -19,6 +19,11 @@
 
 Every functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.
 
+Adopted helper code SHALL reside under tools/dev-scripts/, with active tooling,
+bootstrap output and navigation using that location. The root dev-scripts path
+SHALL NOT remain as a directory or compatibility link. Original ARC authority,
+upstream hashes and historical evidence SHALL remain preserved.
+
 Architecture: [GOV-A1](../architecture.md#gov-a1). Tasks: [GOV-T1](../development/checklist.md#gov-t1).
 
 

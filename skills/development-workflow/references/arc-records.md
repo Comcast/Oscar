@@ -1,6 +1,6 @@
 # ARC record contract
 
-[Governance procedure](arc-governance.md) · [Model](../../../dev-scripts/arc/model.py)
+[Governance procedure](arc-governance.md) · [Model](../../../tools/dev-scripts/arc/model.py)
 
 `.foundation.json` adds `arc` without replacing unrelated keys. Version 1 fields:
 `documents` (architecture/requirements/checklist relative paths), `lead`, `mode`

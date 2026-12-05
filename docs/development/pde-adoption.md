@@ -17,6 +17,16 @@ reference adaptations are validated against this repository. Java QA/protocol
 requirements override starter examples. Python wheels contain none of the
 governance tools or private PDE source documents.
 
-Run python3 dev-scripts/arc/arc.py check --allow-staged and the task-specific
+Run python3 tools/dev-scripts/arc/arc.py check --allow-staged and the task-specific
 prepare/complete gates. Full-project milestone remains gated by historical ARC
 reconciliation and actual hosted platform execution; neither is inferred.
+
+## Local development-tool location
+
+On 2026-12-04 the user requested a lean project root. The six adopted helper files
+moved from dev-scripts/ to tools/dev-scripts/. The ARC CLI, its self-installation
+paths, governance checker, agent instructions and skill/template navigation use
+the new location. The environment helper remains byte-identical. No root shim or
+external PDE link is retained. Original upstream hashes and historical evidence
+keep their original paths; local adaptation hashes and the relocation map are in
+[the provenance record](../../skills/pde-reference/provenance.json).

@@ -18,7 +18,7 @@ guides. Include a software-facts index and searchable skill catalog. Use relativ
 links and stable heading anchors; folder indexes let users navigate on GitHub.
 
 Use a structure appropriate to the codebase, for example src or crates/apps,
-tests, docs/user, docs/development/features, skills, templates and dev-scripts.
+tests, docs/user, docs/development/features, skills, templates and tools/dev-scripts.
 Do not force an existing project to move working modules just to match a starter.
 Ignore generated artifacts, local evidence and secrets; identify any intentional
 tracked fixture exceptions with provenance. Document what a fresh clone contains.

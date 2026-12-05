@@ -64,8 +64,8 @@
     "skills/development-workflow/SKILL.md": "ce79e9ddf33e63a0a77c44f9e72664adab77d9562db16abb0eeff49382b0335b",
     "skills/development-workflow/references/procedure.md": "a46397fa3651a40b2172321ed809bddcffca5c5b7c9bad8e03caae50d8993318",
     "skills/development-workflow/references/checklist-traceability.md": "093ccd9e115587122ba2abfad4051e5eff73806bc8188c4e6815907c7e89c646",
-    "skills/development-workflow/references/arc-governance.md": "b69da3eac4fc1cb899c5dbaf5b75e0d2b345c87ec9835b1c2bc23999db941ad3",
-    "skills/development-workflow/references/arc-records.md": "2ddfc9d8dfe15a5ae2815b666a748dc9caafee47be47971cae51a76d8b812db3",
+    "skills/development-workflow/references/arc-governance.md": "8c51fff03a953bdbab2386ffd3068ed3abdc869fe4264d9ab8801c22ee2fab76",
+    "skills/development-workflow/references/arc-records.md": "2932a49ad1b10ad85a251d3d5271435e9ec6b0790c3cee5c0edb206d76ce0b4f",
     "skills/reuse-first-changes/SKILL.md": "b2955c98e08f29c3b8d8df0d1fc12a774d8437fbd1993362d7c61fd169d5fd47",
     "skills/reuse-first-changes/references/procedure.md": "b774b180ee9cb9cfc03547d5531017f91598c20a9db011171c5452c1eff9d572",
     "skills/api-contracts/SKILL.md": "e7b6499c87d3a74ab27d76b8c214eea0a057147488519b4391b06ddd44566817",
@@ -99,13 +99,36 @@
     "skills/release-versioning/references/tag-rules.md": "d9aa3ccc8511cc7396ecf128c76c46f9e387ed72a4a76440f3f0adf28480a8f4",
     "skills/release-versioning/references/packaging-and-recovery.md": "2e544277948a2026b3913a6868d7589851ea063bd0e1400f53bc82daa094fbc9",
     "skills/repository-baseline/SKILL.md": "59cace34ef35761a550ff570e9685eb8da6bd8831bc9f9b9ac8f453a29321772",
-    "skills/repository-baseline/references/procedure.md": "bbb51532632b68521145c6ace93f1dc1b26677175e4e7f4de483da7820cbe31e",
+    "skills/repository-baseline/references/procedure.md": "7e4705ee9962d43befdc4cd9a9d95e20bc47795b55bc95897c93a12fff7bd972",
     "skills/ai-development/SKILL.md": "714404eaf9a27e25b17eae7fd453523e5941f9ad9410e2f65b0d0bfcd24d992c",
     "skills/ai-development/references/procedure.md": "809cd18f14ecd666087fb10e052ede685d5cfb373f01015244e7845189e0a76c",
     "skills/modular-bootstrap/SKILL.md": "6a6d9b15353b2a1811a170be64c985bddb749416b5b30e3151dd20a6b08b3a02",
     "skills/modular-bootstrap/references/procedure.md": "bb77ce5688d2a15ca3e8e6897b83337456ea17c059102853f2680d3e7676adf9",
-    "skills/modular-bootstrap/references/project-environment.md": "c3af9f84fac1ec73ad43a0451820e61d755f9a0338d040edda9bc7df8cb16f11"
+    "skills/modular-bootstrap/references/project-environment.md": "210da249279bf6ae87e8182cd9974aefbe6dc36b138a8d2830cab77be866e2aa",
+    "templates/tools/project-environment.md": "67a3e6ef32dee0ce1cd0f33408c2191f79464eb6c7f00191b4f9b0667a1d2479",
+    "templates/tools/README.md": "a80a34221d6c346b8baeea9d0b4cf93348b67d654be9bcdb7937e5b12846ae3c",
+    "tools/dev-scripts/arc/workflow.md": "21793dddbfb1f71068c24cbf25899bab2d6f4e9f85b1b19bdd1675022f8b2753",
+    "tools/dev-scripts/arc/operations.py": "df3d628499906d84dac4a6faa2596ae5e2af677117d47806f866ad9c6ed517c7",
+    "tools/dev-scripts/arc/model.py": "2b87fee950d8580a78851817454f38e72410e7b813888319ea5afdb9a0e43e8a",
+    "tools/dev-scripts/arc/validation.py": "916e19ab11bb25b48732f5cd92a661433dd91b0e1f23e82fa179f407883a7b7b",
+    "tools/dev-scripts/arc/arc.py": "7570ede46767cfb15d4cae0ad231a21f7c43be2e12b9fb07587e4d9a8058bff6",
+    "tools/dev-scripts/environment/project_environment.py": "031fc650d18b2705254fa607663196d1508a96ae8feed5526f39277eacfce8ae"
   },
   "adaptations": "Copied contents; only repository-local navigation/helper references adapted. Python-specific sections copied into separate python-coding-style skill. Original source hashes retained.",
-  "permission": "User explicitly instructed local copying of required PDE standards on 2026-12-04; original notices retained; no publication authorized."
+  "permission": "User explicitly instructed local copying of required PDE standards on 2026-12-04; original notices retained; no publication authorized.",
+  "relocations": [
+    {
+      "from": "dev-scripts/",
+      "to": "tools/dev-scripts/",
+      "previous_local_files": {
+        "dev-scripts/arc/workflow.md": "8fbe49078589767731d3c2ebfbf5cf19f58190cd1cc3e83267c1a64009b18f17",
+        "dev-scripts/arc/operations.py": "53bc9961a50ced715a229886e136dd35f1bd65db43cda34a791919eba19266ab",
+        "dev-scripts/arc/model.py": "2b87fee950d8580a78851817454f38e72410e7b813888319ea5afdb9a0e43e8a",
+        "dev-scripts/arc/validation.py": "916e19ab11bb25b48732f5cd92a661433dd91b0e1f23e82fa179f407883a7b7b",
+        "dev-scripts/arc/arc.py": "7570ede46767cfb15d4cae0ad231a21f7c43be2e12b9fb07587e4d9a8058bff6",
+        "dev-scripts/environment/project_environment.py": "031fc650d18b2705254fa607663196d1508a96ae8feed5526f39277eacfce8ae"
+      },
+      "reason": "User explicitly requested a lean project root on 2026-12-04; physical move with adapted active references and preserved historical evidence."
+    }
+  ]
 }

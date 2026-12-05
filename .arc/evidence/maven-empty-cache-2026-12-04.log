@@ -1,0 +1,357 @@
+Couldn't find MAVEN_HOME, downloading and installing it ...
+Downloading from: https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip
+Downloading to: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0-bin.zip
+Found wget ... using wget
+Archive:  /tmp/tmp.ukxgU240RM/apache-maven-3.10.0-bin.zip
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/boot/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/FreeBSD/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/FreeBSD/x86/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/FreeBSD/x86_64/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/arm/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/arm64/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/armv6/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/armv7/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/ppc64/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/x86/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/x86_64/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Windows/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Windows/arm64/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Windows/x86/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Windows/x86_64/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/bin/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/conf/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/conf/logging/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/ext/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/ext/hazelcast/
+   creating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/ext/redisson/
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/README.txt  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/LICENSE  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/NOTICE  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/aopalliance.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/asm.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/commons-cli.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/commons-codec.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/error_prone_annotations.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/failureaccess.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/gson.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/guava.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/guice.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/httpclient.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/httpcore.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jansi-core.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/javax.annotation-api.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/javax.inject.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jcl-over-slf4j.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-terminal-ffm.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-terminal-jni.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-terminal.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jspecify.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/org.eclipse.sisu.inject.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/org.eclipse.sisu.plexus.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/plexus-cipher.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/plexus-component-annotations.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/plexus-interpolation.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/plexus-sec-dispatcher.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/plexus-utils.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/slf4j-api.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/boot/plexus-classworlds.license  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/FreeBSD/x86/libjlinenative.so  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/FreeBSD/x86_64/libjlinenative.so  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/arm/libjlinenative.so  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/arm64/libjlinenative.so  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/armv6/libjlinenative.so  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/armv7/libjlinenative.so  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/ppc64/libjlinenative.so  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/x86/libjlinenative.so  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Linux/x86_64/libjlinenative.so  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Windows/arm64/jlinenative.dll  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Windows/x86/jlinenative.dll  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/Windows/x86_64/jlinenative.dll  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/bin/m2.conf  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/bin/mvn.cmd  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/bin/mvnDebug.cmd  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/bin/mvn  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/bin/mvnDebug  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/bin/mvnyjp  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/conf/logging/simplelogger.properties  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/conf/settings.xml  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/conf/toolchains.xml  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/ext/README.txt  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/ext/hazelcast/README.txt  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/ext/redisson/README.txt  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native/README.txt  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/boot/plexus-classworlds-2.12.1.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-resolver-spi-2.0.24.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/aopalliance-1.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-terminal-3.30.17.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-resolver-named-locks-2.0.24.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-builder-support-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/gson-2.14.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/wagon-provider-api-3.5.3.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-plugin-api-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-terminal-jni-3.30.17.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/org.eclipse.sisu.plexus-1.1.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-repository-metadata-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/guice-5.1.0-classes.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/javax.annotation-api-1.3.2.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/plexus-interpolation-1.30.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-model-builder-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/httpcore-4.4.16.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-resolver-transport-wagon-2.0.24.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/wagon-http-3.5.3.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-compat-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-resolver-transport-file-2.0.24.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-terminal-ffm-3.30.17.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-jline-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/org.eclipse.sisu.inject-1.1.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-resolver-connector-basic-2.0.24.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-model-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/plexus-cipher-2.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/plexus-sec-dispatcher-2.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/wagon-file-3.5.3.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jspecify-1.0.1.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-resolver-transport-apache-2.0.24.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-resolver-api-2.0.24.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/commons-codec-1.22.1.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/asm-9.10.1.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/slf4j-api-2.0.19.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-artifact-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-core-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/plexus-component-annotations-2.2.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jline-native-3.30.17.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/javax.inject-1.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/failureaccess-1.0.3.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-settings-builder-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jcl-over-slf4j-2.0.19.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/guava-33.7.1-jre.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-resolver-provider-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-resolver-util-2.0.24.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/plexus-utils-3.6.2.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/error_prone_annotations-2.48.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-slf4j-provider-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/wagon-http-shared-3.5.3.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/httpclient-4.5.14.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/jansi-core-3.30.17.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-resolver-impl-2.0.24.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-settings-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/maven-embedder-3.10.0.jar  
+  inflating: /tmp/tmp.ukxgU240RM/apache-maven-3.10.0/lib/commons-cli-1.11.0.jar  
+Found extracted Maven distribution directory: apache-maven-3.10.0
+Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)
+Maven home: /home/dev01/Projects/Oscar/local/maven-cold-cache-check/wrapper-qofe9xsc/wrapper/dists/apache-maven-3.10.0/dae9a06d
+Java version: 21.0.13.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-21-openjdk-amd64
+Default locale: en, platform encoding: UTF-8, time zone: America/Denver
+OS name: "linux", version: "6.8.0-149-generic", arch: "amd64", family: "unix"
+--2026-12-04 18:56:17--  https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip
+Resolving repo.maven.apache.org (repo.maven.apache.org)... 104.18.18.12, 104.18.19.12, 2606:4700::6812:120c, ...
+Connecting to repo.maven.apache.org (repo.maven.apache.org)|104.18.18.12|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 10102082 (9.6M) [application/zip]
+Saving to: ‘/tmp/tmp.ukxgU240RM/apache-maven-3.10.0-bin.zip’
+
+     0K .......... .......... .......... .......... ..........  0% 3.30M 3s
+    50K .......... .......... .......... .......... ..........  1% 2.16M 4s
+   100K .......... .......... .......... .......... ..........  1% 2.64M 4s
+   150K .......... .......... .......... .......... ..........  2% 2.16M 4s
+   200K .......... .......... .......... .......... ..........  2% 2.14M 4s
+   250K .......... .......... .......... .......... ..........  3% 2.60M 4s
+   300K .......... .......... .......... .......... ..........  3% 2.62M 4s
+   350K .......... .......... .......... .......... ..........  4% 2.74M 4s
+   400K .......... .......... .......... .......... ..........  4% 1.35M 4s
+   450K .......... .......... .......... .......... ..........  5% 2.53M 4s
+   500K .......... .......... .......... .......... ..........  5% 4.54M 4s
+   550K .......... .......... .......... .......... ..........  6% 2.04M 4s
+   600K .......... .......... .......... .......... ..........  6% 2.32M 4s
+   650K .......... .......... .......... .......... ..........  7% 2.36M 4s
+   700K .......... .......... .......... .......... ..........  7% 2.19M 4s
+   750K .......... .......... .......... .......... ..........  8% 4.07M 4s
+   800K .......... .......... .......... .......... ..........  8% 2.30M 4s
+   850K .......... .......... .......... .......... ..........  9% 2.51M 4s
+   900K .......... .......... .......... .......... ..........  9% 1.94M 4s
+   950K .......... .......... .......... .......... .......... 10% 2.56M 4s
+  1000K .......... .......... .......... .......... .......... 10% 2.47M 4s
+  1050K .......... .......... .......... .......... .......... 11% 2.50M 4s
+  1100K .......... .......... .......... .......... .......... 11% 1.64M 4s
+  1150K .......... .......... .......... .......... .......... 12% 4.44M 4s
+  1200K .......... .......... .......... .......... .......... 12% 2.12M 4s
+  1250K .......... .......... .......... .......... .......... 13% 3.87M 3s
+  1300K .......... .......... .......... .......... .......... 13% 2.10M 3s
+  1350K .......... .......... .......... .......... .......... 14% 1.68M 3s
+  1400K .......... .......... .......... .......... .......... 14% 4.76M 3s
+  1450K .......... .......... .......... .......... .......... 15% 2.52M 3s
+  1500K .......... .......... .......... .......... .......... 15% 1.94M 3s
+  1550K .......... .......... .......... .......... .......... 16% 2.73M 3s
+  1600K .......... .......... .......... .......... .......... 16% 2.22M 3s
+  1650K .......... .......... .......... .......... .......... 17% 4.90M 3s
+  1700K .......... .......... .......... .......... .......... 17% 2.22M 3s
+  1750K .......... .......... .......... .......... .......... 18% 1.15M 3s
+  1800K .......... .......... .......... .......... .......... 18% 3.60M 3s
+  1850K .......... .......... .......... .......... .......... 19% 2.46M 3s
+  1900K .......... .......... .......... .......... .......... 19% 3.14M 3s
+  1950K .......... .......... .......... .......... .......... 20% 1.97M 3s
+  2000K .......... .......... .......... .......... .......... 20% 1.53M 3s
+  2050K .......... .......... .......... .......... .......... 21% 1.48M 3s
+  2100K .......... .......... .......... .......... .......... 21% 2.77M 3s
+  2150K .......... .......... .......... .......... .......... 22% 6.29M 3s
+  2200K .......... .......... .......... .......... .......... 22% 88.9M 3s
+  2250K .......... .......... .......... .......... .......... 23% 4.65M 3s
+  2300K .......... .......... .......... .......... .......... 23% 1.34M 3s
+  2350K .......... .......... .......... .......... .......... 24% 2.65M 3s
+  2400K .......... .......... .......... .......... .......... 24% 10.2M 3s
+  2450K .......... .......... .......... .......... .......... 25% 1.24M 3s
+  2500K .......... .......... .......... .......... .......... 25% 4.48M 3s
+  2550K .......... .......... .......... .......... .......... 26% 1.01M 3s
+  2600K .......... .......... .......... .......... .......... 26% 5.19M 3s
+  2650K .......... .......... .......... .......... .......... 27%  661M 3s
+  2700K .......... .......... .......... .......... .......... 27%  270M 3s
+  2750K .......... .......... .......... .......... .......... 28%  865K 3s
+  2800K .......... .......... .......... .......... .......... 28% 6.26M 3s
+  2850K .......... .......... .......... .......... .......... 29% 2.17M 3s
+  2900K .......... .......... .......... .......... .......... 29% 21.6M 3s
+  2950K .......... .......... .......... .......... .......... 30% 2.95M 3s
+  3000K .......... .......... .......... .......... .......... 30% 6.58M 3s
+  3050K .......... .......... .......... .......... .......... 31% 2.46M 3s
+  3100K .......... .......... .......... .......... .......... 31% 4.77M 3s
+  3150K .......... .......... .......... .......... .......... 32% 1.60M 3s
+  3200K .......... .......... .......... .......... .......... 32% 16.8M 3s
+  3250K .......... .......... .......... .......... .......... 33% 1.90M 3s
+  3300K .......... .......... .......... .......... .......... 33% 5.01M 3s
+  3350K .......... .......... .......... .......... .......... 34% 2.60M 3s
+  3400K .......... .......... .......... .......... .......... 34% 2.13M 2s
+  3450K .......... .......... .......... .......... .......... 35% 4.19M 2s
+  3500K .......... .......... .......... .......... .......... 35% 2.08M 2s
+  3550K .......... .......... .......... .......... .......... 36% 3.45M 2s
+  3600K .......... .......... .......... .......... .......... 36% 2.80M 2s
+  3650K .......... .......... .......... .......... .......... 37% 2.51M 2s
+  3700K .......... .......... .......... .......... .......... 38% 2.91M 2s
+  3750K .......... .......... .......... .......... .......... 38% 1.87M 2s
+  3800K .......... .......... .......... .......... .......... 39% 2.00M 2s
+  3850K .......... .......... .......... .......... .......... 39% 3.07M 2s
+  3900K .......... .......... .......... .......... .......... 40% 2.18M 2s
+  3950K .......... .......... .......... .......... .......... 40% 4.45M 2s
+  4000K .......... .......... .......... .......... .......... 41% 2.46M 2s
+  4050K .......... .......... .......... .......... .......... 41% 2.99M 2s
+  4100K .......... .......... .......... .......... .......... 42% 2.30M 2s
+  4150K .......... .......... .......... .......... .......... 42% 2.55M 2s
+  4200K .......... .......... .......... .......... .......... 43% 3.25M 2s
+  4250K .......... .......... .......... .......... .......... 43% 2.97M 2s
+  4300K .......... .......... .......... .......... .......... 44% 3.61M 2s
+  4350K .......... .......... .......... .......... .......... 44% 2.74M 2s
+  4400K .......... .......... .......... .......... .......... 45% 3.29M 2s
+  4450K .......... .......... .......... .......... .......... 45% 3.18M 2s
+  4500K .......... .......... .......... .......... .......... 46% 2.51M 2s
+  4550K .......... .......... .......... .......... .......... 46% 2.33M 2s
+  4600K .......... .......... .......... .......... .......... 47% 3.20M 2s
+  4650K .......... .......... .......... .......... .......... 47% 4.17M 2s
+  4700K .......... .......... .......... .......... .......... 48% 1.73M 2s
+  4750K .......... .......... .......... .......... .......... 48% 4.25M 2s
+  4800K .......... .......... .......... .......... .......... 49% 1.99M 2s
+  4850K .......... .......... .......... .......... .......... 49% 2.11M 2s
+  4900K .......... .......... .......... .......... .......... 50% 4.42M 2s
+  4950K .......... .......... .......... .......... .......... 50% 1.93M 2s
+  5000K .......... .......... .......... .......... .......... 51% 3.75M 2s
+  5050K .......... .......... .......... .......... .......... 51% 2.93M 2s
+  5100K .......... .......... .......... .......... .......... 52% 3.23M 2s
+  5150K .......... .......... .......... .......... .......... 52% 2.64M 2s
+  5200K .......... .......... .......... .......... .......... 53% 2.98M 2s
+  5250K .......... .......... .......... .......... .......... 53% 3.29M 2s
+  5300K .......... .......... .......... .......... .......... 54% 2.58M 2s
+  5350K .......... .......... .......... .......... .......... 54% 1.27M 2s
+  5400K .......... .......... .......... .......... .......... 55% 5.03M 2s
+  5450K .......... .......... .......... .......... .......... 55% 2.70M 2s
+  5500K .......... .......... .......... .......... .......... 56% 2.51M 2s
+  5550K .......... .......... .......... .......... .......... 56% 1.04M 2s
+  5600K .......... .......... .......... .......... .......... 57%  295M 2s
+  5650K .......... .......... .......... .......... .......... 57% 11.0M 2s
+  5700K .......... .......... .......... .......... .......... 58% 3.81M 2s
+  5750K .......... .......... .......... .......... .......... 58% 2.00M 2s
+  5800K .......... .......... .......... .......... .......... 59% 2.57M 2s
+  5850K .......... .......... .......... .......... .......... 59% 5.66M 1s
+  5900K .......... .......... .......... .......... .......... 60% 2.92M 1s
+  5950K .......... .......... .......... .......... .......... 60% 2.88M 1s
+  6000K .......... .......... .......... .......... .......... 61% 2.22M 1s
+  6050K .......... .......... .......... .......... .......... 61% 4.17M 1s
+  6100K .......... .......... .......... .......... .......... 62% 2.12M 1s
+  6150K .......... .......... .......... .......... .......... 62% 2.05M 1s
+  6200K .......... .......... .......... .......... .......... 63% 6.05M 1s
+  6250K .......... .......... .......... .......... .......... 63% 1.90M 1s
+  6300K .......... .......... .......... .......... .......... 64% 5.26M 1s
+  6350K .......... .......... .......... .......... .......... 64% 1.98M 1s
+  6400K .......... .......... .......... .......... .......... 65% 2.61M 1s
+  6450K .......... .......... .......... .......... .......... 65% 7.44M 1s
+  6500K .......... .......... .......... .......... .......... 66% 2.21M 1s
+  6550K .......... .......... .......... .......... .......... 66% 3.29M 1s
+  6600K .......... .......... .......... .......... .......... 67% 3.79M 1s
+  6650K .......... .......... .......... .......... .......... 67% 3.18M 1s
+  6700K .......... .......... .......... .......... .......... 68% 3.16M 1s
+  6750K .......... .......... .......... .......... .......... 68% 3.78M 1s
+  6800K .......... .......... .......... .......... .......... 69% 1.92M 1s
+  6850K .......... .......... .......... .......... .......... 69% 3.42M 1s
+  6900K .......... .......... .......... .......... .......... 70% 2.59M 1s
+  6950K .......... .......... .......... .......... .......... 70% 2.39M 1s
+  7000K .......... .......... .......... .......... .......... 71% 3.47M 1s
+  7050K .......... .......... .......... .......... .......... 71% 2.30M 1s
+  7100K .......... .......... .......... .......... .......... 72% 3.71M 1s
+  7150K .......... .......... .......... .......... .......... 72% 2.89M 1s
+  7200K .......... .......... .......... .......... .......... 73% 2.19M 1s
+  7250K .......... .......... .......... .......... .......... 73% 2.60M 1s
+  7300K .......... .......... .......... .......... .......... 74% 3.53M 1s
+  7350K .......... .......... .......... .......... .......... 75% 1.92M 1s
+  7400K .......... .......... .......... .......... .......... 75% 3.57M 1s
+  7450K .......... .......... .......... .......... .......... 76% 2.88M 1s
+  7500K .......... .......... .......... .......... .......... 76% 4.02M 1s
+  7550K .......... .......... .......... .......... .......... 77% 3.24M 1s
+  7600K .......... .......... .......... .......... .......... 77% 2.89M 1s
+  7650K .......... .......... .......... .......... .......... 78% 1.84M 1s
+  7700K .......... .......... .......... .......... .......... 78% 2.03M 1s
+  7750K .......... .......... .......... .......... .......... 79% 2.83M 1s
+  7800K .......... .......... .......... .......... .......... 79% 2.23M 1s
+  7850K .......... .......... .......... .......... .......... 80% 2.78M 1s
+  7900K .......... .......... .......... .......... .......... 80% 1.80M 1s
+  7950K .......... .......... .......... .......... .......... 81% 9.41M 1s
+  8000K .......... .......... .......... .......... .......... 81% 2.72M 1s
+  8050K .......... .......... .......... .......... .......... 82% 2.46M 1s
+  8100K .......... .......... .......... .......... .......... 82% 3.41M 1s
+  8150K .......... .......... .......... .......... .......... 83% 1.88M 1s
+  8200K .......... .......... .......... .......... .......... 83% 3.15M 1s
+  8250K .......... .......... .......... .......... .......... 84% 3.49M 1s
+  8300K .......... .......... .......... .......... .......... 84% 3.84M 1s
+  8350K .......... .......... .......... .......... .......... 85% 2.35M 1s
+  8400K .......... .......... .......... .......... .......... 85% 2.46M 1s
+  8450K .......... .......... .......... .......... .......... 86% 3.12M 1s
+  8500K .......... .......... .......... .......... .......... 86% 4.62M 0s
+  8550K .......... .......... .......... .......... .......... 87% 2.35M 0s
+  8600K .......... .......... .......... .......... .......... 87% 2.94M 0s
+  8650K .......... .......... .......... .......... .......... 88% 2.35M 0s
+  8700K .......... .......... .......... .......... .......... 88% 2.55M 0s
+  8750K .......... .......... .......... .......... .......... 89% 2.64M 0s
+  8800K .......... .......... .......... .......... .......... 89% 2.65M 0s
+  8850K .......... .......... .......... .......... .......... 90% 2.64M 0s
+  8900K .......... .......... .......... .......... .......... 90% 2.88M 0s
+  8950K .......... .......... .......... .......... .......... 91% 5.20M 0s
+  9000K .......... .......... .......... .......... .......... 91% 2.44M 0s
+  9050K .......... .......... .......... .......... .......... 92% 2.86M 0s
+  9100K .......... .......... .......... .......... .......... 92% 2.05M 0s
+  9150K .......... .......... .......... .......... .......... 93% 2.97M 0s
+  9200K .......... .......... .......... .......... .......... 93% 2.16M 0s
+  9250K .......... .......... .......... .......... .......... 94% 4.00M 0s
+  9300K .......... .......... .......... .......... .......... 94% 1.81M 0s
+  9350K .......... .......... .......... .......... .......... 95% 4.16M 0s
+  9400K .......... .......... .......... .......... .......... 95% 2.50M 0s
+  9450K .......... .......... .......... .......... .......... 96% 2.71M 0s
+  9500K .......... .......... .......... .......... .......... 96% 2.26M 0s
+  9550K .......... .......... .......... .......... .......... 97% 3.50M 0s
+  9600K .......... .......... .......... .......... .......... 97% 2.83M 0s
+  9650K .......... .......... .......... .......... .......... 98% 2.71M 0s
+  9700K .......... .......... .......... .......... .......... 98% 4.03M 0s
+  9750K .......... .......... .......... .......... .......... 99% 2.98M 0s
+  9800K .......... .......... .......... .......... .......... 99% 2.58M 0s
+  9850K .......... .....                                      100% 3.65M=3.6s
+
+2026-12-04 18:56:20 (2.66 MB/s) - ‘/tmp/tmp.ukxgU240RM/apache-maven-3.10.0-bin.zip’ saved [10102082/10102082]
+

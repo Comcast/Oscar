@@ -31,7 +31,7 @@
 /python/pyproject.toml text eol=lf
 /python/*.md text eol=lf
 /python/*requirements.txt text eol=lf
-/dev-scripts/arc/*.py text eol=lf
+/tools/dev-scripts/arc/*.py text eol=lf
 /skills/python-coding-style/SKILL.md text eol=lf
 /tools/python/*.py text eol=lf
 /tools/quality/*.py text eol=lf
@@ -48,3 +48,13 @@
 /docs/benchmarks/python-jpype/*.log whitespace=-blank-at-eol,-blank-at-eof
 /src/com/comcast/oscar/netsnmp/NetSNMP.java text eol=lf
 /skills/qa-hygiene/SKILL.md text eol=lf
+
+# Relocated helper procedures and adapted navigation are hashed inputs.
+/tools/dev-scripts/arc/*.md text eol=lf
+/tools/dev-scripts/environment/*.py text eol=lf
+/skills/development-workflow/references/arc-*.md text eol=lf
+/skills/modular-bootstrap/references/project-environment.md text eol=lf
+/skills/repository-baseline/references/procedure.md text eol=lf
+/skills/pde-reference/provenance.json text eol=lf
+/templates/tools/project-environment.md text eol=lf
+/templates/tools/README.md text eol=lf

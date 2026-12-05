@@ -1,6 +1,6 @@
 # Namespaced development checkout roots
 
-[Modular setup](../SKILL.md) · [Working helper](../../../dev-scripts/environment/project_environment.py) · [Adoption template](../../../templates/tools/project-environment.md)
+[Modular setup](../SKILL.md) · [Working helper](../../../tools/dev-scripts/environment/project_environment.py) · [Adoption template](../../../templates/tools/project-environment.md)
 
 ## Contract
 

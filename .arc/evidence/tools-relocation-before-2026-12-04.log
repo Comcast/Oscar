@@ -1,0 +1,37 @@
+test_execution_evidence_bytes_are_not_rewritten_by_git (test_governance.GovernanceTest) ... ok
+test_original_authorities_and_local_resources (test_governance.GovernanceTest) ... ok
+test_python_skill_contains_operative_standards (test_governance.GovernanceTest) ... ok
+test_governed_runtime_and_reference_inputs_have_explicit_lf (test_governance.GovernedSourceLineEndingTest) ... ok
+test_arc_status_works_outside_the_checkout (test_governance.RelocatedToolsTest) ... FAIL
+test_initialization_and_adoption_keep_helpers_under_tools (test_governance.RelocatedToolsTest) ... test_local_provenance_hashes_match_adapted_files (test_governance.RelocatedToolsTest) ... ok
+
+======================================================================
+FAIL: test_arc_status_works_outside_the_checkout (test_governance.RelocatedToolsTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/tools/quality/test_governance.py", line 22, in test_arc_status_works_outside_the_checkout
+    self.assertFalse((ROOT / "dev-scripts").exists())
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_initialization_and_adoption_keep_helpers_under_tools (test_governance.RelocatedToolsTest) (operation='init')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/tools/quality/test_governance.py", line 59, in test_initialization_and_adoption_keep_helpers_under_tools
+    self.assertEqual(0, result.returncode, result.stderr)
+AssertionError: 0 != 2 : /usr/bin/python3: can't open file '/home/dev01/Projects/Oscar/tools/dev-scripts/arc/arc.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_initialization_and_adoption_keep_helpers_under_tools (test_governance.RelocatedToolsTest) (operation='adopt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/tools/quality/test_governance.py", line 59, in test_initialization_and_adoption_keep_helpers_under_tools
+    self.assertEqual(0, result.returncode, result.stderr)
+AssertionError: 0 != 2 : /usr/bin/python3: can't open file '/home/dev01/Projects/Oscar/tools/dev-scripts/arc/arc.py': [Errno 2] No such file or directory
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.132s
+
+FAILED (failures=3)

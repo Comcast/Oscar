@@ -318,3 +318,26 @@ evidence; JP-T6 remains Deferred for successful hosted validation/publication.
 The existing tag still contains the invalid workflow: rerunning that immutable
 revision will not pick up the local fix. No push, tag move, workflow dispatch or
 release publication is performed by this correction.
+
+## v3.8.1 Maven bootstrap failure
+
+The [reported CodeQL job](https://github.com/Comcast/Oscar/actions/runs/47464232305/job/145496926128)
+checked out b5e166e016e1e2f670fc365f4fb8d0812639d51d and passed CodeQL initialization.
+Its build command failed while wget fetched the pinned Maven 3.10.0 archive, before
+Java compilation or security analysis. Dependent wheel/platform/publication jobs
+were skipped. The quiet downloader did not record an HTTP status or lower-level
+network cause; this is a bootstrap failure, not an observed Java/test failure.
+
+A later local HEAD request returned HTTP 200. An actual mvnw --version invocation
+using an empty temporary MAVEN_USER_HOME downloaded the same pinned archive,
+passed wrapper SHA-256 verification and launched Maven successfully (exit 0).
+No version, checksum, wrapper launcher, security gate or release tag was changed.
+The [failure excerpt](../../../.arc/evidence/maven-bootstrap-job-2026-12-04.log)
+and [fresh-cache run](../../../.arc/evidence/maven-empty-cache-2026-12-04.log) remain
+verbatim evidence. A hosted rerun is still needed; none was dispatched here.
+
+The concurrent user-requested root cleanup moves adopted helpers to
+[tools/dev-scripts](../../../tools/dev-scripts/arc/arc.py), with current ownership
+and validation in [PDE adoption](../pde-adoption.md#local-development-tool-location).
+Historical evidence keeps original paths. This move does not claim to fix the
+remote download or establish hosted release success.

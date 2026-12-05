@@ -26,7 +26,7 @@ Validated, Complete, Blocked, Deferred, Superseded, Deprecated. status_map adapt
 existing labels. Retired entries retain reason and removal/change reference; Superseded also has successor,
 with predecessors on the successor. Completion and retirement are independent.
 
-Use `python3 dev-scripts/arc/arc.py check --gate prepare --task ID` before code.
+Use `python3 tools/dev-scripts/arc/arc.py check --gate prepare --task ID` before code.
 Use the complete gate after executed evidence, and milestone for final acceptance.
 `status` prints registered records and bidirectional IDs/source/tests/evidence.
 `check` is read-only and never executes commands found in project documents.

@@ -66,7 +66,7 @@ def install_workflow(root: Path, apply: bool) -> None:
     Existing local skills remain owners; AGENTS routes them to the registered gate.
     """
     source = Path(__file__).resolve().parent
-    files = {f'dev-scripts/arc/{name}': (source / name).read_bytes()
+    files = {f'tools/dev-scripts/arc/{name}': (source / name).read_bytes()
              for name in ('arc.py', 'model.py', 'validation.py', 'operations.py', 'workflow.md')}
     skill = root / 'skills/development-workflow'
     if not skill.exists():
@@ -100,7 +100,7 @@ def install_workflow(root: Path, apply: bool) -> None:
     text = agents.read_text() if agents.exists() else '# Project agent instructions\n'
     if marker not in text:
         text += ('\n' + marker + '\n## Mandatory ARC governance\n\n'
-                 'Apply skills/development-workflow/SKILL.md and dev-scripts/arc/workflow.md.\n'
+                 'Apply skills/development-workflow/SKILL.md and tools/dev-scripts/arc/workflow.md.\n'
                  'Use the original authorities in .foundation.json arc.documents for every task.\n'
                  'Run the ARC prepare, completion and milestone gates; preserve history.\n'
                  'The integration lead serializes canonical edits and accepts evidence.\n'
@@ -129,7 +129,7 @@ def initialize(root: Path, documents: dict[str, str], lead: str, adopt: bool,
         if len(set(documents.values())) != 3 or set(documents) != set(KINDS) or not lead:
             raise ArcError('register three distinct canonical paths and a lead')
         names = list(documents.values())
-        if any(name in {'.foundation.json', 'AGENTS.md', 'dev-scripts', 'dev-scripts/arc', 'skills', '.agents', '.claude'} or '.arc' in Path(name).parts or name.startswith(('dev-scripts/arc/', 'skills/', '.agents/', '.claude/')) for name in names):
+        if any(name in {'.foundation.json', 'AGENTS.md', 'tools/dev-scripts', 'tools/dev-scripts/arc', 'skills', '.agents', '.claude'} or '.arc' in Path(name).parts or name.startswith(('tools/dev-scripts/arc/', 'skills/', '.agents/', '.claude/')) for name in names):
             raise ArcError('canonical documents cannot use reserved metadata paths')
         if any(Path(a) in Path(b).parents for a in names for b in names if a != b):
             raise ArcError('canonical document paths overlap as parent and child')
@@ -152,8 +152,8 @@ def initialize(root: Path, documents: dict[str, str], lead: str, adopt: bool,
                 'checklist': {'id': 'T1', 'kind': 'checklist', 'anchor': 't1',
                               'title': 'Review initial project governance', 'owner': lead,
                               'state': 'Proposed', 'requirements': ['R1'], 'dependencies': [],
-                              'source': ['dev-scripts/arc/model.py', 'dev-scripts/arc/validation.py'],
-                              'tests': ['dev-scripts/arc/arc.py'],
+                              'source': ['tools/dev-scripts/arc/model.py', 'tools/dev-scripts/arc/validation.py'],
+                              'tests': ['tools/dev-scripts/arc/arc.py'],
                               'acceptance': 'Lead approves the initial registration and records a validation run.',
                               'evidence': []}}
             for kind, name in documents.items():
@@ -163,7 +163,7 @@ def initialize(root: Path, documents: dict[str, str], lead: str, adopt: bool,
                 path.write_text(f'# {kind.title()}\n\n## {entry["anchor"]}\n\n'
                                 + '```arc\n' + json.dumps([entry], indent=2) + '\n```\n')
         install_workflow(root, apply=True)
-        config.setdefault('validation', ['python3', 'dev-scripts/arc/arc.py', 'check'])
+        config.setdefault('validation', ['python3', 'tools/dev-scripts/arc/arc.py', 'check'])
         config['arc'] = {'version': 1, 'documents': documents, 'lead': lead,
                          'mode': 'staged' if adopt else 'strict',
                          'baseline': '.arc/baseline.json', 'status_map': {},

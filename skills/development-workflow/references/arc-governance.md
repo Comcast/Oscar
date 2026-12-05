@@ -1,6 +1,6 @@
 # Foundational ARC governance
 
-[Workflow skill](../SKILL.md) · [CLI](../../../dev-scripts/arc/arc.py) ·
+[Workflow skill](../SKILL.md) · [CLI](../../../tools/dev-scripts/arc/arc.py) ·
 [Record contract](arc-records.md) · [Project instructions](../../../templates/project/AGENTS.md)
 
 ## One project, one authority
@@ -21,7 +21,7 @@ status owner, with subordinate views linking back to its entries.
 
 ## Initialization and existing adoption
 
-Copy the complete `dev-scripts/arc/` directory into the consumer and register it
+Copy the complete `tools/dev-scripts/arc/` directory into the consumer and register it
 with the consumer's existing validation command. It has no PDE runtime dependency.
 The CLI takes `--root` before its action; omitted root is the current directory.
 Python standard library is sufficient. Inspection and graph/history checks are
@@ -30,7 +30,7 @@ portable Python; execution capture currently targets POSIX development hosts.
 New project example (these are deliberate example paths, not prescribed names):
 
 ```bash
-python3 dev-scripts/arc/arc.py init --architecture docs/design.md \
+python3 tools/dev-scripts/arc/arc.py init --architecture docs/design.md \
   --requirements docs/obligations.md --checklist docs/delivery.md \
   --lead integration-lead
 ```
@@ -49,7 +49,7 @@ Do not renumber old IDs, rewrite legacy prose or invent old execution receipts.
 Establish the first baseline explicitly with the lead and an acceptance reference:
 
 ```bash
-python3 dev-scripts/arc/arc.py baseline --actor integration-lead \
+python3 tools/dev-scripts/arc/arc.py baseline --actor integration-lead \
   --reference 'Reviewed adoption checkpoint; older evidence remains historical'
 ```
 
@@ -115,10 +115,10 @@ moves previous receipts to historical_evidence and records why. The CLI cannot
 judge whether prose obligations are scientifically complete; the lead must review.
 
 ```bash
-python3 dev-scripts/arc/arc.py check --gate prepare --task T1
-python3 dev-scripts/arc/arc.py check --gate complete --task T1
-python3 dev-scripts/arc/arc.py check --gate milestone
-python3 dev-scripts/arc/arc.py status
+python3 tools/dev-scripts/arc/arc.py check --gate prepare --task T1
+python3 tools/dev-scripts/arc/arc.py check --gate complete --task T1
+python3 tools/dev-scripts/arc/arc.py check --gate milestone
+python3 tools/dev-scripts/arc/arc.py status
 ```
 
 Prepare requires ownership, approved governing requirements, acceptance, explicit
@@ -134,9 +134,9 @@ Validation never executes commands read from documents. Use the explicit capture
 operation only for a command already authorized for this task:
 
 ```bash
-python3 dev-scripts/arc/arc.py run --task T1 \
+python3 tools/dev-scripts/arc/arc.py run --task T1 \
   --output .arc/evidence/review-001.json --timeout 300 -- \
-  python3 dev-scripts/arc/arc.py check
+  python3 tools/dev-scripts/arc/arc.py check
 ```
 
 The receipt records command argv, platform, UTC times, revision (or unversioned
@@ -167,7 +167,7 @@ write canonical records concurrently. Parallel agents may work only on disjoint
 assigned files. A lease is a work assignment, not permission to execute or publish.
 
 ```bash
-python3 dev-scripts/arc/arc.py claim --actor specialist --task T1
+python3 tools/dev-scripts/arc/arc.py claim --actor specialist --task T1
 # Retain the returned token; pass it to handoff after validation.
 ```
 

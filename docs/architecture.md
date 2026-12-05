@@ -661,7 +661,20 @@ read-only and distinguish dial-plan syntax from provisioning/device acceptance.
 
 ## GOV-A1
 
-Local governance. Generic standards and original ARC records remain project-local. PDE is reviewed read-only at cf8273f985c7512f008db0ea6977d42800b51e13; copied standards have explicit provenance. Preserve all original protocol/architecture/history sections. Source: .foundation.json, dev-scripts/arc/, skills/. Validation: tools/quality/check_governance.py and test_governance.py.
+Local governance. Generic standards and original ARC records remain project-local. PDE is reviewed read-only at cf8273f985c7512f008db0ea6977d42800b51e13; copied standards have explicit provenance. Preserve all original protocol/architecture/history sections. Source: .foundation.json, tools/dev-scripts/arc/, skills/. Validation: tools/quality/check_governance.py and test_governance.py.
+
+
+Adopted development helpers live under tools/dev-scripts/, with no root shim.
+Move the ARC CLI/model/operations/validation/procedure into tools/dev-scripts/arc/
+and the unchanged environment helper into tools/dev-scripts/environment/. Update
+ARC initialization/adoption output paths so future consumers use the same layout.
+The validation owner remains tools/quality/check_governance.py; it resolves the
+relocated ARC modules independently of the caller's working directory. Update
+AGENTS, copied skill/template navigation, local provenance hashes and LF rules.
+Original canonical document paths, IDs, accepted snapshots and raw evidence remain
+in place; historical command strings and original upstream hashes are retained.
+Regression owner: tools/quality/test_governance.py, covering outside-directory
+status, new/adopted projects and manifest integrity.
 
 Requirements: [GOV-R1](wiki/Requirements.md#gov-r1).
 

@@ -23,7 +23,7 @@ def problems(root: Path) -> list[str]:
         Historical wiki links outside the governed/new scope are not reinterpreted.
     """
     errors: list[str] = []
-    sys.path.insert(0, str(root / "dev-scripts/arc"))
+    sys.path.insert(0, str(root / "tools/dev-scripts/arc"))
     from model import anchors
 
     config = json.loads((root / ".foundation.json").read_text())
@@ -71,7 +71,7 @@ def main() -> int:
     result = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "dev-scripts/arc/arc.py"),
+            str(ROOT / "tools/dev-scripts/arc/arc.py"),
             "check",
             "--allow-staged",
         ],
