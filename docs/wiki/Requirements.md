@@ -314,6 +314,13 @@ Reproducible subprocess and JPype benchmarks SHALL measure cold/first and repeat
 Workflow source acceptance includes YAML syntax: command arguments containing
 colon-space mapping tokens require block or quoted scalars. This clarifies the
 existing CI contract; it does not replace the hosted validation/publication gate.
+Setup fixtures SHALL isolate the simulated OS and resolve physical temporary paths.
+The v3.8.1 native failures are recorded in the [recovery design](../architecture.md#jp-a3-cross-platform-validation-recovery).
+With pinned JPype 1.7.1, Windows validation uses an ASCII dependency-install parent
+and SHALL reject a non-ASCII parent before mutation or downloads. Unicode
+payload, engine-JAR and cache tests remain required. Non-ASCII Windows native
+dependency installation remains an explicit JP-R3 acceptance gap under JP-T6;
+a successful local Linux test does not close it or establish a native rerun.
 
 Architecture: [JP-A3](../architecture.md#jp-a3). Tasks: [JP-T4](../development/checklist.md#jp-t4), [JP-T5](../development/checklist.md#jp-t5), [JP-T6](../development/checklist.md#jp-t6).
 

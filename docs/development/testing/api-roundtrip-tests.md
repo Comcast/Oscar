@@ -176,7 +176,11 @@ Build and validate the actual installed wheel outside the checkout:
 
 Validation first resolves prebuilt JPype/packaging wheels into a local wheelhouse,
 then installs the OSCAR wheel **offline** with --no-index, --find-links and
---only-binary=:all: into a fresh environment under a Unicode/spaced path. It
+--only-binary=:all: into a fresh environment. Unix hosts use a Unicode/spaced
+installation path; Windows uses an ASCII installation because pinned JPype1
+1.7.1's native-library loader failed in the Unicode venv during the v3.8.1 run.
+Windows non-ASCII dependency installation remains pending. Unicode configuration,
+engine-JAR and cache probes remain enabled on every target. The validator
 removes source PYTHONPATH/OSCAR_JAR overrides, runs installed unit/integration/
 roundtrip/packaging tests, pip check, all four examples and a mocked getpass
 example path. Missing reference vectors fail instead of skipping coverage.

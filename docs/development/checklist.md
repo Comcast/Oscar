@@ -143,6 +143,7 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
       "tools/maintenance/test_update_wiki.py",
       "tools/quality/check_governance.py",
       "tools/quality/test_governance.py",
+      "tools/quality/test_python_validation.py",
       "tools/release/test_release.py"
     ],
     "planned": [
@@ -223,11 +224,12 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
       "tools/python/build_wheel.py",
       "tools/quality/check_governance.py",
       "tools/quality/test_governance.py",
+      "tools/quality/test_python_validation.py",
       "tools/release/release.py"
     ],
     "acceptance": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
     "evidence": [
-      ".arc/evidence/documentation-layout-schema-2026-12-04.json"
+      ".arc/evidence/native-ci-portability-2026-12-04.json"
     ],
     "historical_evidence": [
       ".arc/evidence/governance-2026-12-04.json",
@@ -239,7 +241,8 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
       ".arc/evidence/jpype-workflow-yaml-final-2026-12-04.json",
       ".arc/evidence/tools-relocation-validation-2026-12-04.json",
       ".arc/evidence/local-records-cleanup-2026-12-04.json",
-      ".arc/evidence/local-records-publish-check-2026-12-04.json"
+      ".arc/evidence/local-records-publish-check-2026-12-04.json",
+      ".arc/evidence/documentation-layout-schema-2026-12-04.json"
     ],
     "revisions": [
       {
@@ -249,7 +252,7 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
         "reference": "2026-12-04 final raw-evidence integrity review"
       }
     ],
-    "reason": "Documentation grouping and byte-identical schema move validated by the full local gate, link/discovery checks, offline wiki rendering, installed-wheel packaging checks and benchmark integrity verification. Earlier runtime acceptance is preserved; hosted acceptance remains separate.",
+    "reason": "Focused local portability fixes passed the full repository gate, reproduced macOS setup scenarios, three path-policy regressions and offline installed integration/packaging checks. Production runtime/dependencies unchanged. JP-T6 retains native rerun and non-ASCII Windows dependency-install acceptance gaps.",
     "failed_attempts": [
       ".arc/evidence/documentation-layout-2026-12-04.json"
     ]
@@ -695,21 +698,23 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       "python/examples/families_memory.py"
     ],
     "tests": [
-      "python/tests/packaging/test_wheel.py"
+      "python/tests/packaging/test_wheel.py",
+      "tools/quality/test_python_validation.py"
     ],
     "planned": [
+      "python/examples/decode_file.py",
+      "python/examples/encode_file.py",
+      "python/examples/families_memory.py",
+      "python/examples/roundtrip_memory.py",
+      "python/pyproject.toml",
+      "python/tests/packaging/test_wheel.py",
       "tools/python/build_wheel.py",
       "tools/python/validate.py",
-      "python/pyproject.toml",
-      "python/examples/encode_file.py",
-      "python/examples/decode_file.py",
-      "python/examples/roundtrip_memory.py",
-      "python/examples/families_memory.py",
-      "python/tests/packaging/test_wheel.py"
+      "tools/quality/test_python_validation.py"
     ],
     "acceptance": "Build, inspect and binary-only offline-install complete wheel; validate all installed tests and examples.",
     "evidence": [
-      ".arc/evidence/documentation-layout-schema-2026-12-04.json"
+      ".arc/evidence/native-ci-portability-2026-12-04.json"
     ],
     "predecessors": [
       "PY-T3"
@@ -720,9 +725,10 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       ".arc/evidence/documentation-layout-2026-12-04.json"
     ],
     "historical_evidence": [
-      ".arc/evidence/jpype-installed-numeric-2026-12-04.json"
+      ".arc/evidence/jpype-installed-numeric-2026-12-04.json",
+      ".arc/evidence/documentation-layout-schema-2026-12-04.json"
     ],
-    "reason": "Documentation grouping and byte-identical schema move validated by the full local gate, link/discovery checks, offline wiki rendering, installed-wheel packaging checks and benchmark integrity verification. Earlier runtime acceptance is preserved; hosted acceptance remains separate."
+    "reason": "Focused local portability fixes passed the full repository gate, reproduced macOS setup scenarios, three path-policy regressions and offline installed integration/packaging checks. Production runtime/dependencies unchanged. JP-T6 retains native rerun and non-ASCII Windows dependency-install acceptance gaps."
   },
   {
     "id": "JP-T4",
@@ -824,7 +830,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     ],
     "acceptance": "Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.",
     "evidence": [
-      ".arc/evidence/documentation-layout-schema-2026-12-04.json"
+      ".arc/evidence/native-ci-portability-2026-12-04.json"
     ],
     "predecessors": [
       "PY-T4"
@@ -838,9 +844,10 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       ".arc/evidence/jpype-workflow-yaml-final-2026-12-04.json",
       ".arc/evidence/tools-relocation-validation-2026-12-04.json",
       ".arc/evidence/local-records-cleanup-2026-12-04.json",
-      ".arc/evidence/local-records-publish-check-2026-12-04.json"
+      ".arc/evidence/local-records-publish-check-2026-12-04.json",
+      ".arc/evidence/documentation-layout-schema-2026-12-04.json"
     ],
-    "reason": "Documentation grouping and byte-identical schema move validated by the full local gate, link/discovery checks, offline wiki rendering, installed-wheel packaging checks and benchmark integrity verification. Earlier runtime acceptance is preserved; hosted acceptance remains separate."
+    "reason": "Focused local portability fixes passed the full repository gate, reproduced macOS setup scenarios, three path-policy regressions and offline installed integration/packaging checks. Production runtime/dependencies unchanged. JP-T6 retains native rerun and non-ASCII Windows dependency-install acceptance gaps."
   },
   {
     "id": "JP-T6",
@@ -868,7 +875,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     "predecessors": [
       "PY-T5"
     ],
-    "reason": "The user pushed v3.8.1; CodeQL bootstrap failed fetching the pinned Maven archive before compilation. A local empty-cache wrapper launch now succeeds, but successful hosted validation/publication remains unverified. No assistant rerun, push, tag move or publication authorized."
+    "reason": "v3.8.1 tag run 47464234617 passed CodeQL, wheel creation and all four Ubuntu jobs. Both macOS jobs failed host-dependent setup tests. Both Windows jobs passed Java and failed JPype native loading from a Unicode validation installation. Release was skipped. Native rerun and non-ASCII Windows dependency installation remain pending; do not infer acceptance from Linux checks."
   }
 ]
 ```
@@ -907,12 +914,14 @@ Requirements: [JP-R6](../wiki/Requirements.md#jp-r6). Dependencies: none.
     ],
     "acceptance": "Development setup includes JPype and packaging plus wheel/style tools; binary-only pip, isolation, missing/read-only/offline/error paths pass without system provisioning.",
     "evidence": [
-      ".arc/evidence/jpype-development-setup-2026-12-04.json"
+      ".arc/evidence/native-ci-portability-2026-12-04.json"
     ],
     "historical_evidence": [
       ".arc/evidence/jpype-setup-2026-12-04.json",
-      ".arc/evidence/jpype-setup-reviewed-2026-12-04.json"
-    ]
+      ".arc/evidence/jpype-setup-reviewed-2026-12-04.json",
+      ".arc/evidence/jpype-development-setup-2026-12-04.json"
+    ],
+    "reason": "Focused local portability fixes passed the full repository gate, reproduced macOS setup scenarios, three path-policy regressions and offline installed integration/packaging checks. Production runtime/dependencies unchanged. JP-T6 retains native rerun and non-ASCII Windows dependency-install acceptance gaps."
   }
 ]
 ```

@@ -1046,3 +1046,25 @@ file using an available YAML parser locally; that check does not establish hoste
 execution. Preserve the pushed tag and all publication gates.
 
 Requirement: [JP-R7](wiki/Requirements.md#jp-r7). Task: [JP-T5](development/checklist.md#jp-t5).
+
+### JP-A3 cross-platform validation recovery
+
+Run [47464234617](https://github.com/Comcast/Oscar/actions/runs/47464234617)
+identified two setup-fixture assumptions on macOS and a JPype native-library load
+failure under a non-ASCII Windows dependency installation. Extend
+tools/quality/test_python_setup.py to resolve physical temporary roots and fake
+uname/Linux inside the apt prerequisite fixture. Preserve the Linux-only installer
+contract; no host package commands run in these tests. Extend tools/python/validate.py
+to use an ASCII installation directory on Windows and fail before downloads if its
+physical parent is non-ASCII. Other hosts retain the Unicode installation probe.
+Reuse all wheel categories, examples and Unicode payload/JAR/cache lifecycle probes.
+Add tools/quality/test_python_validation.py for platform-path selection and early
+rejection without executing package setup. No runtime, codec or dependency changes.
+
+JPype 1.7.1's Windows native-extension discovery uses platform narrow/short paths
+([pinned source](https://github.com/jpype-project/jpype/blob/v1.7.1/native/common/jp_context.cpp#L181-L208)).
+This validation restriction does not satisfy non-ASCII Windows dependency-install
+acceptance under JP-R3. Keep that limitation and the native rerun/release gate
+explicitly pending under JP-T6; do not drop a matrix target or suppress failures.
+Requirements: [JP-R3](wiki/Requirements.md#jp-r3),
+[JP-R6](wiki/Requirements.md#jp-r6), [JP-R7](wiki/Requirements.md#jp-r7).

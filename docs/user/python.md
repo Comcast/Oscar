@@ -253,6 +253,16 @@ See [test methodology](../development/testing/api-roundtrip-tests.md#python-publ
 
 ## Troubleshooting and scope
 
+With pinned JPype1 1.7.1 on Windows, install Python, Java and the dependency venv
+under ASCII paths. The v3.8.1 hosted run failed inside JPype's native-library
+loader when the validation venv contained `ü`; see the
+[upstream report](https://github.com/jpype-project/jpype/issues/1380).
+This installation limitation is separate from Unicode configuration values,
+input/output paths, engine JARs and private cache paths. Their existing tests
+remain enabled. The wheel validator uses an ASCII installation prefix on Windows
+and rejects a non-ASCII physical checkout path before setup. Native rerun and
+non-ASCII Windows dependency-install acceptance remain pending.
+
 Missing/incompatible Java, wrong native architecture, mixed engine/dependency
 JARs and startup failures produce JavaRuntimeError. Correct JAVA_HOME/OSCAR_JVM,
 use a complete wheel and restart Python after failed initialization. Bad editions

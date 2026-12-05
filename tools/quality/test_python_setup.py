@@ -22,7 +22,7 @@ SPEC.loader.exec_module(MODULE)
 
 class PythonSetupTest(unittest.TestCase):
     def _root(self, temporary: str) -> Path:
-        root = Path(temporary)
+        root = Path(temporary).resolve()
         (root / "python").mkdir()
         for name in ("runtime-requirements.txt", "build-requirements.txt"):
             shutil.copy2(ROOT / "python" / name, root / "python" / name)
@@ -138,6 +138,7 @@ class PythonVenvPrerequisiteTest(unittest.TestCase):
             log = root / "packages.log"
             ready = root / "venv-ready"
             scripts = {
+                "uname": '#!/bin/bash\nprintf "Linux\\n"\n',
                 "python3": '#!/bin/bash\nif [[ "$1" == "--version" ]]; then exit 0; fi\n[[ -f "$OSCAR_SETUP_TEST_READY" ]]\n',
                 "sudo": '#!/bin/bash\nif [[ "$1" == "-n" ]]; then exit 0; fi\nexec "$@"\n',
                 "apt-get": '#!/bin/bash\nprintf "%s\\n" "$*" >> "$OSCAR_SETUP_TEST_LOG"\nif [[ "$1" == "install" ]]; then touch "$OSCAR_SETUP_TEST_READY"; fi\n',

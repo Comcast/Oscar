@@ -193,6 +193,24 @@
         "previous": "db38d994fdc46227258945f9a3a8cb2aba7af67b45ac5dafb1e5d1755545a7ae",
         "reason": "Group maintained documentation by audience and repair navigation without changing canonical authority, historical findings, evidence or runtime behavior.",
         "reference": "2026-12-04 user request to organize scattered Markdown by folder and connect the wiki"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "6b82408449ae3c4b342fbaaccfdfe9720709e5f6d117a0e55a284dab90af6c23",
+        "reason": "Correct host-dependent setup fixtures and installed-wheel validation after the v3.8.1 native CI failures; preserve existing requirements and record the Windows non-ASCII native-dependency acceptance gap.",
+        "reference": "User supplied GitHub Actions run 47464234617 for investigation, 2026-12-04"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "5adfceb9184a4c5947a63c628333fd8516e80fbd0e7673805f66daeae12e778a",
+        "reason": "Correct host-dependent setup fixtures and installed-wheel validation after the v3.8.1 native CI failures; preserve existing requirements and record the Windows non-ASCII native-dependency acceptance gap.",
+        "reference": "User supplied GitHub Actions run 47464234617 for investigation, 2026-12-04"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "e568e6e25a2f0779850ff9ae5ee689db8d4627ede1993ea501d057eda02f7180",
+        "reason": "Correct host-dependent setup fixtures and installed-wheel validation after the v3.8.1 native CI failures; preserve existing requirements and record the Windows non-ASCII native-dependency acceptance gap.",
+        "reference": "User supplied GitHub Actions run 47464234617 for investigation, 2026-12-04"
       }
     ],
     "evidence_storage": "local"

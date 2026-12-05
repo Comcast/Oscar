@@ -348,3 +348,33 @@ links. Previously tracked captures remain in Git history. Skills, original ARC
 documents, independent test vectors and the performance archive remain tracked.
 CI validates the tracked documentation graph without requiring these local files;
 selected-task completion checks still validate local execution receipts.
+
+## v3.8.1 native CI investigation
+
+[Tag run 47464234617](https://github.com/Comcast/Oscar/actions/runs/47464234617)
+validated revision b5e166e016e1e2f670fc365f4fb8d0812639d51d. CodeQL, the wheel
+producer and all four Ubuntu targets passed. Publication was skipped because:
+
+- [macOS ARM64](https://github.com/Comcast/Oscar/actions/runs/47464234617/job/145497776731)
+  and [macOS Intel](https://github.com/Comcast/Oscar/actions/runs/47464234617/job/145497776740)
+  each failed two setup fixtures: temporary roots resolved through `/private/var`,
+  and an apt-install fixture used the host's Darwin uname instead of faking Linux.
+  The fixtures now use physical roots and a fake uname. Both failures reproduced
+  locally using a symlinked TMPDIR and a simulated Darwin host, then passed.
+- [Windows x64](https://github.com/Comcast/Oscar/actions/runs/47464234617/job/145497776780)
+  and [Windows ARM runner with x64 Java/Python](https://github.com/Comcast/Oscar/actions/runs/47464234617/job/145497776735)
+  passed Java checks. Installed-wheel tests then failed in JPype's native loader:
+  the dependency environment contained `ü`, and the reported DLL path stopped
+  there. The validator now uses an ASCII dependency installation on Windows,
+  rejecting a non-ASCII physical parent before downloads or mutation. This does
+  not repair the upstream native loader or establish Unicode dependency-install
+  support. See [upstream issue 1380](https://github.com/jpype-project/jpype/issues/1380)
+  and the [pinned implementation](https://github.com/jpype-project/jpype/blob/v1.7.1/native/common/jp_context.cpp#L181-L208).
+
+The regression tests exercise path selection, early rejection and retention of
+all categories/examples. Unicode payload, file, engine-JAR and cache probes stay
+enabled, and other OSs retain the Unicode installation fixture. No dependency,
+codec, production runtime or matrix target changes are required. Local evidence
+belongs to [JP-T3](../checklist.md#jp-t3), [JP-T5](../checklist.md#jp-t5) and
+[JP-T7](../checklist.md#jp-t7). Native rerun, Windows Unicode dependency installation
+and actual release publication remain pending under [JP-T6](../checklist.md#jp-t6).

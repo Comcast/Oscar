@@ -43,12 +43,20 @@ def validate(
         wheelhouse: Existing binary dependency source, or a checkout-local default cache.
         offline: Reuse wheelhouse only; do not fetch missing binary dependencies.
     Raises:
+        ValueError: Invalid category, missing offline wheels or a non-ASCII Windows
+            validation parent incompatible with the pinned JPype native loader.
         CalledProcessError/OSError: Installation, tests or examples fail.
     The environment is deleted on success/failure; no tracked cache is written.
     """
     if not isinstance(category, TestCategory):
         raise ValueError("category must be a TestCategory member")
     wheel = wheel.resolve(strict=True)
+    parent = ROOT / "local/python-validation"
+    if sys.platform == "win32" and not str(parent.resolve()).isascii():
+        raise ValueError(
+            "Windows validation with JPype1 1.7.1 requires an ASCII checkout path; "
+            "non-ASCII native dependency installation remains unsupported"
+        )
     wheelhouse = (wheelhouse or ROOT / "local/python-wheelhouse").resolve()
     if offline and not wheelhouse.is_dir():
         raise ValueError(
@@ -70,9 +78,11 @@ def validate(
             ],
             check=True,
         )
-    parent = ROOT / "local/python-validation"
     parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="installed ü-", dir=parent) as temporary:
+    # JPype's Windows native-extension loader can truncate non-ASCII installation
+    # paths. Unicode payload, engine-JAR and cache probes remain in the test suite.
+    prefix = "installed-" if sys.platform == "win32" else "installed ü-"
+    with tempfile.TemporaryDirectory(prefix=prefix, dir=parent) as temporary:
         work = Path(temporary)
         environment_dir = work / "venv"
         venv.EnvBuilder(with_pip=True).create(environment_dir)
