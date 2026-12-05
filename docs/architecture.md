@@ -988,3 +988,15 @@ JarURLConnection and verifying each complete JAR hash against the bundled engine
 Unknown loaders, loose classes and conflicting archives fail. Native classpath
 locations use their CodeSource URI. This preserves the same engine-identity gate
 for installed paths containing spaces or non-ASCII characters.
+
+### JP-A3 workflow syntax acceptance
+
+The first v3.8.0 hosted attempts rejected ci.yml before creating jobs: the
+plain run scalar contained a colon followed by a space in --only-binary=:all: -r.
+Extend [.github/workflows/ci.yml](../.github/workflows/ci.yml) with a block scalar
+for that command. Extend [the workflow regression owner](../tools/quality/test_python_workflow.py)
+to reject unquoted run scalars containing YAML mapping tokens. Validate the entire
+file using an available YAML parser locally; that check does not establish hosted
+execution. Preserve the pushed tag and all publication gates.
+
+Requirement: [JP-R7](wiki/Requirements.md#jp-r7). Task: [JP-T5](development/checklist.md#jp-t5).

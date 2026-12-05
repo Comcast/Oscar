@@ -79,14 +79,15 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
     ],
     "acceptance": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
     "evidence": [
-      ".arc/evidence/jpype-final-governance-2026-12-04.json"
+      ".arc/evidence/jpype-workflow-yaml-final-2026-12-04.json"
     ],
     "historical_evidence": [
       ".arc/evidence/governance-2026-12-04.json",
       ".arc/evidence/governance-final-2026-12-04.json",
       ".arc/evidence/governance-accepted-2026-12-04.json",
       ".arc/evidence/governance-delivery-2026-12-04.json",
-      ".arc/evidence/governance-verbatim-2026-12-04.json"
+      ".arc/evidence/governance-verbatim-2026-12-04.json",
+      ".arc/evidence/jpype-final-governance-2026-12-04.json"
     ],
     "revisions": [
       {
@@ -640,7 +641,9 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       ".arc/evidence/jpype-git-helper-regressions-2026-12-04.log",
       ".arc/evidence/jpype-final-artifact-check-2026-12-04.py",
       ".arc/evidence/jpype-existing-java-lint-2026-12-04.log",
-      ".arc/evidence/jpype-existing-tool-style-2026-12-04.log"
+      ".arc/evidence/jpype-existing-tool-style-2026-12-04.log",
+      ".arc/evidence/jpype-hosted-yaml-rejection-2026-12-04.json",
+      ".arc/evidence/jpype-workflow-yaml-before-2026-12-04.log"
     ],
     "tests": [
       "tools/quality/test_python_workflow.py"
@@ -668,14 +671,18 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     ],
     "acceptance": "Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.",
     "evidence": [
-      ".arc/evidence/jpype-final-governance-2026-12-04.json"
+      ".arc/evidence/jpype-workflow-yaml-final-2026-12-04.json"
     ],
     "predecessors": [
       "PY-T4"
     ],
     "failed_attempts": [
       ".arc/evidence/jpype-documentation-delivery-2026-12-04.json"
-    ]
+    ],
+    "historical_evidence": [
+      ".arc/evidence/jpype-final-governance-2026-12-04.json"
+    ],
+    "reason": "Reopened after v3.8.0 YAML rejection; block-scalar correction and failing-then-passing regression accepted locally. Successful hosted publication remains deferred under JP-T6."
   },
   {
     "id": "JP-T6",
@@ -703,7 +710,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     "predecessors": [
       "PY-T5"
     ],
-    "reason": "No push, release, publication or nonlocal OS execution authorized; workflow source validation does not establish hosted runtime acceptance."
+    "reason": "The user pushed v3.8.0, but hosted attempts failed YAML parsing before any jobs. Successful hosted validation and publication remain unverified. This assistant correction is local only; no push, tag movement or release publication is authorized."
   }
 ]
 ```

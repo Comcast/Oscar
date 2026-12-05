@@ -10,6 +10,22 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class PythonWorkflowTest(unittest.TestCase):
+    def test_plain_run_scalars_do_not_contain_yaml_mapping_tokens(self) -> None:
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+
+        # In a plain YAML scalar, colon-space starts a mapping even when it is
+        # part of a shell argument such as --only-binary=:all: -r. Block/quoted
+        # scalars are valid. This guards the exact hosted v3.8.0 rejection.
+        for line_number, line in enumerate(workflow.splitlines(), start=1):
+            match = re.match(r"\s*run:[ \t]+(.*)", line)
+            if match is None:
+                continue
+            value = match.group(1)
+            if value.startswith(("|", ">", '"', "'")):
+                continue
+            with self.subTest(line=line_number):
+                self.assertNotIn(": ", value)
+
     def test_one_candidate_and_all_platform_consumers_gate_release(self) -> None:
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertEqual(1, workflow.count("name: Build complete wheel candidate once"))

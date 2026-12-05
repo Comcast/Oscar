@@ -121,6 +121,24 @@
         "previous": "6b69203207fe0265621b13a9d88597ee7e0e22bdb72dc2d449469d39412966df",
         "reason": "Implement the approved JPype successor with validated source owners, worker attachment cleanup and the user-required development dependency closure; preserve the preparation checkpoint.",
         "reference": "User-authorized JPype implementation and install.sh --development continuation, 2026-12-04"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "cd510118a48c2e82aa15d2cb815fe326f20a6e0be0678cc328c2dbd1a72e68f1",
+        "reason": "Correct workflow YAML rejected by the first v3.8.0 hosted attempt; preserve prior source acceptance and raw evidence while reopening focused CI validation.",
+        "reference": "2026-12-04 user release investigation; GitHub Actions run 47463213852"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "3f49eedadfb0373dcba0aa210d514c6f6c94f1a41443c7d9a68a1f01dd1a78ad",
+        "reason": "Correct workflow YAML rejected by the first v3.8.0 hosted attempt; preserve prior source acceptance and raw evidence while reopening focused CI validation.",
+        "reference": "2026-12-04 user release investigation; GitHub Actions run 47463213852"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "02ba022a7bb3a0c54c9a687393592b8b059e6caa666bf7d02ec5d491c38fe77b",
+        "reason": "Correct workflow YAML rejected by the first v3.8.0 hosted attempt; preserve prior source acceptance and raw evidence while reopening focused CI validation.",
+        "reference": "2026-12-04 user release investigation; GitHub Actions run 47463213852"
       }
     ]
   }

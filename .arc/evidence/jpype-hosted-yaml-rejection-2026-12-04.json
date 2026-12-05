@@ -1,0 +1,22 @@
+{
+  "repository": "Comcast/Oscar",
+  "head_sha": "fb47ab9be1101a90799aa00829db72897a39a8f0",
+  "tag": "v3.8.0",
+  "tag_object": "f22b838dbf3ab826fd3d8f6e18c5ca40da496a3f",
+  "release_lookup": "GitHub REST releases/tags/v3.8.0 returned 404",
+  "runs": [
+    {
+      "id": 47463213852,
+      "url": "https://github.com/Comcast/Oscar/actions/runs/47463213852",
+      "conclusion": "failure",
+      "jobs": []
+    },
+    {
+      "id": 47463212107,
+      "url": "https://github.com/Comcast/Oscar/actions/runs/47463212107",
+      "conclusion": "failure"
+    }
+  ],
+  "annotation": "Invalid workflow file: .github/workflows/ci.yml#L121; You have an error in your yaml syntax on line 121",
+  "source": "Read-only GitHub API and public Actions summary inspected during the 2026-12-04 user release investigation; no dispatch, rerun or publication performed."
+}

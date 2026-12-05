@@ -1,0 +1,42 @@
+test_batches_cover_inventory (test_dependency_security.DependencySecurityTest) ... ok
+test_clean_response (test_dependency_security.DependencySecurityTest) ... ok
+test_consumes_pages_without_losing_findings (test_dependency_security.DependencySecurityTest) ... ok
+test_exit_status_and_retained_report (test_dependency_security.DependencySecurityTest) ... ok
+test_nested_scopes_exclude_project (test_dependency_security.DependencySecurityTest) ... ok
+test_network_failure_overwrites_old_pass (test_dependency_security.DependencySecurityTest) ... ok
+test_partial_and_error_responses_fail (test_dependency_security.DependencySecurityTest) ... ok
+test_plugins_include_transitives_and_reject_unknown_rows (test_dependency_security.DependencySecurityTest) ... ok
+test_reenabled_site_is_not_excluded (test_dependency_security.DependencySecurityTest) ... ok
+test_repeated_page_token_fails (test_dependency_security.DependencySecurityTest) ... ok
+test_execution_evidence_bytes_are_not_rewritten_by_git (test_governance.GovernanceTest) ... ok
+test_original_authorities_and_local_resources (test_governance.GovernanceTest) ... ok
+test_python_skill_contains_operative_standards (test_governance.GovernanceTest) ... ok
+test_governed_runtime_and_reference_inputs_have_explicit_lf (test_governance.GovernedSourceLineEndingTest) ... ok
+test_arbitrary_third_party_text_does_not_bypass_check (test_java_headers.HeaderTest) ... ok
+test_duplicate_notice_is_rejected (test_java_headers.HeaderTest) ... ok
+test_generated_parser_is_exempt (test_java_headers.HeaderTest) ... ok
+test_missing_header_fails (test_java_headers.HeaderTest) ... ok
+test_preserved_android_attribution_passes (test_java_headers.HeaderTest) ... ok
+test_spdx_header_passes (test_java_headers.HeaderTest) ... ok
+test_check_and_dry_run_with_missing_venv_never_mutate_or_execute (test_python_setup.PythonSetupTest) ... ok
+test_development_installs_runtime_and_build_pins_using_only_wheels (test_python_setup.PythonSetupTest) ... ok
+test_offline_and_bad_destination_are_checked_before_creation (test_python_setup.PythonSetupTest) ... ok
+test_offline_install_disables_indexes_and_propagates_failure (test_python_setup.PythonSetupTest) ... ok
+test_root_dispatch_and_invalid_options_never_reach_host_setup (test_python_setup.PythonSetupTest) ... ok
+test_full_development_setup_installs_missing_venv_component (test_python_setup.PythonVenvPrerequisiteTest) ... ok
+test_java_build_has_no_python_requirement_and_existing_coordinates (test_python_workflow.PythonWorkflowTest) ... ok
+test_one_candidate_and_all_platform_consumers_gate_release (test_python_workflow.PythonWorkflowTest) ... ok
+test_plain_run_scalars_do_not_contain_yaml_mapping_tokens (test_python_workflow.PythonWorkflowTest) ... ok
+test_python_version_is_derived_from_maven (test_python_workflow.PythonWorkflowTest) ... ok
+test_windows_checkout_preserves_source_bytes (test_source_checkout.SpecificationCheckoutTest)
+Exercise Git's real conversion with both historical CRLF and LF sources. ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 0.498s
+
+OK
+Complete workflow YAML parse passed with existing PyYAML 5.4.1
+All done! ✨ 🍰 ✨
+1 file would be left unchanged.
+ADOPTION: staged registration is not fully compliant
+ARC: staged adoption; NOT fully compliant

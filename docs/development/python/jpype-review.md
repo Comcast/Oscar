@@ -292,3 +292,29 @@ The preparation checkpoint was locally committed as
 commit is reported by full SHA and actual message in the handoff. All commits
 use the inspected git-save --commit-msg helper. No push, tag, merge or publication
 is authorized or performed.
+
+## v3.8.0 hosted release rejection and local correction
+
+After the user ran the minor-release command, the v3.8.0 tag reached GitHub at
+fb47ab9be1101a90799aa00829db72897a39a8f0. No GitHub release was present. The
+[hosted attempt](https://github.com/Comcast/Oscar/actions/runs/47463213852)
+failed before creating jobs: ci.yml line 121 used a plain run scalar containing
+--only-binary=:all: -r. YAML treats colon-space as a mapping token. The prior
+source checks matched command text without parsing YAML, so they missed this
+syntax defect; the earlier local gate is historical acceptance, not hosted success.
+
+The local correction uses a block scalar and adds a standard-library regression
+against unquoted run mapping tokens. The regression fails on the unchanged tagged
+workflow and passes after correction; the complete corrected file also parses
+with the already installed PyYAML 5.4.1. No dependency was added or installed.
+The full quality-helper suite (31 tests), ARC/link/skill checks and changed-file
+style checks pass. Java/codec tests are not rerun for this workflow-only change;
+their prior runtime evidence remains in place.
+
+Raw [hosted observations](../../../.arc/evidence/jpype-hosted-yaml-rejection-2026-12-04.json)
+and [failing regression](../../../.arc/evidence/jpype-workflow-yaml-before-2026-12-04.log)
+are preserved. JP-T5/GOV-T1 are reopened and accepted only against new correction
+evidence; JP-T6 remains Deferred for successful hosted validation/publication.
+The existing tag still contains the invalid workflow: rerunning that immutable
+revision will not pick up the local fix. No push, tag move, workflow dispatch or
+release publication is performed by this correction.

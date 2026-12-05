@@ -293,6 +293,10 @@ Architecture: [JP-A3](../architecture.md#jp-a3). Tasks: [JP-T3](../development/c
 
 Reproducible subprocess and JPype benchmarks SHALL measure cold/first and repeated encode/decode/roundtrip counts 1,10,100,1000 with parity and environment/latency/throughput; CI SHALL test the same wheel and matching JVM/Python architectures on supported OSs and retain all Java release assets; unexecuted hosted evidence SHALL remain deferred.
 
+Workflow source acceptance includes YAML syntax: command arguments containing
+colon-space mapping tokens require block or quoted scalars. This clarifies the
+existing CI contract; it does not replace the hosted validation/publication gate.
+
 Architecture: [JP-A3](../architecture.md#jp-a3). Tasks: [JP-T4](../development/checklist.md#jp-t4), [JP-T5](../development/checklist.md#jp-t5), [JP-T6](../development/checklist.md#jp-t6).
 
 ```arc

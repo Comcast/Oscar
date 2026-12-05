@@ -1,0 +1,16 @@
+test_java_build_has_no_python_requirement_and_existing_coordinates (test_python_workflow.PythonWorkflowTest) ... ok
+test_one_candidate_and_all_platform_consumers_gate_release (test_python_workflow.PythonWorkflowTest) ... ok
+test_plain_run_scalars_do_not_contain_yaml_mapping_tokens (test_python_workflow.PythonWorkflowTest) ... test_python_version_is_derived_from_maven (test_python_workflow.PythonWorkflowTest) ... ok
+
+======================================================================
+FAIL: test_plain_run_scalars_do_not_contain_yaml_mapping_tokens (test_python_workflow.PythonWorkflowTest) (line=121)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/tools/quality/test_python_workflow.py", line 26, in test_plain_run_scalars_do_not_contain_yaml_mapping_tokens
+    self.assertNotIn(": ", value)
+AssertionError: ': ' unexpectedly found in 'python -m pip install --only-binary=:all: -r python/runtime-requirements.txt'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+FAILED (failures=1)
