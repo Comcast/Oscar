@@ -23,6 +23,14 @@ Adopted helper code SHALL reside under tools/dev-scripts/, with active tooling,
 bootstrap output and navigation using that location. The root dev-scripts path
 SHALL NOT remain as a directory or compatibility link. Original ARC authority,
 upstream hashes and historical evidence SHALL remain preserved.
+Maintained development records SHALL live under docs/development/, preserving
+historical meaning, links, release references and ignored local scratch status.
+Routine commits SHALL NOT require another full ARC snapshot.
+OSCAR SHALL gitignore generated .arc contents except README.md. CI SHALL validate
+tracked ARC documents and skills without those local artifacts. Explicit task
+completion SHALL still require the selected task's executed local receipt.
+
+
 
 Architecture: [GOV-A1](../architecture.md#gov-a1). Tasks: [GOV-T1](../development/checklist.md#gov-t1).
 

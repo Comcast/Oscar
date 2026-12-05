@@ -22,7 +22,7 @@ VERSION_DOCUMENTATION_PATHS = (
     Path("docs/wiki/CLI-Examples.md"),
     Path("docs/wiki/Installation.md"),
     Path("docs/wiki/development.md"),
-    Path("development/docsis40-implementation.md"),
+    Path("docs/development/docsis40-implementation.md"),
 )
 
 

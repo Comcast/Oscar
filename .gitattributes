@@ -58,3 +58,7 @@
 /skills/pde-reference/provenance.json text eol=lf
 /templates/tools/project-environment.md text eol=lf
 /templates/tools/README.md text eol=lf
+
+# Preserve relocated historical checkpoint text on native checkouts.
+/docs/development/docsis40-implementation.md text eol=lf
+/docs/development/snmp-map-refresh/README.md text eol=lf

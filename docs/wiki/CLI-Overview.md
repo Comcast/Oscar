@@ -32,7 +32,7 @@ selected dependencies, and generates CM/CMTS MICs using HMAC-MD5 or MMH E-MIC
 settings. Text syntax and unknown nested names are checked before assembly.
 
 The D4.0 catalog is intentionally separate from legacy DOCSIS. Its coverage is
-[partial](../../development/docsis40-implementation.md); L2VPN and eDOCSIS/eSAFE other than the reviewed eRouter subset
+[partial](../development/docsis40-implementation.md); L2VPN and eDOCSIS/eSAFE other than the reviewed eRouter subset
 are deferred. For runnable text/binary pairs and build, compile, decompile and
 recompile commands, see [CLI Examples](./CLI-Examples.md).
 

@@ -1,8 +1,0 @@
-test_execution_evidence_bytes_are_not_rewritten_by_git (test_governance.GovernanceTest) ... ok
-test_original_authorities_and_local_resources (test_governance.GovernanceTest) ... ok
-test_python_skill_contains_operative_standards (test_governance.GovernanceTest) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 0.066s
-
-OK

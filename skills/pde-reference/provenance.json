@@ -61,10 +61,10 @@
     "skills/coding-style/references/language-examples.md": "8b83dbdf819c630e952dee3920fa06836b39dce358cb70f09744949e38d5892d",
     "skills/coding-style/references/domain-limits.md": "fc4a3711dd373f782fda79599a294e8227a6eb74cd4711f938eaa7bb000e638d",
     "skills/coding-style/references/contracts-and-domain-types.md": "a70dde7745756c55396e0bef5f2a6de902f28ebfedb81c331a090cc0be597605",
-    "skills/development-workflow/SKILL.md": "ce79e9ddf33e63a0a77c44f9e72664adab77d9562db16abb0eeff49382b0335b",
+    "skills/development-workflow/SKILL.md": "8acae5b3522b5ffb5c4fbd9caa9c83df60aa9e18b47f711bb75891490d1b87c4",
     "skills/development-workflow/references/procedure.md": "a46397fa3651a40b2172321ed809bddcffca5c5b7c9bad8e03caae50d8993318",
     "skills/development-workflow/references/checklist-traceability.md": "093ccd9e115587122ba2abfad4051e5eff73806bc8188c4e6815907c7e89c646",
-    "skills/development-workflow/references/arc-governance.md": "8c51fff03a953bdbab2386ffd3068ed3abdc869fe4264d9ab8801c22ee2fab76",
+    "skills/development-workflow/references/arc-governance.md": "570e04a5999c82d8b021f97933e2614c2b406209c2fc45f7f147d53546e12722",
     "skills/development-workflow/references/arc-records.md": "2932a49ad1b10ad85a251d3d5271435e9ec6b0790c3cee5c0edb206d76ce0b4f",
     "skills/reuse-first-changes/SKILL.md": "b2955c98e08f29c3b8d8df0d1fc12a774d8437fbd1993362d7c61fd169d5fd47",
     "skills/reuse-first-changes/references/procedure.md": "b774b180ee9cb9cfc03547d5531017f91598c20a9db011171c5452c1eff9d572",
@@ -107,10 +107,10 @@
     "skills/modular-bootstrap/references/project-environment.md": "210da249279bf6ae87e8182cd9974aefbe6dc36b138a8d2830cab77be866e2aa",
     "templates/tools/project-environment.md": "67a3e6ef32dee0ce1cd0f33408c2191f79464eb6c7f00191b4f9b0667a1d2479",
     "templates/tools/README.md": "a80a34221d6c346b8baeea9d0b4cf93348b67d654be9bcdb7937e5b12846ae3c",
-    "tools/dev-scripts/arc/workflow.md": "21793dddbfb1f71068c24cbf25899bab2d6f4e9f85b1b19bdd1675022f8b2753",
+    "tools/dev-scripts/arc/workflow.md": "32ac38f1fbe80bd117e644cf0a404a105ec25c9564013619859a3c1b6b50e924",
     "tools/dev-scripts/arc/operations.py": "df3d628499906d84dac4a6faa2596ae5e2af677117d47806f866ad9c6ed517c7",
-    "tools/dev-scripts/arc/model.py": "2b87fee950d8580a78851817454f38e72410e7b813888319ea5afdb9a0e43e8a",
-    "tools/dev-scripts/arc/validation.py": "916e19ab11bb25b48732f5cd92a661433dd91b0e1f23e82fa179f407883a7b7b",
+    "tools/dev-scripts/arc/model.py": "60e76b75ddd4c5d55ec5a6ea0edd4999f5f4c33c9534ab0c95f8fc305b71e4bb",
+    "tools/dev-scripts/arc/validation.py": "2e2ef9c762e3747d3173249a5ad1e1d1e2dfdc403339adb5b3f12a36a70efb3d",
     "tools/dev-scripts/arc/arc.py": "7570ede46767cfb15d4cae0ad231a21f7c43be2e12b9fb07587e4d9a8058bff6",
     "tools/dev-scripts/environment/project_environment.py": "031fc650d18b2705254fa607663196d1508a96ae8feed5526f39277eacfce8ae"
   },
@@ -130,5 +130,9 @@
       },
       "reason": "User explicitly requested a lean project root on 2026-12-04; physical move with adapted active references and preserved historical evidence."
     }
-  ]
+  ],
+  "evidence_policy": {
+    "storage": "local",
+    "reason": "2026-12-04 explicit user direction: ignore generated .arc state, retain a short README and tracked skills/canonical documents, and remove generated records from the remote branch."
+  }
 }

@@ -117,7 +117,7 @@ Use [CLI Examples](CLI-Examples.md) for DOCSIS lab profiles and compile/decompil
 commands. The public lab key is not a production credential; `-k` takes a file.
 Read [MIC verification](../mic-verification.md),
 [SNMP value export](../snmp-value-export.md), and
-[DOCSIS 4.0 coverage](../../development/docsis40-implementation.md) for API
+[DOCSIS 4.0 coverage](../development/docsis40-implementation.md) for API
 behavior and current limitations. Passing fixtures does not establish device
 interoperability.
 

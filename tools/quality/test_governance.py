@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Regression checks for the actual adopted governance and Python boundaries."""
 from pathlib import Path
+import subprocess
 import json
 import unittest
 
@@ -9,6 +10,191 @@ import check_governance
 
 ROOT = Path(__file__).resolve().parents[2]
 ARC = ROOT / "tools/dev-scripts/arc/arc.py"
+
+
+class LocalEvidencePolicyTest(unittest.TestCase):
+    """Validate an exported checkout with no generated ARC files or Git history."""
+
+    def setUp(self) -> None:
+        import os
+        import shutil
+        import subprocess
+        import tempfile
+
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.project = Path(directory.name)
+        names = (
+            subprocess.check_output(
+                ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+                cwd=ROOT,
+            )
+            .decode()
+            .split("\0")
+        )
+        for name in sorted(set(filter(None, names))):
+            if Path(name).parts[0] == ".arc":
+                continue
+            source = ROOT / name
+            destination = self.project / name
+            if not source.exists() and not source.is_symlink():
+                continue
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if source.is_symlink():
+                destination.symlink_to(
+                    os.readlink(source), target_is_directory=source.is_dir()
+                )
+            else:
+                shutil.copy2(source, destination)
+        self.config = self.project / ".foundation.json"
+        config = json.loads(self.config.read_text())
+        config["arc"]["evidence_storage"] = "local"
+        self.config.write_text(json.dumps(config))
+
+    def _check(self, *arguments: str) -> subprocess.CompletedProcess[str]:
+        import subprocess
+        import sys
+
+        script = (
+            "tools/dev-scripts/arc/arc.py"
+            if arguments
+            else "tools/quality/check_governance.py"
+        )
+        return subprocess.run(
+            [sys.executable, str(self.project / script), *arguments],
+            cwd=self.project,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+
+    def test_checkout_without_local_state_passes_document_checks(self) -> None:
+        result = self._check()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertFalse((self.project / ".arc").exists())
+
+    def test_invalid_local_snapshot_does_not_affect_ci_document_checks(self) -> None:
+        directory = self.project / ".arc"
+        directory.mkdir()
+        (directory / "baseline.json").write_text("invalid generated JSON")
+        result = self._check()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_real_source_and_reverse_links_remain_required(self) -> None:
+        source = self.project / "python/src/oscar/codec.py"
+        saved = source.read_bytes()
+        source.unlink()
+        result = self._check()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("python/src/oscar/codec.py", result.stdout)
+        source.write_bytes(saved)
+        requirements = self.project / "docs/wiki/Requirements.md"
+        import re
+
+        def remove_return_link(match: re.Match[str]) -> str:
+            entries = json.loads(match[1])
+            for entry in entries:
+                if entry["id"] == "JP-R1":
+                    entry["tasks"].remove("JP-T1")
+            return "```arc\n" + json.dumps(entries, indent=2) + "\n```"
+
+        requirements.write_text(
+            re.sub(
+                r"```arc\n(.*?)\n```",
+                remove_return_link,
+                requirements.read_text(),
+                flags=re.S,
+            )
+        )
+        result = self._check()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("missing reverse", result.stdout)
+
+    def test_explicit_completion_requires_the_selected_local_receipt(self) -> None:
+        result = self._check(
+            "check", "--gate", "complete", "--task", "JP-T1", "--allow-staged"
+        )
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("JP-T1: evidence", result.stdout)
+
+    def test_valid_local_receipt_is_verified_without_historical_archives(self) -> None:
+        import re
+        import sys
+
+        checklist = self.project / "docs/development/checklist.md"
+
+        def select_probe_receipt(match: re.Match[str]) -> str:
+            entries = json.loads(match[1])
+            for entry in entries:
+                if entry["id"] == "JP-T1":
+                    entry["evidence"] = [".arc/probe.json"]
+            return "```arc\n" + json.dumps(entries, indent=2) + "\n```"
+
+        checklist.write_text(
+            re.sub(
+                r"```arc\n(.*?)\n```",
+                select_probe_receipt,
+                checklist.read_text(),
+                flags=re.S,
+            )
+        )
+
+        # Receipt mechanics in an isolated fixture, not codec acceptance.
+        result = self._check(
+            "run",
+            "--task",
+            "JP-T1",
+            "--output",
+            ".arc/probe.json",
+            "--timeout",
+            "30",
+            "--",
+            sys.executable,
+            "-c",
+            "print('receipt execution probe')",
+        )
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        arguments = ("check", "--gate", "complete", "--task", "JP-T1", "--allow-staged")
+        result = self._check(*arguments)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        (self.project / ".arc/probe.json.log").write_text("tampered output")
+        result = self._check(*arguments)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("output digest differs", result.stdout)
+
+    def test_generated_records_are_ignored_but_marker_is_not(self) -> None:
+        records = [".arc/baseline.json", ".arc/evidence/new.json.log"]
+        result = subprocess.run(
+            ["git", "check-ignore", "--no-index", *records],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertEqual(records, result.stdout.splitlines())
+        marker = subprocess.run(
+            ["git", "check-ignore", "--no-index", ".arc/README.md"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(1, marker.returncode)
+
+    def test_tracked_storage_still_requires_its_baseline(self) -> None:
+        config = json.loads(self.config.read_text())
+        config["arc"]["evidence_storage"] = "tracked"
+        self.config.write_text(json.dumps(config))
+        result = self._check()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("accepted baseline", result.stdout)
+
+    def test_unknown_storage_policy_fails_explicitly(self) -> None:
+        config = json.loads(self.config.read_text())
+        config["arc"]["evidence_storage"] = "typo"
+        self.config.write_text(json.dumps(config))
+        result = self._check()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("evidence_storage", result.stdout)
 
 
 class RelocatedToolsTest(unittest.TestCase):

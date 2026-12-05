@@ -311,9 +311,8 @@ The full quality-helper suite (31 tests), ARC/link/skill checks and changed-file
 style checks pass. Java/codec tests are not rerun for this workflow-only change;
 their prior runtime evidence remains in place.
 
-Raw [hosted observations](../../../.arc/evidence/jpype-hosted-yaml-rejection-2026-12-04.json)
-and [failing regression](../../../.arc/evidence/jpype-workflow-yaml-before-2026-12-04.log)
-are preserved. JP-T5/GOV-T1 are reopened and accepted only against new correction
+Local captures `.arc/evidence/jpype-hosted-yaml-rejection-2026-12-04.json`
+and `.arc/evidence/jpype-workflow-yaml-before-2026-12-04.log` are preserved locally. JP-T5/GOV-T1 are reopened and accepted only against new correction
 evidence; JP-T6 remains Deferred for successful hosted validation/publication.
 The existing tag still contains the invalid workflow: rerunning that immutable
 revision will not pick up the local fix. No push, tag move, workflow dispatch or
@@ -332,12 +331,20 @@ A later local HEAD request returned HTTP 200. An actual mvnw --version invocatio
 using an empty temporary MAVEN_USER_HOME downloaded the same pinned archive,
 passed wrapper SHA-256 verification and launched Maven successfully (exit 0).
 No version, checksum, wrapper launcher, security gate or release tag was changed.
-The [failure excerpt](../../../.arc/evidence/maven-bootstrap-job-2026-12-04.log)
-and [fresh-cache run](../../../.arc/evidence/maven-empty-cache-2026-12-04.log) remain
-verbatim evidence. A hosted rerun is still needed; none was dispatched here.
+Local `.arc/evidence/maven-bootstrap-job-2026-12-04.log` and
+`.arc/evidence/maven-empty-cache-2026-12-04.log` retain the captured evidence. A hosted rerun is still needed; none was dispatched here.
 
 The concurrent user-requested root cleanup moves adopted helpers to
 [tools/dev-scripts](../../../tools/dev-scripts/arc/arc.py), with current ownership
 and validation in [PDE adoption](../pde-adoption.md#local-development-tool-location).
 Historical evidence keeps original paths. This move does not claim to fix the
 remote download or establish hosted release success.
+
+## Generated-record retention policy
+
+On 2026-12-04 the user requested that .arc contents be local-only, retaining a
+tracked README.md. The paths above identify local captures, not published download
+links. Previously tracked captures remain in Git history. Skills, original ARC
+documents, independent test vectors and the performance archive remain tracked.
+CI validates the tracked documentation graph without requiring these local files;
+selected-task completion checks still validate local execution receipts.

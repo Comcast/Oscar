@@ -14,6 +14,16 @@ project ARC; update original authorities, never competing feature checklists.
 Use [record contracts](references/arc-records.md) and the local validation engine.
 Preserve history, approved requirement/task ownership and actual evidence.
 
+OSCAR's user-selected `evidence_storage=local` policy overrides the imported rule
+to track generated .arc state. Keep only .arc/README.md in Git. Canonical documents
+and skills remain tracked. Default checks validate their graph, links and available
+Git history without generated files; explicit completion checks require the selected
+task's current local execution receipt. Historical citations do not imply fresh
+validation. Do not append snapshots for routine commits or require another
+developer's private archives in CI. Legacy tracked-storage behavior is still
+available to other consumers.
+
+
 Choose new or existing codebase explicitly. Start from the requested goal and
 constraints, then define architecture: owners, interfaces, lifecycle, failures,
 validation and the software layout with files to add, edit or reuse. Derive the

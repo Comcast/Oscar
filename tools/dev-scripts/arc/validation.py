@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
-from model import (ArcError, FINISHED, RETIRED, STATES, anchors, contract, digest, git_output, git_snapshot, load_json,
+from model import (ArcError, EvidenceStorage, FINISHED, RETIRED, STATES, anchors, contract, digest, git_output, git_snapshot, load_json,
                    local, project, read, state)
 
 
@@ -23,8 +23,10 @@ def validate(root: Path, gate: str = 'check', task: str | None = None,
     """
     errors: list[str] = []
     config, texts, entries = project(root)
+    storage = EvidenceStorage(config.get('evidence_storage', EvidenceStorage.TRACKED.value))
     baseline_path = local(root, config.get('baseline', '.arc/baseline.json'))
-    accepted = load_json(baseline_path).get('snapshots', []) if baseline_path.exists() else []
+    accepted = (load_json(baseline_path).get('snapshots', [])
+                if storage is EvidenceStorage.TRACKED and baseline_path.exists() else [])
     prior = git_snapshot(root) if baseline else None
     historical_files = {name for snap in accepted + ([prior] if prior else []) for name in snap.get('files', {})}
 
@@ -41,6 +43,8 @@ def validate(root: Path, gate: str = 'check', task: str | None = None,
                 raise ArcError(f'{name}: link escapes project')
             relative = str(resolved.relative_to(root.resolve()))
         path = local(root, relative)
+        if storage is EvidenceStorage.LOCAL and Path(relative).parts[0] == '.arc':
+            return  # Local records are citations, not checkout dependencies.
         if not path.is_file():
             raise ArcError(f'{name}: missing file')
         if fragment and fragment not in anchors(read(path)):
@@ -151,7 +155,7 @@ def validate(root: Path, gate: str = 'check', task: str | None = None,
                 problem(entry, f'missing {field} ownership')
             for name in paths:
                 try:
-                    if (name in entry.get('planned', []) and lifecycle not in FINISHED) or (lifecycle in {'Deprecated', 'Superseded'} and name in historical_files):
+                    if (name in entry.get('planned', []) and lifecycle not in FINISHED) or (lifecycle in {'Deprecated', 'Superseded'} and (name in historical_files or storage is EvidenceStorage.LOCAL)):
                         local(root, name)
                     else:
                         reference(name)
@@ -162,7 +166,13 @@ def validate(root: Path, gate: str = 'check', task: str | None = None,
             problem(entry, 'current and historical evidence must not overlap')
         if lifecycle in FINISHED and not evidence:
             problem(entry, 'completed task lacks executed evidence')
-        for name in evidence + entry.get('historical_evidence', []):
+        receipts = evidence + entry.get('historical_evidence', [])
+        if storage is EvidenceStorage.LOCAL:
+            # CI checks the tracked documents. Acceptance checks still verify
+            # actual execution for the selected task, without requiring every
+            # historical developer's private records in a fresh checkout.
+            receipts = evidence if (gate == 'milestone' or (gate == 'complete' and entry['id'] == task)) else []
+        for name in receipts:
             try:
                 receipt = load_json(local(root, name))
                 scope = receipt.get('task_scopes', {}).get(entry['id'], receipt)
@@ -249,17 +259,21 @@ def history(root: Path, config: dict[str, Any], texts: dict[str, str],
     """Compare immutable accepted snapshots, plus tracked baseline history.
 
     Explicit revision records authorize compatible edits; historical evidence and
-    IDs remain retained. Git is optional, but a configured baseline is mandatory.
+    IDs remain retained. Tracked storage requires its accepted baseline; local
+    storage checks available Git authority history without generated-file dependencies.
     """
     errors: list[str] = []
+    storage = EvidenceStorage(config.get('evidence_storage', EvidenceStorage.TRACKED.value))
     name = config.get('baseline', '.arc/baseline.json')
-    path = local(root, name)
-    if not path.exists():
-        return [f'{name}: establish an explicit accepted baseline before compliance']
-    baseline = load_json(path)
-    snapshots = baseline.get('snapshots', [])
-    if not snapshots:
-        return [f'{name}: accepted baseline has no snapshots']
+    snapshots = []
+    if storage is EvidenceStorage.TRACKED:
+        path = local(root, name)
+        if not path.exists():
+            return [f'{name}: establish an explicit accepted baseline before compliance']
+        baseline = load_json(path)
+        snapshots = baseline.get('snapshots', [])
+        if not snapshots:
+            return [f'{name}: accepted baseline has no snapshots']
     registered = git_output(root, ['show', 'HEAD:.foundation.json'])
     if registered.returncode == 0:
         old_config = json.loads(registered.stdout).get('arc')
@@ -270,11 +284,12 @@ def history(root: Path, config: dict[str, Any], texts: dict[str, str],
                 new_path = config['documents'][kind]
                 if new_path != old_path and not any(m.get('from') == old_path and m.get('to') == new_path and m.get('reason') and m.get('reference') for m in config.get('migrations', [])):
                     errors.append(f'{old_path}: unauthorized Git canonical replacement')
-    previous = git_output(root, ['show', f'HEAD:{name}'])
-    if previous.returncode == 0:
-        old = json.loads(previous.stdout).get('snapshots', [])
-        if snapshots[:len(old)] != old:
-            errors.append(f'{name}: accepted Git baseline was deleted or rewritten')
+    if storage is EvidenceStorage.TRACKED:
+        previous = git_output(root, ['show', f'HEAD:{name}'])
+        if previous.returncode == 0:
+            old = json.loads(previous.stdout).get('snapshots', [])
+            if snapshots[:len(old)] != old:
+                errors.append(f'{name}: accepted Git baseline was deleted or rewritten')
     for accepted in snapshots + ([prior] if prior else []):
         if not accepted.get('reference') or not accepted.get('actor'):
             errors.append(f'{name}: baseline lacks acceptance reference/actor')
@@ -293,7 +308,8 @@ def history(root: Path, config: dict[str, Any], texts: dict[str, str],
                 if not any(r.get('previous') == digest(old_text) and r.get('path') == old_path
                            and r.get('reason') and r.get('reference') for r in revisions):
                     errors.append(f'{old_path}: historical document changed; record reviewed revision with previous digest')
-        for evidence_path, expected in accepted.get('evidence_files', {}).items():
+        for evidence_path, expected in (accepted.get('evidence_files', {}).items()
+                                        if storage is EvidenceStorage.TRACKED else []):
             import hashlib
             evidence_file = local(root, evidence_path)
             if not evidence_file.is_file() or hashlib.sha256(evidence_file.read_bytes()).hexdigest() != expected:

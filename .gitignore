@@ -56,9 +56,6 @@ coverage.xml
 # Directories #
 test/
 assessment/
-/development/*
-!/development/docsis40-implementation.md
-!/development/snmp-map-refresh/
 output/*
 !output/.gitkeep
 dist/*
@@ -82,3 +79,7 @@ lib/*
 /python/build/
 /python/dist/
 *.whl
+
+# Generated ARC validation data stays local; retain only its explanatory README.
+/.arc/*
+!/.arc/README.md

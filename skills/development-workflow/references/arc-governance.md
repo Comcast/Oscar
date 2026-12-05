@@ -53,12 +53,21 @@ python3 tools/dev-scripts/arc/arc.py baseline --actor integration-lead \
   --reference 'Reviewed adoption checkpoint; older evidence remains historical'
 ```
 
-For no-Git projects this is the first known accepted snapshot, not reconstructed
-history. Track and back up `.arc/baseline.json`; never replace it to silence a
-failure. Subsequent baselines append and validate every previous snapshot. When
-Git exists the checker also compares the tracked baseline and registration to
-HEAD. Branch/PR review should additionally compare the agreed accepted base;
-local HEAD is not proof of an externally approved revision.
+For the default `evidence_storage=tracked` policy, this is the first known accepted
+snapshot in a no-Git project. Track/back up the baseline; later explicit snapshots
+append rather than rewrite it. With Git, the checker also compares available
+committed authority history. A local commit is not externally approved acceptance.
+
+OSCAR instead selects `evidence_storage=local` by explicit user instruction. Generated
+.arc data stays in the development checkout and is ignored except README.md. Skills
+and original ARC documents remain tracked. Default CI checks validate the document
+graph, source owners, links and available Git authority history without loading
+local snapshots or receipts. Explicit complete/milestone gates still require local
+execution evidence for the selected task(s); historical citations are retained as
+attribution without making old private files checkout dependencies. Routine edits
+do not create another full snapshot. Existing records are kept locally, and prior
+tracked versions remain in Git history. This is a storage policy, not permission
+to mark unexecuted behavior accepted or to bypass hosted release checks.
 
 Staged adoption lists each remaining legacy path and reason under `arc.legacy`.
 `check --allow-staged` reports those gaps and returns success only when all new

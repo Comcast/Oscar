@@ -77,11 +77,21 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
       "templates/tools/README.md",
       "docs/development/pde-adoption.md",
       "skills/repository-baseline/references/procedure.md",
-      ".arc/evidence/tools-relocation-before-2026-12-04.log"
+      ".gitignore",
+      "docs/development/docsis40-implementation.md",
+      "docs/development/snmp-map-refresh/README.md",
+      "docs/development/README.md",
+      "docs/wiki/CLI-Overview.md",
+      "docs/wiki/CLI-Examples.md",
+      "docs/tlv-symbol-tables.md",
+      "res/README.md",
+      "tools/release/release.py",
+      "skills/development-workflow/SKILL.md"
     ],
     "tests": [
       "tools/quality/check_governance.py",
-      "tools/quality/test_governance.py"
+      "tools/quality/test_governance.py",
+      "tools/release/test_release.py"
     ],
     "planned": [
       ".foundation.json",
@@ -102,11 +112,22 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
       "skills/pde-reference/provenance.json",
       "templates/tools/project-environment.md",
       "templates/tools/README.md",
-      "docs/development/pde-adoption.md"
+      "docs/development/pde-adoption.md",
+      ".gitignore",
+      "docs/development/docsis40-implementation.md",
+      "docs/development/snmp-map-refresh/README.md",
+      "docs/development/README.md",
+      "docs/wiki/CLI-Overview.md",
+      "docs/wiki/CLI-Examples.md",
+      "docs/tlv-symbol-tables.md",
+      "res/README.md",
+      "tools/release/release.py",
+      "skills/repository-baseline/references/procedure.md",
+      "skills/development-workflow/SKILL.md"
     ],
     "acceptance": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
     "evidence": [
-      ".arc/evidence/tools-relocation-validation-2026-12-04.json"
+      ".arc/evidence/local-records-publish-check-2026-12-04.json"
     ],
     "historical_evidence": [
       ".arc/evidence/governance-2026-12-04.json",
@@ -115,7 +136,9 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
       ".arc/evidence/governance-delivery-2026-12-04.json",
       ".arc/evidence/governance-verbatim-2026-12-04.json",
       ".arc/evidence/jpype-final-governance-2026-12-04.json",
-      ".arc/evidence/jpype-workflow-yaml-final-2026-12-04.json"
+      ".arc/evidence/jpype-workflow-yaml-final-2026-12-04.json",
+      ".arc/evidence/tools-relocation-validation-2026-12-04.json",
+      ".arc/evidence/local-records-cleanup-2026-12-04.json"
     ],
     "revisions": [
       {
@@ -663,17 +686,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       "docs/development/python/report.md",
       "docs/development/python/validation.md",
       "docs/development/python/jpype-review.md",
-      "python/README.md",
-      ".arc/evidence/jpype-final-regression-2026-12-04.log",
-      ".arc/evidence/jpype-final-java-summary-2026-12-04.json",
-      ".arc/evidence/jpype-git-helper-regressions-2026-12-04.log",
-      ".arc/evidence/jpype-final-artifact-check-2026-12-04.py",
-      ".arc/evidence/jpype-existing-java-lint-2026-12-04.log",
-      ".arc/evidence/jpype-existing-tool-style-2026-12-04.log",
-      ".arc/evidence/jpype-hosted-yaml-rejection-2026-12-04.json",
-      ".arc/evidence/jpype-workflow-yaml-before-2026-12-04.log",
-      ".arc/evidence/maven-bootstrap-job-2026-12-04.log",
-      ".arc/evidence/maven-empty-cache-2026-12-04.log"
+      "python/README.md"
     ],
     "tests": [
       "tools/quality/test_python_workflow.py"
@@ -701,7 +714,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     ],
     "acceptance": "Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.",
     "evidence": [
-      ".arc/evidence/tools-relocation-validation-2026-12-04.json"
+      ".arc/evidence/local-records-publish-check-2026-12-04.json"
     ],
     "predecessors": [
       "PY-T4"
@@ -711,9 +724,11 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     ],
     "historical_evidence": [
       ".arc/evidence/jpype-final-governance-2026-12-04.json",
-      ".arc/evidence/jpype-workflow-yaml-final-2026-12-04.json"
+      ".arc/evidence/jpype-workflow-yaml-final-2026-12-04.json",
+      ".arc/evidence/tools-relocation-validation-2026-12-04.json",
+      ".arc/evidence/local-records-cleanup-2026-12-04.json"
     ],
-    "reason": "Reopened to validate active documentation/agent references after the user-requested development-tool relocation and to retain the v3.8.1 Maven-bootstrap investigation. No hosted success or publication is inferred."
+    "reason": "User-approved documentation consolidation and local-only generated ARC policy validated locally. Skills/canonical records remain tracked; hosted acceptance remains separate."
   },
   {
     "id": "JP-T6",

@@ -16,7 +16,7 @@
     "status_map": {},
     "subordinate": [
       "docs/api-roundtrip-tests.md",
-      "development/docsis40-implementation.md"
+      "docs/development/docsis40-implementation.md"
     ],
     "scan_roots": [
       "docs"
@@ -157,7 +157,26 @@
         "previous": "9905b79e8eb46c14b5e06f67d2bebece5d96123624e93b495226d61388eb3e29",
         "reason": "Move local development helpers under tools/dev-scripts as explicitly requested, preserve canonical ARC and historical evidence, and reconcile active navigation/ownership.",
         "reference": "2026-12-04 user request to keep the OSCAR root lean"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "ea3c063d24605c2f429e1b4c056112ff6a8a88370929b4f262c9419bd8a30964",
+        "reason": "User-authorized root documentation consolidation and local-only generated ARC state; preserve original authorities/skills, local artifacts and Git history while removing generated state from the remote branch.",
+        "reference": "2026-12-04 explicit user direction to gitignore .arc, retain an explanatory README and publish the cleanup"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "6cb9d013aa63bb85c9f753aabca6848afa2247c7515f59537f078fccdda2646e",
+        "reason": "User-authorized root documentation consolidation and local-only generated ARC state; preserve original authorities/skills, local artifacts and Git history while removing generated state from the remote branch.",
+        "reference": "2026-12-04 explicit user direction to gitignore .arc, retain an explanatory README and publish the cleanup"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "553216415f9dc5b83b8f1b6c29be1b597fc58b4816caafb37a7d32023f5112de",
+        "reason": "User-authorized root documentation consolidation and local-only generated ARC state; preserve original authorities/skills, local artifacts and Git history while removing generated state from the remote branch.",
+        "reference": "2026-12-04 explicit user direction to gitignore .arc, retain an explanatory README and publish the cleanup"
       }
-    ]
+    ],
+    "evidence_storage": "local"
   }
 }

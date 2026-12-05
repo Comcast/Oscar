@@ -116,7 +116,7 @@ Do not commit generated Python `__pycache__` directories.
   conflicting mappings and partial MIB-load failures must be investigated,
   not bypassed by deleting the cache or suppressing loader errors.
 
-See the [development checkpoint](../development/snmp-map-refresh/README.md)
+See the [development checkpoint](../docs/development/snmp-map-refresh/README.md)
 for implementation details, verification results and remaining work.
 
 

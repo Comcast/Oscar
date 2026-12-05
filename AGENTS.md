@@ -148,6 +148,11 @@ eRouter encodings remain deferred. See `docs/architecture.md` in the repository.
 Apply skills/development-workflow/SKILL.md and tools/dev-scripts/arc/workflow.md.
 Use the original authorities in .foundation.json arc.documents for every task.
 Run the ARC prepare, completion and milestone gates; preserve history.
+OSCAR overrides the imported generated-record retention rule: .foundation.json
+selects evidence_storage=local. Gitignore .arc contents except README.md; keep skills
+and canonical documents tracked. CI validates their graph/links without local
+records. Explicit task completion still verifies that task's local receipt.
+Do not append full snapshots or stage generated records for routine commits.
 The integration lead serializes canonical edits and accepts evidence.
 Specialists use scoped claims and handoffs; no competing ARC documents.
 

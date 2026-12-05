@@ -7,6 +7,7 @@ import hashlib
 import json
 import re
 import subprocess
+from enum import Enum
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +23,17 @@ FINISHED = {'Validated', 'Complete'}
 
 class ArcError(ValueError):
     """Report an actionable invalid project contract without changing its files."""
+
+
+class EvidenceStorage(Enum):
+    """Generated-record retention policy; canonical documents always remain tracked.
+
+    TRACKED preserves the original helper behavior. LOCAL uses Git authority
+    history and keeps execution records private to the development checkout.
+    """
+
+    TRACKED = 'tracked'
+    LOCAL = 'local'
 
 
 def digest(value: Any) -> str:
@@ -121,6 +133,10 @@ def project(root: Path) -> tuple[dict[str, Any], dict[str, str], dict[str, dict[
     config = load_json(root / '.foundation.json').get('arc')
     if not isinstance(config, dict) or config.get('version') != 1:
         raise ArcError('.foundation.json: register ARC version 1 with init or adopt')
+    try:
+        EvidenceStorage(config.get('evidence_storage', EvidenceStorage.TRACKED.value))
+    except (ValueError, TypeError):
+        raise ArcError('.foundation.json: evidence_storage must be tracked or local') from None
     documents = config.get('documents', {})
     if not isinstance(documents, dict) or not all(isinstance(v, str) for v in documents.values()):
         raise ArcError('.foundation.json: documents must map roles to path strings')

@@ -1,8 +1,0 @@
-{
-  "revision": "85d62bd80193177b19267b40b26a809ba849c14d",
-  "methodology": "Parsed all target/surefire-reports/TEST-*.xml after unchanged source baseline; Maven quiet mode does not print aggregate counts.",
-  "tests": 776,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 2
-}

@@ -8,7 +8,7 @@ TLV definitions from JSON files.
 | `res/tlv-registry/docsis.json` | 676 legacy DOCSIS definitions |
 | `res/tlv-registry/packetcable.json` | 13 legacy PacketCable definitions |
 | `res/tlv-registry/dpoe.json` | 624 distinct legacy DPoE definitions |
-| `res/tlv-registry/docsis40.json` | Source-verified DOCSIS 4.0 I12 definitions; see [coverage](../development/docsis40-implementation.md) |
+| `res/tlv-registry/docsis40.json` | Source-verified DOCSIS 4.0 I12 definitions; see [coverage](development/docsis40-implementation.md) |
 
 The first three are the migrated Oscar 2.2.15 catalogs, identified by edition
 `oscar-legacy-2.2.15`. They are not a claim of complete DOCSIS 3.1 or 4.0

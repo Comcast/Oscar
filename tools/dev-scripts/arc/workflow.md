@@ -41,8 +41,13 @@ passing a command is not proof that it tests the requested behavior. POSIX captu
 bounds output to 8 MiB and execution to at most 3600 seconds. Inspection is portable.
 
 `baseline --actor LEAD --reference TEXT` explicitly appends accepted snapshots.
-Snapshots retain original text, IDs and evidence hashes. Track/back up the baseline;
-never reset it to suppress failures. Without Git, the first reviewed snapshot is
+Snapshots retain original text, IDs and evidence hashes. The default tracked policy
+requires a retained baseline. OSCAR explicitly selects evidence_storage=local: keep
+generated .arc data local/ignored except README.md, with skills and canonical records
+tracked. Default checks use those documents and available Git history, without
+local artifacts. Explicit completion still verifies the selected task's local
+receipt; historical artifacts do not block unrelated work. Routine commits do not
+append snapshots. Never reset records to disguise a failure. Without Git, the first reviewed snapshot is
 only the earliest known state. Document revisions in arc.document_revisions carry
 path, previous (model.digest of old text), reason and reference. Entry revisions
 carry previous (model.digest of old parsed entry), compatible:true, reason/reference.

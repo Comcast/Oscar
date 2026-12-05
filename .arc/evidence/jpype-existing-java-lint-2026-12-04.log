@@ -1,6 +1,0 @@
-local/jpype-original-java/com/comcast/oscar/netsnmp/NetSNMP.java:290: warning: [deprecation] exec(String) in Runtime has been deprecated
-      p = Runtime.getRuntime().exec(sSnmpTranslateCMD);
-                              ^
-error: warnings found and -Werror specified
-1 error
-1 warning

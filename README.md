@@ -60,5 +60,5 @@ The OSCAR UI provides a graphical interface for interacting with the OSCAR Confi
 - [Python encode/decode](docs/python.md)
 - [Java API](docs/wiki/API-Overview.md) and [MIC verification](docs/mic-verification.md)
 - [SNMP value export](docs/snmp-value-export.md)
-- [DOCSIS 4.0 implementation status](development/docsis40-implementation.md) — partial support
+- [DOCSIS 4.0 implementation status](docs/development/docsis40-implementation.md) — partial support
 - [Apache-2.0 license](LICENSE)

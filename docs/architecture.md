@@ -676,6 +676,27 @@ in place; historical command strings and original upstream hashes are retained.
 Regression owner: tools/quality/test_governance.py, covering outside-directory
 status, new/adopted projects and manifest integrity.
 
+Development documentation has one maintained home under docs/development/. Move
+the unique DOCSIS 4.0 implementation checkpoint and SNMP refresh checkpoint from
+the root development/ folder without rewriting their historical status/evidence.
+Update README, wiki, resource, symbol-table and release-version owner references;
+register the DOCSIS checkpoint's new subordinate path in .foundation.json. Keep
+legacy registry migration prototypes/audit byte-identical under ignored
+local/development/tlv-registry/. Canonical ARC locations remain unchanged.
+Validation reuses the existing release-helper suite and documentation-link gate.
+Full .arc snapshots are explicit acceptance checkpoints, not required per commit;
+routine edits use Git history and concise validation records. OSCAR explicitly
+selects local-only generated state: .arc/ is ignored except README.md, while the
+canonical documents, skills and helper code remain tracked. Default CI validates
+the document graph, links, ownership, dependencies and skill discovery without
+loading local snapshots/receipts. Explicit completion checks require a valid local
+receipt for the selected task; missing historical local files do not block unrelated
+work. Tracked-storage behavior remains the default for other helper consumers.
+Existing local records remain on disk; the user authorized removal from the remote
+branch, without rewriting Git history.
+
+
+
 Requirements: [GOV-R1](wiki/Requirements.md#gov-r1).
 
 

@@ -24,9 +24,15 @@ def problems(root: Path) -> list[str]:
     """
     errors: list[str] = []
     sys.path.insert(0, str(root / "tools/dev-scripts/arc"))
-    from model import anchors
+    from model import EvidenceStorage, anchors
 
     config = json.loads((root / ".foundation.json").read_text())
+    try:
+        storage = EvidenceStorage(
+            config["arc"].get("evidence_storage", EvidenceStorage.TRACKED.value)
+        )
+    except (ValueError, TypeError):
+        return [".foundation.json: evidence_storage must be tracked or local"]
     docs = [root / value for value in config["arc"]["documents"].values()]
     docs += list((root / "docs/development").rglob("*.md"))
     docs += list((root / "skills").rglob("*.md"))
@@ -55,6 +61,10 @@ def problems(root: Path) -> list[str]:
                 continue
             path, _, anchor = link.partition("#")
             target = (doc.parent / path).resolve() if path else doc
+            if storage is EvidenceStorage.LOCAL and target.is_relative_to(
+                root / ".arc"
+            ):
+                continue
             if not target.exists():
                 errors.append(f"{doc.relative_to(root)}: missing {link}")
             elif (

@@ -3,7 +3,7 @@
 ## Checkpoint
 
 Status: in progress, recorded 2026-10-15. Finish and validate the updater before
-applying a bulk refresh to [the cached map](../../res/DottedTextualNetSNMPMap.json).
+applying a bulk refresh to [the cached map](../../../res/DottedTextualNetSNMPMap.json).
 The map has no uncommitted changes at this checkpoint. The two updater scripts
 are present but untracked; this note does not stage them or change the map.
 
@@ -31,11 +31,11 @@ longer truncated.
 
 ## Existing Implementation
 
-- [NetSNMP.java](../../src/com/comcast/oscar/netsnmp/NetSNMP.java) loads the map
+- [NetSNMP.java](../../../src/com/comcast/oscar/netsnmp/NetSNMP.java) loads the map
   into a bidirectional map. Cache misses in `toDottedOID` and `toTextualOID`
   invoke `snmptranslate`; `UpdateJsonDB` saves lookup results to disk.
-- [The shell wrapper](../../tools/update-snmp-map.sh) invokes
-  [the maintenance script](../../tools/maintenance/update-snmp-map.py).
+- [The shell wrapper](../../../tools/update-snmp-map.sh) invokes
+  [the maintenance script](../../../tools/maintenance/update-snmp-map.py).
 - The script defaults to preview mode and refreshes existing entries.
   `--generate` additionally enumerates named definitions using `snmptranslate
   -Tz`, following the user's PyPNM updater as a guide.

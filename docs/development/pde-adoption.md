@@ -30,3 +30,20 @@ the new location. The environment helper remains byte-identical. No root shim or
 external PDE link is retained. Original upstream hashes and historical evidence
 keep their original paths; local adaptation hashes and the relocation map are in
 [the provenance record](../../skills/pde-reference/provenance.json).
+
+## ARC documents and helper state
+
+Architecture, requirements and checklist documents are the engineering authorities.
+The copied PDE initializer creates .arc/baseline.json for its historical validation
+mechanism. That is a helper implementation choice, not an OSCAR runtime requirement
+or an inherent requirement of the ARC documentation method. Repeated snapshots and
+intermediate execution captures caused the generated folder to grow.
+
+On 2026-12-04 the user explicitly selected local-only generated state. OSCAR's
+.foundation.json sets evidence_storage=local. .arc contents are gitignored except
+README.md; existing local data is preserved. Skills and canonical documents remain
+tracked. CI checks their IDs, links, ownership, dependencies and available Git
+history without generated snapshots or receipts. Explicit task completion still
+requires that task's executed local receipt. Historical citations remain attributed,
+and previously tracked records remain recoverable from Git history. This does not
+change other repositories or weaken hosted testing/publication gates.

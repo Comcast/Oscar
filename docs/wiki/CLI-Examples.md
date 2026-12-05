@@ -28,7 +28,7 @@ per-flow docsisPIE AQM, a 10 ms classic latency target and downstream histogram
 edges of 0.1, 1 and 10 ms. This is not a Dual Queue aggregate service-flow profile.
 
 Neither example promises the configured bandwidth is available. D4.0 coverage
-remains [partial](../../development/docsis40-implementation.md), with L2VPN and
+remains [partial](../development/docsis40-implementation.md), with L2VPN and
 eDOCSIS/eSAFE excluded except the reviewed eRouter subset. Real deployment requires an operator-reviewed profile,
 private keys and hardware interoperability testing.
 
