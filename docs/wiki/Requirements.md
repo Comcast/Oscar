@@ -264,6 +264,11 @@ Architecture: [JP-A1](../architecture.md#jp-a1). Tasks: [JP-T1](../development/c
 
 A process-wide synchronized lazy JVM manager SHALL validate JVM library architecture, Java 21+, engine identity and dependencies, reject fork/restart/incompatible existing JVMs, configure an isolated cache before engine loading and never automatically shut down the JVM. Operations SHALL serialize shared Java state, redact failures and suppress only operation-thread OSCAR diagnostics; embedded timeouts SHALL NOT be promised.
 
+The no-process and cache-isolation contract includes optional host OID lookup:
+embedded mode uses numeric OIDs/bundled aliases and does not probe snmptranslate.
+Engine identity validation also applies to Unicode installation paths. Existing
+Java/CLI defaults remain unchanged.
+
 Architecture: [JP-A2](../architecture.md#jp-a2). Tasks: [JP-T1](../development/checklist.md#jp-t1), [JP-T2](../development/checklist.md#jp-t2).
 
 ## JP-R4
@@ -282,7 +287,7 @@ Architecture: [JP-A1](../architecture.md#jp-a1), [JP-A3](../architecture.md#jp-a
 
 The POM-versioned OSCAR wheel SHALL bundle Java dependencies/notices, declare JPype1 with a reviewed version policy, install using only compatible binary Python dependencies, and pass clean installed tests/examples without a source checkout or compilers.
 
-Architecture: [JP-A3](../architecture.md#jp-a3). Tasks: [JP-T3](../development/checklist.md#jp-t3).
+Architecture: [JP-A3](../architecture.md#jp-a3). Tasks: [JP-T3](../development/checklist.md#jp-t3), [setup JP-T7](../development/checklist.md#jp-t7).
 
 ## JP-R7
 

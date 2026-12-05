@@ -1,5 +1,9 @@
 # Python integration design
 
+> Historical subprocess delivery record. Preserve its original findings and counts.
+> Current class-based JPype behavior and acceptance are in [the migration report](jpype-review.md)
+> and the [canonical JP architecture](../../architecture.md#jp-a1).
+
 Authority: [PY-A1 through PY-A3](../../architecture.md#py-a1),
 [PY-R1 through PY-R7](../../wiki/Requirements.md#py-r1),
 [official tasks](../checklist.md#py-t1). This file is subordinate.

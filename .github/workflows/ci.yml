@@ -55,11 +55,10 @@ jobs:
           python-version: '3.10'
       - name: Install optional wheel and style tools
         run: |
-          python -m venv .venv-python-build
-          .venv-python-build/bin/python -m pip install -r python/build-requirements.txt
+          ./install.sh --python --development
       - name: Check Python style and strong types
         run: |
-          .venv-python-build/bin/python -m black --check python/src/oscar python/tests python/examples
+          .venv-python-build/bin/python -m black --config python/pyproject.toml --check python/src/oscar python/tests python/examples python/benchmarks
           .venv-python-build/bin/python -m black --check tools/python
           .venv-python-build/bin/python -m mypy --config-file python/pyproject.toml python/src/oscar
       - name: Build complete wheel candidate once
@@ -83,14 +82,28 @@ jobs:
         include:
           - os: ubuntu-22.04
             architecture: x64
+            python-architecture: x64
           - os: ubuntu-24.04
             architecture: x64
+            python-architecture: x64
           - os: ubuntu-26.04
             architecture: x64
+            python-architecture: x64
+          - os: ubuntu-24.04-arm
+            architecture: aarch64
+            python-architecture: arm64
           - os: macos-15
             architecture: aarch64
+            python-architecture: arm64
+          - os: macos-15-intel
+            architecture: x64
+            python-architecture: x64
+          - os: windows-2025
+            architecture: x64
+            python-architecture: x64
           - os: windows-11-arm
             architecture: x64
+            python-architecture: x64
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -102,6 +115,10 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+          architecture: ${{ matrix.python-architecture }}
+      - name: Install binary JPype runtime dependencies
+        shell: bash
+        run: python -m pip install --only-binary=:all: -r python/runtime-requirements.txt
       - name: Unix quality and tooling checks
         if: runner.os != 'Windows'
         shell: bash

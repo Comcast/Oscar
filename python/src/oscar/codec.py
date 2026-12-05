@@ -8,89 +8,153 @@ from pathlib import Path
 import tempfile
 
 from .exceptions import ConfigurationError, DecodeError, EncodeError, FileOperationError
-from .runtime import MAX_PAYLOAD_BYTES, MAX_SECRET_CHARACTERS, exchange
-from .types import ConfigType, Operation
+from .runtime import MAX_PAYLOAD_BYTES, MAX_SECRET_CHARACTERS, JavaRuntime
+from .types import ConfigType
+
+
+class OscarCodec:
+    """Typed configuration codec sharing a lazy embedded Java 21+ JVM through JPype.
+
+    Each instance retains only its configuration edition, never shared secrets or
+    Java objects. All instances serialize engine calls through one compatible JVM.
+    Construction performs no Java initialization. Operations have no hard timeout;
+    do not fork after the JVM starts. File methods use memory methods and atomic
+    publication. Payload size policy is 4 MiB; processing is Java-owned.
+    """
+
+    __slots__ = ("_config_type",)
+
+    def __init__(self, config_type: ConfigType | None = None) -> None:
+        """Create an independent edition selector without starting Java.
+
+        Args:
+            config_type: Typed edition, or None for uniquely identifiable text headers.
+                Binary decoding always requires an explicit edition.
+        Raises:
+            ConfigurationError: A primitive/unsupported edition selector was supplied.
+        No resources or shared secrets are acquired. Construction uses O(1) space/time.
+        """
+        _edition(config_type)
+        self._config_type = config_type
+
+    def encode(self, config_text: str, *, shared_secret: str | None = None) -> bytes:
+        """Encode text in memory using the existing Java importer/compiler.
+
+        Args:
+            config_text: Unmodified Unicode OSCAR text with an importable family header.
+            shared_secret: None returns unfinalized imported bytes. A string invokes the
+                existing compiler, including integrity generation and requiredness checks.
+                Secrets remain operation-local. PacketCable/DPoG use their existing rules.
+        Returns:
+            Independent encoded bytes, including finalization only when requested.
+        Raises:
+            ConfigurationError: Invalid API types, ambiguous edition or conflicting header.
+            EncodeError: Invalid Unicode, oversized input, or Java parsing/compilation failure.
+            JavaRuntimeError: Missing/incompatible Java or embedded invocation failure.
+        No configuration files are created. Success does not establish deployment validity.
+        """
+        config_type = self._config_type
+        _edition(config_type)
+        if not isinstance(config_text, str):
+            raise ConfigurationError("config_text must be str")
+        if len(config_text) > MAX_PAYLOAD_BYTES:
+            raise EncodeError("Configuration text exceeds the adapter allocation limit")
+        if shared_secret is not None and (not isinstance(shared_secret, str)):
+            raise ConfigurationError("shared_secret must be str or None")
+        if shared_secret is not None:
+            if len(shared_secret) > MAX_SECRET_CHARACTERS:
+                raise ConfigurationError("shared_secret exceeds the adapter allocation limit")
+            try:
+                shared_secret.encode("utf-8")
+            except UnicodeError:
+                raise ConfigurationError("shared_secret must be valid Unicode") from None
+        try:
+            data = config_text.encode("utf-8")
+        except UnicodeError:
+            raise EncodeError("Configuration text is not valid Unicode") from None
+        if not data or len(data) > MAX_PAYLOAD_BYTES:
+            raise EncodeError("Configuration text is empty or exceeds the adapter allocation limit")
+        result = JavaRuntime.encode(config_text, config_type, shared_secret)
+        if not isinstance(result, bytes):
+            raise EncodeError("Unexpected engine result")
+        return result
+
+    def decode(self, config_data: bytes) -> str:
+        """Decode immutable binary bytes to importable, numeric-OID OSCAR text.
+
+        Args:
+            config_data: Nonempty encoded bytes, at most the adapter's 4 MiB policy.
+        Returns:
+            Unmodified Java text export with comments/banner disabled and dotted OIDs.
+        Raises:
+            ConfigurationError: Wrong API types or missing/ambiguous edition.
+            DecodeError: Invalid/truncated/unsupported binary, potential data loss, or size limit.
+            JavaRuntimeError: Java discovery, initialization or embedded invocation failure.
+        No input mutation or configuration files. This does not authenticate existing MICs.
+        """
+        config_type = self._config_type
+        _edition(config_type)
+        if config_type is None:
+            raise ConfigurationError("Binary decoding requires an explicit ConfigType")
+        if not isinstance(config_data, bytes):
+            raise ConfigurationError("config_data must be bytes")
+        if not config_data or len(config_data) > MAX_PAYLOAD_BYTES:
+            raise DecodeError(
+                "Configuration binary is empty or exceeds the adapter allocation limit"
+            )
+        return JavaRuntime.decode(config_data, config_type)
+
+    def encode_file(
+        self,
+        input_file: str | Path,
+        output_file: str | Path,
+        *,
+        shared_secret: str | None = None,
+        overwrite: bool = False,
+    ) -> Path:
+        """Read UTF-8 text, reuse self.encode(), and atomically publish encoded bytes.
+
+        Args:
+            input_file: Existing readable regular source file; never modified.
+            output_file: Destination with an existing parent; source aliases are rejected.
+            shared_secret: None for import-only bytes, or a compiler signing request.
+            overwrite: False refuses existing output; True explicitly authorizes replacement.
+        Returns:
+            Absolute destination Path after successful atomic publication.
+        Raises:
+            FileOperationError: Path/overwrite/read/write failure. Existing output is retained.
+            EncodeError, ConfigurationError, JavaRuntimeError: The memory API's errors.
+        """
+        source, target = _paths(input_file, output_file, overwrite)
+        try:
+            text = _read(source).decode("utf-8")
+        except UnicodeError:
+            raise EncodeError("Input text must be UTF-8") from None
+        return _publish(target, self.encode(text, shared_secret=shared_secret), overwrite)
+
+    def decode_file(
+        self, input_file: str | Path, output_file: str | Path, *, overwrite: bool = False
+    ) -> Path:
+        """Read binary input, reuse self.decode(), and atomically publish UTF-8 text.
+
+        Args:
+            input_file: Existing regular binary source; never modified.
+            output_file: Destination with an existing parent; source aliases are rejected.
+            overwrite: True authorizes atomic replacement; False rejects an existing destination.
+        Returns:
+            Absolute destination Path on success.
+        Raises:
+            FileOperationError: Path/overwrite/read/write failure, preserving existing output.
+            DecodeError, ConfigurationError, JavaRuntimeError: The memory API's errors.
+        """
+        source, target = _paths(input_file, output_file, overwrite)
+        text = self.decode(_read(source))
+        return _publish(target, text.encode("utf-8"), overwrite)
 
 
 def _edition(config_type: ConfigType | None) -> None:
     if config_type is not None and not isinstance(config_type, ConfigType):
         raise ConfigurationError("config_type must be a ConfigType member or None")
-
-
-def encode(
-    config_text: str,
-    *,
-    config_type: ConfigType | None = None,
-    shared_secret: str | None = None,
-) -> bytes:
-    """Encode text in memory using the existing Java importer/compiler.
-
-    Args:
-        config_text: Unmodified Unicode OSCAR text with an importable family header.
-        config_type: Explicit edition; None permits only a unique Java-detected header.
-        shared_secret: None returns unfinalized imported bytes. A string invokes the
-            existing compiler, including integrity generation and requiredness checks.
-            Secrets travel via stdin only. PacketCable/DPoG use their existing rules.
-    Returns:
-        Independent encoded bytes, including finalization only when requested.
-    Raises:
-        ConfigurationError: Invalid API types, ambiguous edition or conflicting header.
-        EncodeError: Invalid Unicode, oversized input, or Java parsing/compilation failure.
-        OscarRuntimeError: Missing/incompatible Java, timeout or process/protocol failure.
-    No configuration files are created. Success does not establish deployment validity.
-    """
-    _edition(config_type)
-    if not isinstance(config_text, str):
-        raise ConfigurationError("config_text must be str")
-    if shared_secret is not None and not isinstance(shared_secret, str):
-        raise ConfigurationError("shared_secret must be str or None")
-    if shared_secret is not None:
-        if len(shared_secret) > MAX_SECRET_CHARACTERS:
-            raise ConfigurationError("shared_secret exceeds the adapter allocation limit")
-        try:
-            shared_secret.encode("utf-8")
-        except UnicodeError:
-            raise ConfigurationError("shared_secret must be valid Unicode") from None
-    try:
-        data = config_text.encode("utf-8")
-    except UnicodeError:
-        raise EncodeError("Configuration text is not valid Unicode") from None
-    if not data or len(data) > MAX_PAYLOAD_BYTES:
-        raise EncodeError("Configuration text is empty or exceeds the adapter allocation limit")
-    result = exchange(Operation.ENCODE, data, config_type, shared_secret)
-    if not isinstance(result, bytes):
-        raise EncodeError("Unexpected engine result")
-    return result
-
-
-def decode(config_data: bytes, *, config_type: ConfigType | None = None) -> str:
-    """Decode immutable binary bytes to importable, numeric-OID OSCAR text.
-
-    Args:
-        config_data: Nonempty encoded bytes, at most the adapter's 4 MiB policy.
-        config_type: Explicit ConfigType required: binary data cannot identify its edition.
-    Returns:
-        Unmodified Java text export with comments/banner disabled and dotted OIDs.
-    Raises:
-        ConfigurationError: Wrong API types or missing/ambiguous edition.
-        DecodeError: Invalid/truncated/unsupported binary, potential data loss, or size limit.
-        OscarRuntimeError: Java discovery, timeout, process or protocol failure.
-    No input mutation or configuration files. This does not authenticate existing MICs.
-    """
-    _edition(config_type)
-    if config_type is None:
-        raise ConfigurationError("Binary decoding requires an explicit ConfigType")
-    if not isinstance(config_data, bytes):
-        raise ConfigurationError("config_data must be bytes")
-    if not config_data or len(config_data) > MAX_PAYLOAD_BYTES:
-        raise DecodeError("Configuration binary is empty or exceeds the adapter allocation limit")
-    result = exchange(Operation.DECODE, config_data, config_type)
-    try:
-        if not isinstance(result, bytes):
-            raise ValueError("Unexpected engine result")
-        return result.decode("utf-8")
-    except (UnicodeError, ValueError):
-        raise DecodeError("Engine returned invalid configuration text") from None
 
 
 def _paths(input_file: str | Path, output_file: str | Path, overwrite: bool) -> tuple[Path, Path]:
@@ -147,6 +211,45 @@ def _publish(target: Path, data: bytes, overwrite: bool) -> Path:
             temporary.unlink(missing_ok=True)
 
 
+def encode(
+    config_text: str, *, config_type: ConfigType | None = None, shared_secret: str | None = None
+) -> bytes:
+    """Compatibility delegate to OscarCodec.
+
+    Args:
+        config_text: Unmodified Unicode OSCAR text with an importable family header.
+        config_type: Explicit edition; None permits only a unique Java-detected header.
+        shared_secret: None returns unfinalized imported bytes. A string invokes the
+            existing compiler, including integrity generation and requiredness checks.
+            Secrets travel via the embedded JVM only. PacketCable/DPoG use their existing rules.
+    Returns:
+        Independent encoded bytes, including finalization only when requested.
+    Raises:
+        ConfigurationError: Invalid API types, ambiguous edition or conflicting header.
+        EncodeError: Invalid Unicode, oversized input, or Java parsing/compilation failure.
+        JavaRuntimeError: Missing/incompatible Java, embedded invocation failure.
+    No configuration files are created. Success does not establish deployment validity.
+    """
+    return OscarCodec(config_type).encode(config_text, shared_secret=shared_secret)
+
+
+def decode(config_data: bytes, *, config_type: ConfigType | None = None) -> str:
+    """Compatibility delegate to OscarCodec.
+
+    Args:
+        config_data: Nonempty encoded bytes, at most the adapter's 4 MiB policy.
+        config_type: Explicit ConfigType required: binary data cannot identify its edition.
+    Returns:
+        Unmodified Java text export with comments/banner disabled and dotted OIDs.
+    Raises:
+        ConfigurationError: Wrong API types or missing/ambiguous edition.
+        DecodeError: Invalid/truncated/unsupported binary, potential data loss, or size limit.
+        JavaRuntimeError: Java discovery, initialization or embedded invocation failure.
+    No input mutation or configuration files. This does not authenticate existing MICs.
+    """
+    return OscarCodec(config_type).decode(config_data)
+
+
 def encode_file(
     input_file: str | Path,
     output_file: str | Path,
@@ -155,7 +258,7 @@ def encode_file(
     shared_secret: str | None = None,
     overwrite: bool = False,
 ) -> Path:
-    """Read UTF-8 text, reuse encode(), and atomically publish encoded bytes.
+    """Compatibility delegate to OscarCodec.
 
     Args:
         input_file: Existing readable regular source file; never modified.
@@ -167,17 +270,10 @@ def encode_file(
         Absolute destination Path after successful atomic publication.
     Raises:
         FileOperationError: Path/overwrite/read/write failure. Existing output is retained.
-        EncodeError, ConfigurationError, OscarRuntimeError: The memory API's errors.
+        EncodeError, ConfigurationError, JavaRuntimeError: The memory API's errors.
     """
-    source, target = _paths(input_file, output_file, overwrite)
-    try:
-        text = _read(source).decode("utf-8")
-    except UnicodeError:
-        raise EncodeError("Input text must be UTF-8") from None
-    return _publish(
-        target,
-        encode(text, config_type=config_type, shared_secret=shared_secret),
-        overwrite,
+    return OscarCodec(config_type).encode_file(
+        input_file, output_file, shared_secret=shared_secret, overwrite=overwrite
     )
 
 
@@ -188,7 +284,7 @@ def decode_file(
     config_type: ConfigType | None = None,
     overwrite: bool = False,
 ) -> Path:
-    """Read binary input, reuse decode(), and atomically publish UTF-8 text.
+    """Compatibility delegate to OscarCodec.
 
     Args:
         input_file: Existing regular binary source; never modified.
@@ -199,8 +295,6 @@ def decode_file(
         Absolute destination Path on success.
     Raises:
         FileOperationError: Path/overwrite/read/write failure, preserving existing output.
-        DecodeError, ConfigurationError, OscarRuntimeError: The memory API's errors.
+        DecodeError, ConfigurationError, JavaRuntimeError: The memory API's errors.
     """
-    source, target = _paths(input_file, output_file, overwrite)
-    text = decode(_read(source), config_type=config_type)
-    return _publish(target, text.encode("utf-8"), overwrite)
+    return OscarCodec(config_type).decode_file(input_file, output_file, overwrite=overwrite)

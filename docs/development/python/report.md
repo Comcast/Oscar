@@ -1,5 +1,9 @@
 # Python encode/decode implementation report
 
+> Historical subprocess delivery record. Preserve its original findings and counts.
+> Current class-based JPype behavior and acceptance are in [the migration report](jpype-review.md)
+> and the [canonical JP architecture](../../architecture.md#jp-a1).
+
 Final local acceptance captures have passed. The completed local checks below are
 reconciled with the original [checklist](../checklist.md); this report is subordinate.
 

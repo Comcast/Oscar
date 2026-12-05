@@ -1,0 +1,9 @@
+would reformat /home/dev01/Projects/Oscar/tools/quality/test_java_headers.py
+would reformat /home/dev01/Projects/Oscar/tools/quality/check-artifact-version.py
+would reformat /home/dev01/Projects/Oscar/tools/quality/check-java-headers.py
+would reformat /home/dev01/Projects/Oscar/tools/quality/test_source_checkout.py
+would reformat /home/dev01/Projects/Oscar/tools/quality/test_dependency_security.py
+would reformat /home/dev01/Projects/Oscar/tools/quality/dependency-security.py
+
+Oh no! 💥 💔 💥
+6 files would be reformatted, 4 files would be left unchanged.

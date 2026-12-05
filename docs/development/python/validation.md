@@ -1,5 +1,9 @@
 # Python validation
 
+> Historical subprocess delivery record. Preserve its original findings and counts.
+> Current class-based JPype behavior and acceptance are in [the migration report](jpype-review.md)
+> and the [canonical JP architecture](../../architecture.md#jp-a1).
+
 The first sections are historical checkpoints. Current accepted delivery evidence
 is recorded in the final acceptance section below.
 
@@ -97,3 +101,11 @@ The final evidence-integrity amendment is validated by
 The final quality/workflow/documentation suite has 23 passing cases. ARC data is
 marked -text in Git, and raw command-log whitespace is exempted only within
 .arc/evidence/, preserving output digests without weakening source hygiene.
+
+## Current JPype successor
+
+The [current migration report](jpype-review.md#validation-of-the-delivered-candidate)
+records the class-based installed 149-test acceptance, complete Java regressions
+and full performance archive. This section links the successor without rewriting
+the historical subprocess evidence above. Canonical status remains the original
+[delivery checklist](../checklist.md#current-jpype-migration).

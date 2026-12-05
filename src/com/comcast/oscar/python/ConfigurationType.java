@@ -8,7 +8,7 @@ import static com.comcast.oscar.configurationfile.ConfigurationFileTypeConstants
 
 import com.comcast.oscar.dictionary.TlvDictionary;
 
-/** Stable process-protocol editions; numeric codes come from the existing Java authority. */
+/** Stable adapter editions; numeric codes come from the existing Java authority. */
 public enum ConfigurationType {
   DOCSIS_1_0(
       "docsis-1.0",
@@ -74,13 +74,22 @@ public enum ConfigurationType {
     this.dictionary = dictionary;
   }
 
-  static ConfigurationType fromWire(String name) {
-    for (ConfigurationType type : values()) {
-      if (type.wireName.equals(name)) {
-        return type;
-      }
-    }
-    throw new IllegalArgumentException("Explicit configuration edition required");
+  /**
+   * Returns the explicit edition identity shared with Python ConfigType.
+   *
+   * @return stable wire string, independent of enum ordinal; for example docsis-3.1
+   */
+  public String wireName() {
+    return wireName;
+  }
+
+  /**
+   * Returns the existing configuration engine constant for this edition.
+   *
+   * @return code from ConfigurationFileTypeConstants, never the enum ordinal
+   */
+  public int code() {
+    return code;
   }
 
   static ConfigurationType fromCode(int code) {

@@ -9,6 +9,7 @@ from enum import Enum
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import venv
 
@@ -29,14 +30,18 @@ def validate(
     wheel: Path,
     category: TestCategory = TestCategory.ALL,
     name_patterns: tuple[str, ...] = (),
+    wheelhouse: Path | None = None,
+    offline: bool = False,
 ) -> None:
     """Validate an installed wheel, its direct Java references and executable examples.
 
     Args:
-        wheel: Existing local wheel, installed with no index and no dependencies.
+        wheel: Existing local wheel, installed offline with its JPype binary dependencies.
         category: Typed all/unit/integration/roundtrip/packaging validation scope.
         name_patterns: Optional unittest -k substrings, combined with OR. Empty selects
             all cases in the category. Use bounded groups for local receipt capture.
+        wheelhouse: Existing binary dependency source, or a checkout-local default cache.
+        offline: Reuse wheelhouse only; do not fetch missing binary dependencies.
     Raises:
         CalledProcessError/OSError: Installation, tests or examples fail.
     The environment is deleted on success/failure; no tracked cache is written.
@@ -44,6 +49,27 @@ def validate(
     if not isinstance(category, TestCategory):
         raise ValueError("category must be a TestCategory member")
     wheel = wheel.resolve(strict=True)
+    wheelhouse = (wheelhouse or ROOT / "local/python-wheelhouse").resolve()
+    if offline and not wheelhouse.is_dir():
+        raise ValueError(
+            "Offline validation requires an existing compatible wheelhouse"
+        )
+    if not offline:
+        wheelhouse.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "download",
+                "--only-binary=:all:",
+                "--dest",
+                str(wheelhouse),
+                "-r",
+                str(ROOT / "python/runtime-requirements.txt"),
+            ],
+            check=True,
+        )
     parent = ROOT / "local/python-validation"
     parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="installed ü-", dir=parent) as temporary:
@@ -60,7 +86,11 @@ def validate(
                 "pip",
                 "install",
                 "--no-index",
-                "--no-deps",
+                "--only-binary=:all:",
+                "--find-links",
+                str(wheelhouse),
+                "--constraint",
+                str(ROOT / "python/runtime-requirements.txt"),
                 str(wheel),
             ],
             check=True,
@@ -76,7 +106,19 @@ def validate(
         tests = ROOT / "python/tests"
         if category is not TestCategory.ALL:
             tests /= category.value
-        command = [str(python), "-m", "unittest", "discover", "-s", str(tests), "-v"]
+        # Import as tests.packaging, never top-level packaging: JPype depends on
+        # the real packaging distribution during JVM startup.
+        command = [
+            str(python),
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            str(tests),
+            "-t",
+            str(ROOT / "python"),
+            "-v",
+        ]
         for pattern in name_patterns:
             command.extend(["-k", pattern])
         subprocess.run(
@@ -119,8 +161,16 @@ def main() -> int:
         default=[],
         help="Repeatable unittest -k substring filter; empty runs the full category",
     )
+    parser.add_argument("--wheelhouse", type=Path)
+    parser.add_argument("--offline", action="store_true")
     args = parser.parse_args()
-    validate(args.wheel, TestCategory(args.category), tuple(args.name_pattern))
+    validate(
+        args.wheel,
+        TestCategory(args.category),
+        tuple(args.name_pattern),
+        args.wheelhouse,
+        args.offline,
+    )
     return 0
 
 

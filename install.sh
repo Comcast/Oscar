@@ -293,23 +293,38 @@ ensure_github_cli() {
   gh --version
 }
 
+python_development_prerequisites_ready() {
+  if ! command -v python3 >/dev/null 2>&1; then
+    return 1
+  fi
+  python3 -B -c 'import sys, venv, ensurepip; sys.exit(0 if sys.version_info >= (3, 10) else 1)' >/dev/null 2>&1
+}
+
 ensure_python3() {
-  if command -v python3 >/dev/null 2>&1; then
+  if python_development_prerequisites_ready; then
     python3 --version
     return 0
   fi
 
-  if [ "$(uname -s 2>/dev/null || echo "")" = "Linux" ]; then
-    if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
-      sudo apt-get update -y
-      sudo apt-get install -y python3
+  if [[ "$(uname -s 2>/dev/null || echo "")" == "Linux" ]] && command -v apt-get >/dev/null 2>&1; then
+    local -a privilege_command=()
+    if [[ "$EUID" -ne 0 ]]; then
+      if ! command -v sudo >/dev/null 2>&1 || ! sudo -n true 2>/dev/null; then
+        echo "Install CPython 3.10+ and python3-venv, then re-run --development" >&2
+        return 1
+      fi
+      privilege_command=(sudo)
+    fi
+    "${privilege_command[@]}" apt-get update -y
+    "${privilege_command[@]}" apt-get install -y python3 python3-venv
+    if python_development_prerequisites_ready; then
       python3 --version
       return 0
     fi
   fi
 
-  echo "Python3 is required for --development but could not be auto-installed." >&2
-  echo "Install python3 and re-run: ./install.sh --development" >&2
+  echo "CPython 3.10+ with venv/ensurepip is required for --development." >&2
+  echo "Install python3 and python3-venv, then re-run ./install.sh --development" >&2
   return 1
 }
 

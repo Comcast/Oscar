@@ -63,3 +63,28 @@ class GovernanceTest(unittest.TestCase):
         }
         self.assertEqual("unset", attributes["text"])
         self.assertIn("-blank-at-eol", attributes["whitespace"])
+
+
+class GovernedSourceLineEndingTest(unittest.TestCase):
+    def test_governed_runtime_and_reference_inputs_have_explicit_lf(self) -> None:
+        import subprocess
+
+        root = Path(__file__).resolve().parents[2]
+        files = [
+            "python/src/oscar/runtime.py",
+            "python/tests/fixtures/subprocess-baseline.json",
+            ".foundation.json",
+            "src/com/comcast/oscar/python/EmbeddedCodec.java",
+            "docs/python.md",
+        ]
+        output = (
+            subprocess.check_output(
+                ["git", "check-attr", "-z", "eol", "--", *files], cwd=root
+            )
+            .decode()
+            .split("\0")
+        )
+        self.assertEqual(
+            ["lf"] * len(files),
+            [output[index + 2] for index in range(0, len(output) - 1, 3)],
+        )

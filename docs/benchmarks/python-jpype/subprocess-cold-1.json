@@ -1,0 +1,37 @@
+{
+  "backend": "subprocess",
+  "environment": {
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "logical_cpus": 8,
+    "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+    "legacy_wheel_sha256": "a418f6bc80487f235172e99c00f02ac649fe7766bd43f6b5554a8e28ad3aa8e2",
+    "baseline_revision": "85d62bd80193177b19267b40b26a809ba849c14d",
+    "recorded_utc": "2026-12-05T00:24:08.731329+00:00",
+    "adapter_source_sha256": {
+      "codec.py": "1f6ecd0b4ad4503b643e0244b744caa1e15b90406653d9756536da6520152e91",
+      "runtime.py": "40f116ba8a436e223c9d2e5201b803ebea86bf400187019f6a8454a430dc9c67"
+    },
+    "engine_jar_sha256": "2f7ffcd61c8c401e24278d5d777e4e18f3ee8c4d3eb7dde5e1dfe3db8bfc8e5a",
+    "cpu_model": "13th Gen Intel(R) Core(TM) i7-13700HX",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-22.04.1-Ubuntu)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-22.04.1-Ubuntu, mixed mode, sharing)"
+  },
+  "fixture": {
+    "type": "docsis-3.1",
+    "binary_bytes": 132,
+    "binary_sha256": "b447a6276142c49a9d5f6e09492aee619965d545739445030c7e5d42c29e6892"
+  },
+  "cold": {
+    "import_seconds": 0.013824416004354134,
+    "initialization_seconds": 0.5122956509876531,
+    "first_encode_seconds": 0.9953170799999498,
+    "first_decode_seconds": 0.9681513060058933,
+    "embedded_start_jvm_seconds": null,
+    "readiness_scope": "Original types request launches a disposable JVM",
+    "java_version_process_probe_seconds": 0.062238853992312215
+  },
+  "methodology": "Fresh-process readiness and first-call sample; no repeated workloads",
+  "concurrent_callers": 4,
+  "workloads": {}
+}

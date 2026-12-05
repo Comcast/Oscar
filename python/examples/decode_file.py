@@ -4,7 +4,7 @@
 import argparse
 from pathlib import Path
 
-from oscar import ConfigType, OscarError, decode_file
+from oscar import ConfigType, OscarCodec, OscarError
 
 
 def main() -> int:
@@ -13,10 +13,8 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, default=Path("oscar-example"))
     args = parser.parse_args()
     try:
-        result = decode_file(
-            args.output_dir / "modem.cm",
-            args.output_dir / "modem-decoded.txt",
-            config_type=ConfigType.DOCSIS_3_1,
+        result = OscarCodec(ConfigType.DOCSIS_3_1).decode_file(
+            args.output_dir / "modem.cm", args.output_dir / "modem-decoded.txt"
         )
         print(f"Created {result.name}; source bytes are unchanged")
         return 0

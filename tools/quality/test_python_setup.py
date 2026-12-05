@@ -127,3 +127,42 @@ class PythonSetupTest(unittest.TestCase):
                     self.assertFalse((root / ".venv-python-build").exists())
             source = (root / "install.sh").read_text()
             self.assertIn("ensure_python3\n      setup_python_environment", source)
+
+
+class PythonVenvPrerequisiteTest(unittest.TestCase):
+    def test_full_development_setup_installs_missing_venv_component(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            commands = root / "bin"
+            commands.mkdir()
+            log = root / "packages.log"
+            ready = root / "venv-ready"
+            scripts = {
+                "python3": '#!/bin/bash\nif [[ "$1" == "--version" ]]; then exit 0; fi\n[[ -f "$OSCAR_SETUP_TEST_READY" ]]\n',
+                "sudo": '#!/bin/bash\nif [[ "$1" == "-n" ]]; then exit 0; fi\nexec "$@"\n',
+                "apt-get": '#!/bin/bash\nprintf "%s\\n" "$*" >> "$OSCAR_SETUP_TEST_LOG"\nif [[ "$1" == "install" ]]; then touch "$OSCAR_SETUP_TEST_READY"; fi\n',
+            }
+            for name, body in scripts.items():
+                path = commands / name
+                path.write_text(body)
+                path.chmod(0o755)
+            source = (ROOT / "install.sh").read_text()
+            functions = source[
+                source.index(
+                    "python_development_prerequisites_ready() {"
+                ) : source.index("get_node_major() {")
+            ]
+            environment = os.environ.copy()
+            environment.update(
+                PATH=str(commands) + os.pathsep + environment["PATH"],
+                OSCAR_SETUP_TEST_LOG=str(log),
+                OSCAR_SETUP_TEST_READY=str(ready),
+            )
+            subprocess.run(
+                ["bash", "-c", "set -e\n" + functions + "\nensure_python3"],
+                check=True,
+                env=environment,
+                capture_output=True,
+            )
+            self.assertIn("install -y python3 python3-venv", log.read_text())
+            self.assertTrue(ready.exists())

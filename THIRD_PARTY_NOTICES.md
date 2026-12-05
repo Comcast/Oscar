@@ -21,3 +21,8 @@ retroactive whole-repository licensing audit.
 - Public PacketCable test fixtures remain unchanged in src/test/resources/packetcable-public/,
   with their existing GPLv2 COPYING, pinned upstream revision and SHA-256 record.
   Neither fixtures nor test/reference generators are included in the wheel.
+
+- Python runtime dependency JPype1 1.7.1 is Apache-2.0 licensed; its packaging
+  dependency carries Apache-2.0/BSD-2-Clause licensing. They are installed as
+  separate binary wheels with their own notices, not copied into OSCAR's wheel.
+  Acceptance pins and binary-only installation are documented in docs/python.md.

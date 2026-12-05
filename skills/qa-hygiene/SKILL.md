@@ -313,13 +313,23 @@ Never log shared secrets. Verify representative binary round trips with DEBUG bo
 on and off when changing logging across parser/compiler paths.
 
 
-## Optional headless Python adapter
+## Optional embedded Python adapter
 
-Keep Python processing in the existing Java import/export/compiler owners. New
-process-only adapters must isolate logging, stdin secrets and writable SNMP cache;
-never silence logs or change defaults for ordinary Java library/CLI consumers.
-Use typed editions/operations/errors, bounded frames and explicit ambiguity errors.
-Test exact independent Java vectors through the installed wheel, raw and finalized
-encoding separately, atomic overwrite protection, invalid Unicode secrets and
-redacted process failures. New hex-formatting tests reuse HexString/JDK HexFormat;
-there is no Python TLV/hex codec. Maven must remain independent of Python.
+OscarCodec uses JPype1 and the existing Java import/export/compiler owners.
+Keep production encode/decode memory-based; no Java subprocess transport or Python
+TLV processing. Use typed editions, runtime state and error categories. The small
+EmbeddedCodec facade serializes shared engine state and suppresses diagnostics on
+the operation thread; preserve host streams, logger levels and other threads.
+Embedded mode disables optional host snmptranslate fallback and uses numeric OIDs
+or bundled aliases, independent of working-directory MIB paths. Ordinary Java/CLI
+lookup behavior is unchanged. Configure a process-private SNMP cache before classes
+initialize, verify classpath/dependency identity and reject incompatible host JVMs.
+Never shut down/restart the JVM or promise safe embedded timeouts/cancellation.
+
+Test all independent Java and original subprocess vectors through the installed
+wheel, two complete binary iterations, lifecycle concurrency, raw/finalized
+encoding, Unicode paths, signed bytes, atomic overwrite protection and redacted
+failures. New hex tests reuse HexString/JDK HexFormat; no Python TLV/hex codec.
+Keep immutable baseline/performance evidence and report actual hosted gaps.
+Maven remains independent of Python. Development setup installs only binary Python
+dependencies into the project-local environment, including with --development.

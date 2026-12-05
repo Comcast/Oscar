@@ -162,4 +162,10 @@ override generic starter conventions. Preserve original ARC paths registered in
 .foundation.json. New functionality updates all affected original records before
 implementation and validation. Staged adoption never claims legacy conformance.
 Python is optional to the Java build; use strong domain enums/validated records,
-standard-library runtime code and unittest, and isolate build environments here.
+unittest and a JPype1-only embedded Java boundary, and isolate build environments
+here. OscarCodec is the primary API; no production Java subprocess transport or
+Python codec algorithms. Configure the private SNMP cache before engine startup,
+serialize shared engine operations and preserve JVM ownership. Never shut down or
+restart a host JVM. Use install.sh --python --development for local binary-only
+dependencies; the full --development profile includes those tools. Ordinary Maven
+builds remain Python-independent.

@@ -103,6 +103,24 @@
         "previous": "a7f12e61810e758c1657555aa9297c7e25a2a24dcaeb4ecf26b7d24df91d4d1a",
         "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
         "reference": "2026-12-04 approved JPype migration planning"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "5462eeaffdb41cafeeb08aa34e862dde74b906efd140e557c6d5d4589ad8a693",
+        "reason": "Implement the approved JPype successor with validated source owners, worker attachment cleanup and the user-required development dependency closure; preserve the preparation checkpoint.",
+        "reference": "User-authorized JPype implementation and install.sh --development continuation, 2026-12-04"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "98582cb028ac51538b4199e2f93df0f7ded103094ab5c7c7286c3523e298480d",
+        "reason": "Implement the approved JPype successor with validated source owners, worker attachment cleanup and the user-required development dependency closure; preserve the preparation checkpoint.",
+        "reference": "User-authorized JPype implementation and install.sh --development continuation, 2026-12-04"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "6b69203207fe0265621b13a9d88597ee7e0e22bdb72dc2d449469d39412966df",
+        "reason": "Implement the approved JPype successor with validated source owners, worker attachment cleanup and the user-required development dependency closure; preserve the preparation checkpoint.",
+        "reference": "User-authorized JPype implementation and install.sh --development continuation, 2026-12-04"
       }
     ]
   }

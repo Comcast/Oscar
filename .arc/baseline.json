@@ -1503,6 +1503,1241 @@
       "status_map": {},
       "actor": "integration-lead",
       "reference": "2026-12-04 verbatim evidence amendment accepted; all local Python tasks validated, hosted and legacy reconciliation still explicitly pending"
+    },
+    {
+      "documents": {
+        "architecture": "docs/architecture.md",
+        "requirements": "docs/wiki/Requirements.md",
+        "checklist": "docs/development/checklist.md"
+      },
+      "texts": {
+        "docs/architecture.md": "# OSCAR architecture\n\n## Embedded-device catalogs\n\nStatus: DOCSIS and DOCSIS 4.0 attach the reviewed eRouter subset.\nRegular DOCSIS also attaches OpenCable/eSTB. Selected legacy definitions have moved to shared source catalogs.\neMTA remains subject to verification of its specification and provisioning format.\n\n### Ownership and attachment\n\nBase family catalogs own outer embedded-device containers. Service catalogs own\nrelative child paths. Each base parent definition carries its own `reference`:\n`[202]` references `erouter.json`; regular DOCSIS `[217]` references\n`opencable.json`. All reviewed children are loaded. There is no attachment\narray, selection allowlist or separate profile file.\n\n`reference` is a local filename, not a URL or JSON Schema `$ref`.\nThe service's `parentPath` must match the referencing definition.\nFor example, eRouter `[2,4]` becomes `[202,2,4]`. Base catalogs own applicability.\nDPoE, DPoG and DOCSIS 4.0 require separate applicability decisions. eMTA standalone\nPacketCable provisioning must not be conflated with embedded DOCSIS settings.\n\n```mermaid\nflowchart TD\n    D31[\"docsis.json\"]\n    D40[\"docsis40.json\"]\n    ER[\"erouter.json<br/>parentPath: [202]<br/>Reviewed relative child paths\"]\n    STB[\"opencable.json<br/>parentPath: [217]<br/>Reviewed relative child paths\"]\n    HEX[\"Opaque byte_array definitions<br/>201 ePS, 216 eMTA, 219 eTEA<br/>220 eDVA, 221 eSG\"]\n    LOAD[\"TlvRegistry loader<br/>Validate references and parent paths<br/>Prefix child paths; reject duplicates\"]\n    REG[\"Immutable registry for the selected family<br/>Full paths, names, codecs and bounds\"]\n    API[\"Existing dictionary API<br/>Parser, assembler and disassembler\"]\n\n    D31 -->|\"202 reference\"| ER\n    D40 -->|\"202 reference\"| ER\n    D31 -->|\"217 reference\"| STB\n    D31 -->|\"Defined directly; no reference\"| HEX\n    D31 -->|\"Base definitions\"| LOAD\n    D40 -->|\"Base definitions\"| LOAD\n    ER -->|\"[2,4] becomes [202,2,4]\"| LOAD\n    STB -->|\"[43,8] becomes [217,43,8]\"| LOAD\n    HEX -->|\"Preserve payload bytes; do not decode children\"| LOAD\n    LOAD --> REG\n    REG --> API\n```\n\nEach family is loaded separately; the diagram does not imply that DOCSIS and\nDOCSIS 4.0 definitions are merged. Only regular DOCSIS enables the eSTB reference\nand the five opaque placeholders. Composition resolves definitions, not the\norder of TLV instances in a configuration file.\n\n### Service catalog contract\n\nAll registries use the [common TLV JSON format](tlv-registry-format.md) and\n[JSON Schema](tlv-registry.schema.json), including eRouter and OpenCable.\nDefinitions contain the same `TlvDefinition` fields as DOCSIS: `path`, `name`,\n`codec`, `lengthMin`, `lengthMax`, `lengthBytes`, `supportedVersion`,\n`maxInstances`, and `description`. No separate `kind`/`length` translation exists.\n\nEmbedded catalogs add only a `parentPath` header and relative paths. Their\nentries pass through the same strict deserializer and registry validation.\nDetailed specification notes and deferred definitions live in the corresponding\nskill's `references/tlv-notes.md`, not a second runtime JSON schema. Base\nparent references control activation and family applicability.\n\n### Loader composition and validation\n\nThe loader validates the base catalog and every service before publishing\nan immutable registry. Resolve catalog references only within the configured\ncatalog root; reject traversal, missing files, unsupported schema versions and\nrecursive includes. This initial design permits attachments to base containers,\nnot recursive service-to-service imports.\n\nValidate the attachment is a container, expand relative paths, and reject missing\nparents, duplicate paths, case-insensitive sibling-name collisions, invalid lengths\nand incompatible codecs. No last-definition-wins merging. Unresolved definitions remain in source notes, outside runtime catalogs; a\nmissing referenced catalog is rejected. Declare omitted settings\nrather than claiming full coverage. Composition changes paths and the inherited\nfamily version, not codec names or payload widths.\n\nKeep the public dictionary API based on full numeric paths. Migrate existing\n202 children out of base catalogs atomically with loader activation so definitions\nhave a single active owner. Preserve existing parser names where compatible;\nreport changes such as legacy `202.43.11` versus source-defined `202.11` and provide\nexplicit compatibility/error behavior. Never silently reinterpret an old path.\n\n### Configuration order, integrity and secrets\n\nDefinition lookup order is not configuration instance order. Preserve repeated\ncontainers, children, unknown data and encounter order; B.3 treats successive\n202 containers as successive portions of one eRouter configuration. Do not sort\ninstances during composition, editing or export. Recompute MICs only through the\nexisting configuration integrity pipeline after actual content changes.\n\nSensitivity metadata applies to display/logging, not stored bytes. Parent hex\npreviews must respect sensitive descendants. Synthetic credentials are required\nfor tests and published examples.\n\n### Delivery checklist\n\n- [x] Extract and verify the eRouter I21 source and provenance.\n- [x] Define embedded-service ownership and attachment architecture.\n- [x] Build the relative-path eRouter catalog with source constraints.\n- [x] Allow repeated eRouter parents in both DOCSIS families; verify order and MICs.\n- [x] Add structural and source-boundary catalog regression coverage.\n- [ ] Resolve ambiguous widths, access-view range and OID representation.\n- [x] Implement direct parent-reference composition and fail-fast validation.\n- [x] Remove base-owned service children and document compatibility below.\n- [ ] Verify codecs, parser/export integration and value constraints.\n- [x] Test subset wire bytes, repeated containers and complete-file MIC round trips.\n- [ ] Verify in-memory round trips for every existing family after activation.\n- [x] Add DOCSIS 4.0 user examples for the enabled subset.\n- [ ] Integrate editor-specific applicability and sensitivity metadata.\n- [x] Review OpenCable/eSTB I17 and activate the verified subset beneath 217.\n- [x] Verify eSTB SNMP/vendor encodings and repeated instances.\n- [x] Allow repeated DOCSIS eSTB parents; test order, bytes and MIC round trips.\n- [ ] Validate eSTB provisioning on hardware and device-specific dependencies.\n- [ ] Review eMTA specifications before adding its catalog.\n\n### Enabled eRouter subset\n\nBoth DOCSIS families declare parent 202 with `maxInstances: -1`. eRouter I21\nAnnex B.3, printed p.87 explicitly permits repeated containers and treats their\nchildren as one configuration in encounter order. Child-specific repetition\nrules still apply. `EmbeddedProfileTest` checks this registry contract, independent\nwire bytes, interleaved containers and complete-file MIC round trips for both\nfamilies.\n\nBoth base catalogs attach 202.1, 202.2.1–6, 202.3, 202.10, 202.12, 202.13 and\n202.42, with the 202.2 container owned by eRouter. Both families use the same\nreviewed subset. DPoE is unchanged.\n\n### Compatibility and opaque eSAFE payloads\n\nLegacy unverified DOCSIS definitions 202.43 (including .8/.11), 202.53\n(including .1–.4 and .2.1/.2.2), 202.54 (including .1–.4), and 202.2.7\nare deferred, not copied into the reviewed catalog. Inputs using these settings\nare preserved as opaque `UnknownTLV` instances when their framing is complete.\nTheir semantics remain unverified pending specification/codec review. Standalone 217.8 is removed; the supported VendorID is 217.43.8.\n25.14 MaximumDownstreamLatency is grouped after 25.13 in catalog order.\n\nDOCSIS 201 (ePS), 216 (eMTA), 219 (eTEA), 220 (eDVA), and 221 (eSG)\nare opaque hex payloads, without invented child definitions. Users supply only\npayload bytes; OSCAR writes the outer type and length. Reserved 203–215, 218,\nand 222–231 are not assigned placeholder service names. This does not enable\nthese services in DOCSIS 4.0.\n\nAuthority: MULPI I21 C.3.2 delegates assignments to\n[CM-SP-eDOCSIS-I30-190213 section 5.2.8.1, Table 5](https://account.cablelabs.com/server/alfresco/2cc53697-0e59-4983-a5ae-c08d4ab70136),\nprinted pp.46–47. Each opaque instance is bounded to 254 payload octets;\nchild semantics are not validated. No automatic fragmentation is provided.\n\nD4 uses MULPI I12 Table 117 and C.3.2, p.848, for eSAFE applicability; eRouter\nI21 B.3–B.4 supplies type 202 and child encodings. Variable payloads are bounded\nby one-octet TLV lengths; no automatic fragmentation is introduced. Registry\nmetadata describes value constraints; this change does not add a general\ncross-field/device-behavior validator.\n\n## Configuration text strings\n\nThe ANTLR grammar accepts quoted scalar strings and quoted SNMP values.\n`TlvTextString` owns escape decoding, export quoting and quote-aware comment\nsuppression. This keeps URL punctuation and whitespace out of grammar syntax\nwhile preserving decoded bytes. Generated parser files are regenerated with\nANTLR 4.13.2; they are not edited manually. Quoted-string JUnit tests cover literal\nURL bytes, escapes, nesting, SNMP, malformed input and binary/text round trips.\nThis parser capability is independent of embedded-service catalog activation.\n\n### OpenCable/eSTB coverage\n\n[opencable.json](../res/tlv-registry/opencable.json) attaches beneath 217 in\nregular DOCSIS only. HOST2.1-CFR I17 targets DOCSIS 2.0/3.0 embedded modems;\nno D4 attachment is inferred. The regular OSCAR `Docsis` parser uses its common\nlegacy family (internally named DOCSIS_VER_31); this is not a claim of D3.1 hardware.\n\nAll 34 source definitions are attached: IP mode, prefix validation, notification\nreceivers, SNMP coexistence/access views, VarBind, vendor container/ID and SEB\ncipher bitmap. Legacy standalone 217.8 is removed; the supported VendorID\nis 217.43.8. Opaque vendor child definitions are not\ninvented. Nested `Snmp11` replaces the unusable legacy `SnmpOID` spelling; scalar\nVarBind syntax uses the existing grammar. Vendor data uses nested form, not an\nopaque hexadecimal value on the container. Notification numeric fields now use\ndecimal integers of the specified width (previously raw hexadecimal).\n\nRegular DOCSIS parent 217 has `maxInstances: -1`: eDOCSIS I30 section\n5.2.8.1 permits multiple eSAFE containers and requires forwarding their contents\nin received order. Child-specific repetition rules still apply. Each supported\ncontainer must contain complete child TLVs; automatic fragmentation and\nreassembly of children split across containers remain unsupported.\n\nFor 217, import creates independent instances in encounter order; export walks\nbounded child payloads in wire order and rejects unknown/truncated child data.\nIt reuses the existing scalar codecs. Other families retain their current parsing\nbehavior. The existing D4 duplicate-container rejection is a separate TODO.\n\nSee [OpenCable verification](opencable-verification.md) for\nsource interpretations, test coverage, compatibility changes and the hardware\nacceptance checklist. Historical cipher assignments are encoding facts, not\nrecommendations to enable obsolete TLS suites.\n\n## SNMP VarBind naming and editing contract\n\nWhen adding a specification-backed SNMP VarBind definition, use the OSCAR grammar\nstatement matching its TLV length field: `Snmp11` for the one-byte-length form,\nand `Snmp64` for the two-byte-length form. Length means the outer TLV length\nfield width, not payload size or the SNMP BER length. Preserve the numeric TLV\npath and confirm type/length encoding against the applicable specification;\nnaming does not authorize changing wire types.\n\nThis convention applies to complete SNMP VarBinds (OID, type, value), not bare\nOID-valued settings such as access-view subtrees. Do not rename every `oid`\ncodec entry. New VarBind entries must agree across registry, grammar, parser,\nexporter and UI, including nested parent paths. Avoid ambiguous `SnmpOID`\nVarBind names. Cover independent wire bytes and binary/text round trips.\n\nThe UI presents OID, Type and Value fields for supported VarBind statements.\nValidation must wrap nested statements in their actual registry ancestors before\ncompiling with OSCAR; validating a nested statement at the root is incorrect.\n\n## Complete-file minimum validation\n\nThe user-facing [minimum configuration matrix](minimum-configuration.md) records\nwhich family compilers enforce required settings and which checks remain absent.\nUpdate that guide whenever family minimum-validation behavior changes.\n\n`DocsisMinimumRequirements` owns top-level minimum checks as a public, stateless\nmodule shared by compilers and UI/API callers. It accepts text or binary files\nwith explicit `InputFormat` and `DocsisVersion` enums, or in-memory text/bytes.\nLegacy file-type integers are converted through `DocsisVersion.fromConfigurationFileType`\nat compiler/API boundaries; validation never accepts an ambiguous integer version. Parsing and complete\nassembly precede validation; missing parameters prevent finalization and writing.\nCompilers validate generated integrity fields and End after finalization. Fragment\nimport/export remains available for editor drafts and codec tests.\n\n- [x] Share one minimum validator across regular DOCSIS and DOCSIS 4.0 compilation.\n- [x] Require 3/24/25 before finalization; preserve legacy DOCSIS 1.0 Class of Service.\n- [x] Require 6/7/255 in finalized output; fix inverted legacy presence check.\n- [x] Test text/binary inputs, missing settings, framing and valid shipped profiles.\n- [x] Supply positive/negative examples and complete eRouter lab profiles.\n- [ ] Integrate explicit minimum-validation feedback in OSCAR-UI after dependency update.\n\nSee [minimum validation](docsis-minimum-validation.md) for source boundaries,\nAPI usage and limitations. Requiredness is separate from repetition, fragmentation,\nchild semantics and MIC authentication; this change does not implement those checks.\n\n## Diagnostic logging\n\nLog4j owns level filtering for simple parameterized messages. Expensive hex/JSON\nformatting uses lazy suppliers where practical. Guards remain for diagnostic-only\nloops, database iteration/checked operations and mutable state where unwrapping\nwould change evaluation or side effects. Shared-secret values are not logged.\n\n- [x] Remove redundant guards and route debug-only console output through Log4j.\n- [x] Remove legacy regex-group, parser/export hex, strip-loop and disassembly\n  buffer traces, plus normal-operation stack dumps; preserve matcher state and\n  processing loops.\n- [x] Verify DOCSIS 3.1/4.0 compile/export/recompile bytes with DEBUG on and off.\n\nFollow the [QA logging guidance](../skills/qa-hygiene/SKILL.md#debug-logging).\n\n## Registry-only dictionary access\n\n`TlvDictionary` and `TlvRegistry` own lookup and catalog loading. Dictionary\nidentifiers remain unchanged; their constants now live in `TlvDictionary`.\nThe retired SQL connection/query package, SQL-backed dictionary overload and\ndatabase export/path helpers have been removed. This is an intentional public\nAPI removal during the revamp. Useful examples now use registry lookups;\ndatabase-only demos have been removed.\n\n- [x] Remove database implementation and obsolete setup from examples.\n- [x] Route remaining dictionary references through the JSON registry.\n\n## Data type pattern validation\n\n`DataTypeFormatConversion` shares octet/port fragments and precompiles its patterns.\nIPv6 alternatives bound the number of explicit words, including dotted tails;\ntransport encoders read named captures from a single whole-input match.\nPair/MAC list repetition is possessive to avoid stack growth on large lists.\nMapped IPv6 transports retain 16 address bytes, and accepted MAC separators are\nnormalized before encoding. See [format contracts](data-type-formats.md).\n\n- [x] Document pattern examples and remove the external regex reference.\n- [x] Test range boundaries, malformed inputs, large lists and binary round trips.\n\n## QA enforcement and build identity\n\nThe release number has one owner: the Maven project version. Resource filtering\nis limited to `oscar-build.properties`; registries, MIB data and other resources\nare copied verbatim. `BuildInfo` reads that metadata and fails explicitly when it\nis missing or unfiltered. `Constants.OSCAR_VERSION` remains an API alias rather\nthan an independent literal; callers should rebuild to avoid old inlined constants.\nRelease tooling changes only the POM and applicable documentation. Packaging checks\ncompare both JAR manifests/resources with the POM; JUnit checks runtime banners.\n\n- [x] Centralize the runtime version and test missing/unfiltered metadata.\n- [x] Enforce SPDX headers on changed handwritten Java; test missing headers.\n- [x] Exclude generated ANTLR files from formatting/manual hygiene, not compilation.\n- [x] Complete reviewed datatype/dictionary API banners and remove byte-pair waste.\n- [x] Replace the always-true bit-mask validator with tested complete-byte validation.\n- [ ] Finish repository-wide legacy API documentation and strict compiler lint.\n\nSee [audit findings and limits](qa-hygiene-audit.md).\n\n## One MIC generation path\n\n`DocsisMicFinalizer` owns MIC insertion and End/padding for every DOCSIS compiler\nrevision. `DocsisMicRules` owns ordered legacy coverage and the MD5/HMAC-MD5\nprimitives; generation and `DocsisMicVerifier` share those rules. The verifier\nstill hashes original byte slices, never compiled replacement data. Family\nvalidation stays in the compilers; DPoE uses the shared generation path with its\nhistorical coverage, and DPoG retains its optional unsigned output.\n\nCoverage is explicit: `LEGACY_COMPATIBILITY` preserves OSCAR's existing\nDOCSIS 1.0-3.0/DPoE selection. `DOCSIS_31_AND_40` applies the separately reviewed\nMULPI 3.1 I21 and 4.0 I12 Annex D.2.1 rules. The latter removes legacy types 4/26\nand adds type 59 after type 20. This refactor does not certify the historical\nprofile against older specifications. There is one base ordering plus these\nexplicit differences, not independently maintained duplicate lists.\n\n`DocsisTlvTypes` owns primitive compile-time wire identifiers. MIC coverage lists\nuse those names throughout; the original boxed `Constants` fields are compatibility\naliases. The identifier owner never depends on MIC rules, avoiding circular class\ninitialization. `TlvRegistry` owns named family identifiers used by compiler,\nminimum-validation, dictionary and MIC profile selection; those callers do not\nrepeat catalog-name string literals. Tests check alias values and both initialization orders.\n\nThe old public MIC list remains a deprecated immutable alias; `getCmMIC(byte[])`\nremains a compatibility delegate. Callers can no longer mutate the global list.\nStandard MIC compilation retains parameter order; the existing extended-MIC\nordering behavior is unchanged. Complete output has one End byte and only the\nzero padding needed for four-byte alignment. All string keys use UTF-8.\n\n- [x] Remove duplicate compiler digest, stripping and trailer code.\n- [x] Share selection and cryptographic primitives with verification.\n- [x] Keep legacy/current coverage explicit and preserve public entry points.\n- [x] Test independent digest inputs for all six DOCSIS revisions and repeated TLVs.\n- [x] Retain explicit/implicit HMAC-MD5 and MMH regression coverage.\n\nSee [MIC API and compatibility notes](mic-verification.md#shared-generation-and-compatibility).\n\n## Valueless text-template TLVs\n\nA recognized valueless placeholder such as `NetworkAccess;` is accepted as\nreference-template syntax. `TlvConfigurationFileParser.enterEmptyTLV()` validates\nthe name without assigning a value; the placeholder contributes no encoded TLV\nto binary output. Unknown names are still errors. An explicit value such as\n`NetworkAccess 0;` is not a placeholder and is encoded normally. This rule does\nnot classify an explicitly quoted empty string as an absent value; its handling\nbelongs to the relevant datatype and length constraints.\n\nParsing a template does not establish a complete configuration. If a required\nTLV remains valueless, it is absent from the assembled binary and applicable\ncomplete-file minimum validation can reject finalization. Keep fragment/template\nparsing separate from those checks; do not silently supply deployment defaults.\n\n## Configuration text export\n\n`ConfigurationFileExport` separates input/family selection, ordered decoding and\ncertificate-fragment assembly, syntax rendering, catalog help, and file writing.\nInput adapters share initialization. One append buffer renders the body; shared\nleaf/SNMP/annotation helpers preserve values and paths. `PrettyPrint` remains the\nowner of final indentation and empty-template-container removal. Public overloads\nand per-instance option persistence remain compatible.\n`TemplateBannerLevel` independently controls the leading comment: `FULL` is the\ncompatible default, `SPDX` retains copyright/license, and `SPDX_AUTHOR` adds\nattribution; `DISABLE` omits the leading banner entirely. The exporter setter applies to subsequent text and file exports;\nTLV selection, annotations, and binary encoding are unaffected.\n\n- [x] Replace loop string concatenation and repeated constructor setup.\n- [x] Document rendering stages, public contracts and shared immutable BER names.\n- [x] Preserve exact body formatting with fixed pre-refactor fixtures.\n- [x] Keep binary round trips and all-family template coverage as regression gates.\n- [x] Bound definition lookup and reject incomplete rendering; report write failures.\n\nSee [text export](text-export.md) for the output and error contracts.\n\n### Raw SNMP builder encoding\n\nThe three OID-based `TlvBuilder.add` overloads share one VarBind encoder.\nThe caller selects Snmp11 (one length byte) or Snmp64 (two length bytes);\nshort Snmp64 values retain the leading zero length byte. Limits apply to the\ncomplete BER payload, including the OID and BER headers, not string characters.\nSnmp11's 255-byte VarBind limit follows CM-SP-MULPIv3.1-I21-201020,\nC.1.2.5, printed pp. 617–618. Snmp64 uses the existing PacketCable two-byte\nwire contract; this does not make type 64 a DOCSIS SNMP definition.\n\nInvalid inputs and oversized payloads throw `IllegalArgumentException` without\nchanging bytes or metadata. No automatic type promotion or fragmentation occurs.\nSNMP4J encodes the VarBind directly, avoiding BERService's value logging on this\nAPI path. Counter64 accepts the raw unsigned 64-bit pattern in a Java long;\nInteger32 and unsigned 32-bit values are range-checked before conversion.\n\n`TlvBuilderSnmpTest` locks down fixed headers, all three overloads, full BER\nlength boundaries, multibyte text, numeric types and failure atomicity. Its first\nnine cases reproduced eight failures before the fix. An independent literal\nSnmp64 fixture protects against using the same encoder as the sole test oracle.\n\n## CI and release gate\n\nA single `ci.yml` pipeline runs CodeQL before the supported OS matrix. Branch\npushes validate only. Version tags matching the POM publish JARs and checksums\nonly after every OS passes. Manual publication requests use the same gate.\nSee [development workflow](wiki/development.md#codeql-before-ci-and-release-builds)\nfor the matrix, permissions, recovery procedure and flow diagram.\n\n## ZIP utility dependency\n\n`utilities.Zip` uses OpenJDK `java.util.zip`; Zip4j is no longer a runtime\nor build dependency. The two existing `ZipFile` signatures remain available:\nthe single-entry overload uses the given archive filename, while the map\noverload appends `.zip` to its base name. Both add/replace entries while keeping\nunrelated existing entries. Empty maps do nothing. Entry separators use `/`.\n\nThe utility writes one complete temporary archive, closes it, then replaces the\ndestination (atomic move when supported). Failed archive construction preserves\nthe destination and removes the temporary file. Existing ordinary STORED and\nDEFLATED entries and archive comments are preserved; new entries use DEFLATE.\nThe legacy void methods log I/O failures rather than returning a success flag.\n\nThere is still no ZIP option in the bulk CLI. `ConfigurationFile.writeToZip()`\nremains a deprecated no-op solely for compatibility; its historical `true`\nreturn does not indicate that an archive was created. Its dead Zip4j helpers\nwere removed. OSCAR-UI has no source callers of either ZIP API.\n\n`ZipTest` covers entry bytes, names, empty entries/maps, append/replacement,\nSTORED entries, comments, failed updates and temporary cleanup. The opt-in\n[10,000-entry comparison](benchmarks/jdk-zip/README.md) records timings before\nand after replacing Zip4j.\n\n## Build toolchain security\n\nLocal checks, the installer, release tooling and CI use the checked-in Apache\nMaven Wrapper. Its distribution URL and SHA-256 in\n`.mvn/wrapper/maven-wrapper.properties` own the Maven pin. Wrapper downloads stay\nin the user cache; system Maven and user credentials are not replaced. Use\n`./mvnw` on Unix and `./mvnw.cmd` in Windows PowerShell.\n\nThe POM pins lifecycle plugins, including Clean, Resources, Install and Deploy,\ninstead of inheriting Maven's defaults. Dependency inspection is also\npinned. Clean, Resources, Shade and AntRun temporarily override Plexus Utils\nfor CVE-2025-67030. The inspection plugin overrides BeanUtils for CVE-2025-48734;\nremove those overrides only after upstream plugins resolve\npatched versions and a fresh scan confirms them. Build-plugin dependencies are\nseparate from application dependencies and are not included in the OSCAR JAR.\n\nAudit both resolved dependency trees and the plugin libraries actually loaded\nby the pinned Maven. Advisory matches require reachability review; no matches\nare not proof that a build or application has no vulnerabilities. Installation and\ndeployment are separate from ordinary package/test checks. The unused Maven Site\nlifecycle is disabled in `.mvn/jvm.config`, avoiding its obsolete server stack;\nOSCAR documentation and wiki tooling do not use it. Re-enabling Site requires a\nseparate dependency review.\n\nThe 2026-10-22 OSV audit found no advisory matches across 164 distinct Maven\ncoordinates from application/test dependencies, active plugin dependency graphs,\nobserved package-time plugin class realms and the Maven distribution's embedded\nPOM metadata. This is a point-in-time inventory check, not an exploitability\nassessment or a guarantee of security. Windows/macOS execution remains CI work.\n\n`dependency:resolve-plugins` also inventories the unused Site plugin. Its\ndependencies still have advisory matches; do not report those as fixed. For the\nactive-build inventory, use\n`./mvnw dependency:resolve-plugins -DexcludeArtifactIds=maven-site-plugin`.\nConfirm Site is absent from the effective build plugins and `./mvnw site` rejects\nthe disabled lifecycle before excluding it. Explicit plugin-goal invocation is\nstill possible: this setting is not a plugin execution sandbox. See the\n[Maven release notes](https://maven.apache.org/docs/3.10.0/release-notes.html)\nfor the lifecycle property.\n\n### Monthly dependency monitoring\n\n`dependency-security.yml` runs on the default branch at 08:23 UTC on the first\nday of each month, or manually through Actions. It does not run on pushes or PRs\nand does not gate release publication. One Ubuntu runner invokes\n`tools/quality/dependency-security.py` with the pinned Maven wrapper.\n\nThe scan queries OSV for all resolved application/test dependencies and Maven\nplugins with their transitive dependencies. It excludes the unused Site plugin\nonly when absent from the effective build plugins; if Site is re-enabled, its\ndependencies are included. This scheduled scope does not inspect Maven's own\ndistribution, dynamically loaded plugin libraries, JDK/OS packages, or GitHub\nActions. It supplements CodeQL and Dependabot rather than replacing them.\n\nAny advisory match fails the job for review; an API or resolution error also\nfails instead of reporting a clean scan. OSV pagination is consumed completely.\nOnly public Maven coordinates are sent to OSV. Reports under\n`target/security-audit/` identify affected coordinates and advisory IDs; CI\nretains the summary and JSON report for 35 days. The README badge reflects the\nlatest workflow outcome, not a guarantee of security or a scan of every commit.\n\n## Recoverable text formatting diagnostics\n\n`TextLinter` owns read-only syntax and SNMP value-format lint, exposed independently\nof the compilers through immutable `TextLintReport` results. CLI and future\nOSCAR-UI integrations share this API; neither should duplicate datatype rules.\nSee [text lint API and recovery](text-lint.md) for coordinates, limits, CLI usage,\nexamples and validation scope.\n\nThe generated ANTLR lexer and parser remain the syntax authority. A collecting\nerror listener allows default parser recovery within bounded statements. A\nregression-tested boundary adapter prevents the legacy wildcard SNMP OID rule\nfrom absorbing subsequent valid TLVs, and resumes after malformed quoted lines.\nGenerated parser sources and compilation entry points are unchanged. Unexpected\nJava errors propagate; only expected input problems become lint diagnostics.\n\nDiagnostics carry stable categories, severity, source ranges and lexical TLV\nancestry. Offsets use zero-based UTF-16 with exclusive ends; lines and columns\nare one-based. An editor must associate each immutable report with its exact\nbuffer revision. Lint may skip damaged regions and must never emit a partial\nbinary or claim complete configuration conformance. Limits and invalid wrappers\nare reported as incomplete scans. Compilation and final-file validation remain\nseparate operations.\n\n## DOCSIS 3.1 I25 catalog and container ownership\n\nManufacturer and co-signer CVC chains (81/82) use the existing\n`multi_tlv_byte_array` registry codec. Binary export joins successive fragments;\ntext import emits 254-byte fragments. A chain remains one logical registry\ninstance. Transport preservation does not validate certificate trust or MICs.\n\nSNMP coexistence (53) permits repeated top-level entries and repeated 53.2\naddress-access containers. The parser creates independent container instances\nfrom immutable templates; the decoder bounds child traversal to each instance.\nThe same mechanism applies to every DOCSIS container, including repeated ASF\nmatching criteria and Enhanced HQoS constituents. Registry structure drives this\nbehavior rather than a hard-coded list of special top-level types. IPv4 and IPv6\nrows retain their values and wire order. Other file families retain their own\nparsing rules.\n\nThe DOCSIS catalog edition is `CM-SP-MULPIv3.1-I25-230419`; its source hash\nidentifies the bundled I25 text. I21 remains available for historical citations.\nNew configuration entries include DUT filtering, UNI control, diplexer settings,\nAQM/low-latency/HQoS, light sleep, and DOCSIS SYNC. TLV 88 is an opaque HEX\npayload: the referenced LLX I02 does not publish its child numbers. Do not invent\nchild definitions. Reserved DOCSIS 4.0 and REG-only additions are excluded.\n\nSee the\n[coverage audit](../skills/oscar-docsis-31-config-tlvs/references/coverage-audit.md)\nfor implemented paths, delegated specifications, and compatibility\nlimits. Registry presence and successful round trips do not prove complete\nspecification coverage.\n\n## Vendor-scoped DOCSIS extension data\n\nDOCSIS TLV 43 is scoped by its first child, VendorId (type 8, length 3).\nMULPI 3.1 I25 C.1.1.18, printed p. 600, and C.1.1.18.2, p. 607,\npermit repeated containers and vendor-defined child meanings. MULPI 4.0 I12\nC.1.1.18, pp. 698–699, uses the same VendorId selection rule.\n\n`DocsisVendorExtension` owns the shared instance checks. For VendorId `FFFFFF`,\nthe decoder uses known general-extension definitions and preserves unknown children\nas hex. For any other VendorId, all children other than VendorId are opaque;\nstandard child numbers must not imply standard meanings. No vendor-specific\ncatalog is currently registered. Missing, malformed or duplicate VendorId fields,\ntruncated child framing, and overlong assembled containers are rejected.\n\n### Unknown DOCSIS fields\n\nDOCSIS 3.1 and 4.0 preserve structurally complete unknown fields at the root or\ninside known containers. The instance name is always `UnknownTLV`; its numeric\n`Type`, `ParentTypeList`, `byte_array` codec and hexadecimal `Value` remain separate\nmetadata. Shared registries are unchanged. Unknown contents are opaque, not\nrecursively guessed or declared specification-compliant.\n\n```text\nDocsis {\n    eRouterConfig {\n        TR-069ManagementServer {\n            UnknownTLV 7 \"01\";\n        }\n    }\n    UnknownTLV 242 \"00:01:02\";\n}\n```\n\nThis illustrates syntax, not a complete provisioning profile. The numeric type is\nrequired to reconstruct the wire bytes. `UnknownTLV 242 \"\";` preserves a zero-length\nfield. Previous suffixed input names remain readable, but exports use the generic\nname with a separate decimal type. Known identifiers cannot be disguised as raw\nfields outside vendor-specific scope. VendorId-first and duplicate checks remain.\nUnknown framing assumes one length octet; malformed/truncated input still fails.\nByte order, duplicates and payload bytes must survive binary/text/binary round trips.\nPreservation does not authenticate MICs or validate unknown field semantics.\n\n`ConfigurationFileExport.getTopLevelTLVJSON()` exposes opaque instance metadata.\nClients must use instance type/path metadata instead of requiring a registry entry,\nand handle the separate type operand in `UnknownTLV` text. The ANTLR grammar owns\nthis syntax; generated parser files are regenerated, never manually patched.\n`VendorExtensionRoundTripTest` covers nested/root unknown fields, vendor scope,\nzero-length and repeated payloads, and malformed data. ACS Override 202.2.7 remains\nunverified because eRouter I21 B.4.3.7 specifies length N; its bytes are preserved.\n\nThe disassembler reads files completely before decoding and fails construction on\nunreadable input. Diagnostics use Log4j without dumping provisioning payloads;\npublic compatibility signatures remain unchanged. `TlvDisassembleFileTest` covers\nthe read failure and unchanged-input behavior.\n\n\n## PacketCable version profiles and embedded boundaries\n\nPacketCable 1.5/2.0 share `res/tlv-registry/packetcable.json` and its codecs.\n`PacketCableVersion` is the protocol selector. The public\n`TlvRegistry.forPacketCable(version)` API exposes edition-specific metadata:\n1.5 excludes 38.8; 2.0 includes it. Existing `forFamily(\"packetcable\")` exposes\nthe compatibility union, so clients needing edition accuracy must use the typed\nAPI. PacketCable 1.0 remains a legacy compatibility route, not newly certified.\nText headers and explicit export types select the profile. Automatic binary\nidentification cannot reliably choose a PacketCable edition.\n\nType 38 is a composite with independent repeated receivers. Type 43 is opaque\nHEX, including its inner sub-TLV headers. This preserves arbitrary vendor data\nwithout introducing dynamic vendor definitions into the global registry.\n`PacketCablePayloadValidation` checks standalone fragment framing and 2.0 ASCII\nOUI encoding on text assembly and explicit binary export. It is a reusable API;\nit does not validate mandatory MIB objects or authenticate a provisioning file.\n\nStandalone files have 254 start/end markers. DOCSIS 216 (eMTA) and 220 (eDVA)\nare separate eSAFE envelopes and remain opaque; no catalog reference attaches\nthe standalone registry. eDOCSIS permits repeated envelopes with ordered\nforwarding but delegates payload encoding to each service specification. Never\ninfer that an embedded device consumes its whole standalone file inside one TLV.\nSee the [PacketCable source map](../skills/oscar-packetcable-config-tlvs/references/source-map.md)\nfor exact sections, source hashes, coverage and outstanding semantic checks.\n\n\n## Registry source edition notation\n\nA registry's `edition` identifies the specification issue(s) from which its\nreviewed definitions derive, separately from the OSCAR release version. For a\nsingle source, use its complete specification identifier. For multiple sources,\njoin complete identifiers with exactly ` + ` (space, plus, space):\n\n```json\n\"edition\": \"PKT-SP-PROV1.5-C01-191120 + PKT-SP-EUE-PROV-C01-140314\"\n```\n\nUse ` + ` consistently, rather than mixing it with `|`. Preserve the individual\nidentifiers so API/UI consumers, including About, can display each source\nseparately. The combined string records provenance; it does not select a runtime\nprotocol profile or claim complete compliance with every listed specification.\nKeep source hashes and per-definition applicability in the corresponding source\nmanifest and coverage notes. This notation does not change the existing single\n`sourceSha256` field into a hash of all listed sources.\n\n## Deferred numeric presentation of short byte arrays\n\nTrack the proposed optional decimal representation for verified numeric byte-array\nTLVs of one through four bytes in the [text-export TODO](text-export.md#todo-optional-numeric-display-for-short-byte-arrays).\nThis may require registry presentation metadata shared by CLI and UI consumers.\nCanonical hex encoding remains unchanged until display-only versus reimportable\nsyntax, signedness, width and byte order are explicitly defined and tested.\n\n## Deferred digit-map editing and validation support\n\nThe [digit-map TODO](text-lint.md#todo-digit-map-text-validation-and-editing-api)\ntracks specification-based text validation and reusable extraction/replacement\nAPIs. OSCAR owns dialect-aware diagnostics and SNMP encoding; OSCAR-UI owns the\nnotepad-style editor and companion-file save workflow. Validation must be\nread-only and distinguish dial-plan syntax from provisioning/device acceptance.\n\n\n## GOV-A1\n\nLocal governance. Generic standards and original ARC records remain project-local. PDE is reviewed read-only at cf8273f985c7512f008db0ea6977d42800b51e13; copied standards have explicit provenance. Preserve all original protocol/architecture/history sections. Source: .foundation.json, dev-scripts/arc/, skills/. Validation: tools/quality/check_governance.py and test_governance.py.\n\nRequirements: [GOV-R1](wiki/Requirements.md#gov-r1).\n\n\n## PY-A1\n\nPython process boundary. Create src/com/comcast/oscar/python/{Bridge,ConfigurationType,Protocol}.java. Reuse ConfigurationFileImport, ConfigurationFileExport, ConfigurationFile, TlvBuilder, TlvVariableBinding and TlvDictionary. Reject the legacy CLI: file-only I/O, banners, mutable command state and key-path parsing cannot meet this contract. No existing Java public API signatures, coordinates, codecs or CLI behavior change. Python never owns configuration algorithms.\n\nRequirements: [PY-R1](wiki/Requirements.md#py-r1), [PY-R2](wiki/Requirements.md#py-r2), [PY-R3](wiki/Requirements.md#py-r3).\n\n\n## PY-A2\n\nPython package and atomic files. Create python/src/oscar/{codec,runtime,types,exceptions,__init__}.py. Public encode/decode and encode_file/decode_file signatures match the request. ConfigType is a typed enum with stable string wire names validated against Java constants. RuntimeOptions is an immutable validated record; Operation is a closed enum. Reject primitive edition selectors. Decode requires an explicit type; encode detects only unique headers. Docsis and DPoE shared headers require an explicit edition. No secret means import-only bytes, without complete-file validation or generated integrity. A supplied secret invokes existing commit/finalization (including PacketCable hashes and DPoG validation); empty signing secrets are rejected by existing rules. No text repair or codec duplication. Atomic sibling writes use exclusive publication unless overwrite=True; aliases of input are rejected.\n\nRequirements: [PY-R2](wiki/Requirements.md#py-r2), [PY-R3](wiki/Requirements.md#py-r3), [PY-R4](wiki/Requirements.md#py-r4).\n\n\n## PY-A3\n\nDistribution and parity. Create tools/python/{build_wheel,validate}.py, python/pyproject.toml, examples and unittest categories. Wheel bundles the shaded JAR and dependency licenses, uses the POM version, and requires Java 21 and Python 3.10+. Maven remains usable without Python. A Java test-only reference generator independently reuses the original 12-case and 56-case synthetic providers; Python uses those exact vectors and two iterations. Public PacketCable fixture provenance/hashes remain unchanged. Existing cross-platform jobs install and test the same wheel, and release attaches it alongside existing JARs. Hosted execution remains unverified until actually run.\n\nRequirements: [PY-R5](wiki/Requirements.md#py-r5), [PY-R6](wiki/Requirements.md#py-r6), [PY-R7](wiki/Requirements.md#py-r7).\n\n```arc\n[\n  {\n    \"id\": \"GOV-A1\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"gov-a1\",\n    \"title\": \"Local governance\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"requirements\": [\n      \"GOV-R1\"\n    ]\n  },\n  {\n    \"id\": \"PY-A1\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"py-a1\",\n    \"title\": \"Python process boundary\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"requirements\": [\n      \"PY-R1\",\n      \"PY-R2\",\n      \"PY-R3\"\n    ],\n    \"successor\": \"JP-A1\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  },\n  {\n    \"id\": \"PY-A2\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"py-a2\",\n    \"title\": \"Python package and atomic files\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"requirements\": [\n      \"PY-R2\",\n      \"PY-R3\",\n      \"PY-R4\"\n    ],\n    \"successor\": \"JP-A2\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  },\n  {\n    \"id\": \"PY-A3\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"py-a3\",\n    \"title\": \"Distribution and parity\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"requirements\": [\n      \"PY-R5\",\n      \"PY-R6\",\n      \"PY-R7\"\n    ],\n    \"successor\": \"JP-A3\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  }\n]\n```\n\n\n### DPoE loss-guard correspondence\n\nUnder PY-A1, DPoECompiler retains its inherited DocsisCompiler envelope. The\nprocess adapter reuses ConfigurationFile.stripFinalize's legacy DOCSIS-envelope\noperation solely to compare pre/post-export parameter bytes. Actual processing\ncontinues to select DPoE; no existing Java API is changed. This distinguishes\nordinary terminal padding from discarded unknown parameters. The regression\ncompares complete encoded binaries, including all MICs and finalization bytes.\nThe single registered project validation owner is tools/run-all.sh, which invokes\nARC/link checks and the Java/Python source boundary checks. Maven remains Java-only.\n\n\n### Verbatim execution evidence\n\nGOV-A1 also owns .gitattributes: ARC receipts and command logs use -text, so\ncheckout line-ending conversion cannot invalidate recorded byte hashes. Raw log\nwhitespace is preserved with a narrowly scoped Git whitespace exception. This\nnever relaxes handwritten source checks or edits captured output.\n\n## JP-A1\n\nCurrent approved successor to historical PY-A1. Python applications use OscarCodec\nwith independent ConfigType selection; Java stays the sole importer/exporter/compiler.\nReuse all existing Java configuration owners. Retain the unreleased module helpers\nas compatibility delegates (local artifact users may already use them); class methods\nown the implementation. No signature changes to existing Java consumers or POM.\nA small EmbeddedCodec safety facade, justified by thread-local logging suppression,\nsynchronized Java state, DPoE no-loss checks and sanitized failures, invokes the\nexisting Java APIs; JPype JClass, constructors, methods and JArray/JByte perform actual\ncommunication and conversion. Remove Bridge/Protocol only after migration parity.\nExtend codec.py, __init__.py, ConfigurationType.java; create EmbeddedCodec.java.\nValidation: unit/test_api.py, EmbeddedCodecTest.java and roundtrip/test_roundtrip.py.\n\n```mermaid\nclassDiagram\n    class OscarCodec {\n        -ConfigType config_type\n        +__init__(config_type)\n        +encode(config_text, shared_secret) bytes\n        +decode(config_data) str\n        +encode_file(input_file, output_file, shared_secret, overwrite) Path\n        +decode_file(input_file, output_file, overwrite) Path\n    }\n    class ConfigType {\n        <<enumeration>>\n    }\n    class JavaRuntime {\n        <<internal singleton>>\n        +ensure_started()\n        +validate_runtime()\n        +resolve_class()\n        +is_started() bool\n    }\n    class RuntimeOptions {\n        <<immutable validated record>>\n        +Path jvm_path\n        +Path jar_path\n        +Path cache_parent\n    }\n    class JvmState {\n        <<enumeration>>\n        NEW\n        INITIALIZING\n        READY\n        FAILED\n    }\n    class JPype {\n        <<external>>\n        +startJVM()\n        +JClass()\n        +JArray()\n    }\n    class EmbeddedCodec {\n        <<minimal safety facade>>\n        +encode() byte[]\n        +decode() String\n    }\n    class OscarJavaAPI {\n        <<existing authoritative owners>>\n    }\n    class OscarError\n    class EncodeError\n    class DecodeError\n    class JavaRuntimeError\n    OscarCodec --> ConfigType\n    OscarCodec --> JavaRuntime\n    JavaRuntime --> RuntimeOptions\n    JavaRuntime --> JvmState\n    JavaRuntime --> JPype\n    JPype --> EmbeddedCodec\n    EmbeddedCodec --> OscarJavaAPI\n    OscarError <|-- EncodeError\n    OscarError <|-- DecodeError\n    OscarError <|-- JavaRuntimeError\n```\n\nRequirements: [JP-R1](wiki/Requirements.md#jp-r1),\n[JP-R2](wiki/Requirements.md#jp-r2), [JP-R5](wiki/Requirements.md#jp-r5).\n\n## JP-A2\n\nExtend runtime.py as internal JavaRuntime manager: lazy initialization under one\nprocess-wide lock, JPype JVM library discovery with explicit OSCAR_JVM override,\narchitecture validation before loading and Java 21/dependency/engine validation.\nReuse only compatible pre-existing JVMs with the same engine identity, safe isolated\nSNMP cache configured before OSCAR initialization; reject uncertain compatibility.\nNever shut down or restart the JVM. Reject inherited fork state; use spawn/forkserver\nbefore JVM startup. No process timeouts or safe hard cancellation exist in this model.\nSerialize calls internally and in the Java facade for mutable parser/dictionary/cache\nstate; external Java calls bypassing the facade remain caller-owned. Do not change\nglobal streams or root logging. Suppress OSCAR events for the current operation\nthread only. Reject unsafe logging/cache ownership in application-owned JVMs.\nSecrets are operation arguments only; bounds and redacted Python/Java errors remain.\nExtend NetSNMP.isSnmptranslateInstalled with an embedded-mode-only opt-out: numeric\nexports and bundled OID aliases must not invoke host snmptranslate or depend on\nworking-directory MIB paths. Ordinary Java/CLI lookup behavior remains unchanged.\nThe installed Unicode-path parity regression exposed host-tool output corrupting\nOID aliases; retain the failed receipt and verify the whole independent corpus.\nKeep existing atomic sibling-write helpers; class file methods call class memory\nmethods. Extend types.py/exceptions.py; preserve legacy runtime exception import\nthrough an alias to JavaRuntimeError. Validation: unit/test_runtime.py,\nintegration/test_lifecycle.py, integration/test_engine.py and unit/test_api.py.\n\nRequirements: [JP-R3](wiki/Requirements.md#jp-r3), [JP-R4](wiki/Requirements.md#jp-r4).\n\n## JP-A3\n\nExtend existing wheel tools/metadata, installed tests/examples and CI. Bundle only\nportable Java artifacts; resolve JPype1 separately with compatible prebuilt wheels\nand never silently build native code. Preserve POM version authority and all JARs.\nCapture baseline wheel hash/revision and memory binary/text snapshots before removal;\nbenchmarks under python/benchmarks run legacy code only in isolated test workers.\nMeasure identical full finalized DOCSIS fixtures at 1,10,100,1000 operations with\nan explicitly recorded bounded caller count and separate cold/first observations,\nparity, cold/first and steady timings, percentiles, throughput and environment.\nIndependent Java providers and all 98 parity cases remain unchanged. New lifecycle\nsubprocesses are test isolation, never production Java IPC. Hosted OS/release\nexecution remains explicitly deferred; preserve staged legacy governance gaps.\nSource: tools/python/, python/pyproject.toml, .github/workflows/ci.yml, benchmarks.\nValidation: installed unit/integration/roundtrip/packaging, examples and Java suite.\n\nRequirements: [JP-R5](wiki/Requirements.md#jp-r5),\n[JP-R6](wiki/Requirements.md#jp-r6), [JP-R7](wiki/Requirements.md#jp-r7).\n\n```arc\n[\n  {\n    \"id\": \"JP-A1\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"jp-a1\",\n    \"title\": \"OscarCodec and direct authoritative Java integration\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"requirements\": [\n      \"JP-R1\",\n      \"JP-R2\",\n      \"JP-R5\"\n    ],\n    \"predecessors\": [\n      \"PY-A1\"\n    ]\n  },\n  {\n    \"id\": \"JP-A2\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"jp-a2\",\n    \"title\": \"Shared JVM lifecycle, security and atomic files\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"requirements\": [\n      \"JP-R3\",\n      \"JP-R4\"\n    ],\n    \"predecessors\": [\n      \"PY-A2\"\n    ]\n  },\n  {\n    \"id\": \"JP-A3\",\n    \"kind\": \"architecture\",\n    \"anchor\": \"jp-a3\",\n    \"title\": \"JPype distribution, migration evidence and measured performance\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"requirements\": [\n      \"JP-R5\",\n      \"JP-R6\",\n      \"JP-R7\"\n    ],\n    \"predecessors\": [\n      \"PY-A3\"\n    ]\n  }\n]\n```\n\n### JP-A3 Python development setup owner\n\nExtend install.sh --development to dispatch project-local runtime/build dependency\nsetup through tools/python/setup_environment.py. The same helper owns --python\ninspection, binary-only pip and offline wheelhouse support; ordinary Maven builds\nremain independent. Validate with tools/quality/test_python_setup.py under JP-T7.\n\n### JP-A2 JVM thread ownership\n\nLazy initialization may occur on a Python worker. Detach an adapter-created JVM's\ncreator thread before that worker exits, including failed initialization. JPype\nthread attachment probes are cached Python customizer functions: resolving a\nJava class method can itself attach the caller and invalidate a later probe.\nEach codec operation releases newly attached worker resources while retaining\napplication-owned attachments. Encode converts/copies and releases temporary\nJava handles before detaching. State uses the closed JvmState lifecycle enum.\nFresh-process concurrency tests retain first-call, shutdown and attachment proof.\n\n### JP-A1 class and owner navigation\n\n| UML element | Implementation owner | Contract |\n| --- | --- | --- |\n| OscarCodec | [codec.py](../python/src/oscar/codec.py) | [JP-R2](wiki/Requirements.md#jp-r2) |\n| ConfigType | [types.py](../python/src/oscar/types.py) | [JP-R2](wiki/Requirements.md#jp-r2) |\n| JavaRuntime | [runtime.py](../python/src/oscar/runtime.py) | [JP-R3](wiki/Requirements.md#jp-r3) |\n| EmbeddedCodec | [Java safety facade](../src/com/comcast/oscar/python/EmbeddedCodec.java) | [JP-R1](wiki/Requirements.md#jp-r1) |\n| OscarJavaAPI | [Existing Java configuration owners](../src/com/comcast/oscar/configurationfile/ConfigurationFile.java) | [JP-R1](wiki/Requirements.md#jp-r1) |\n| JPype | [Reviewed official API](https://jpype.readthedocs.io/en/v1.7.1/api.html) | [JP-R3](wiki/Requirements.md#jp-r3) |\n\nWorkflow/document implementation under JP-T5 depends on installed packaging,\nwhile the independent long-running benchmark remains JP-T4. Final reporting\nrequires both; documentation editing need not wait for benchmark collection.\n\n### JP-A2 Unicode engine provenance\n\nJPype's Unicode classpath loader can omit CodeSource locations. The runtime accepts\nthat specific JPype loader only after resolving every matching class resource via\nJarURLConnection and verifying each complete JAR hash against the bundled engine.\nUnknown loaders, loose classes and conflicting archives fail. Native classpath\nlocations use their CodeSource URI. This preserves the same engine-identity gate\nfor installed paths containing spaces or non-ASCII characters.\n",
+        "docs/wiki/Requirements.md": "# Requirements\n\n## Runtime\n- Java 21 (JRE/JDK)\n\n## Build\n- Maven 3.9+\n\n## Platforms\n- Linux (primary)\n- CI targets Ubuntu 22.04, 24.04, and 26.04 LTS\n\n## Optional\n- Net-SNMP (`snmptranslate`) for dotted/textual OID translation support\n- See [NetSNMP](./NetSNMP.md)\n\n\n## GOV-R1\n\nEvery functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.\n\nArchitecture: [GOV-A1](../architecture.md#gov-a1). Tasks: [GOV-T1](../development/checklist.md#gov-t1).\n\n\n## PY-R1\n\nPython SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.\n\nArchitecture: [PY-A1](../architecture.md#py-a1). Tasks: [PY-T1](../development/checklist.md#py-t1).\n\n\n## PY-R2\n\nThe four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.\n\nArchitecture: [PY-A1](../architecture.md#py-a1), [PY-A2](../architecture.md#py-a2). Tasks: [PY-T1](../development/checklist.md#py-t1).\n\n\n## PY-R3\n\nThe process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.\n\nArchitecture: [PY-A1](../architecture.md#py-a1), [PY-A2](../architecture.md#py-a2). Tasks: [PY-T1](../development/checklist.md#py-t1).\n\n\n## PY-R4\n\nFile APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.\n\nArchitecture: [PY-A2](../architecture.md#py-a2). Tasks: [PY-T1](../development/checklist.md#py-t1).\n\n\n## PY-R5\n\nAll 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.\n\nArchitecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T2](../development/checklist.md#py-t2).\n\n\n## PY-R6\n\nThe standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.\n\nArchitecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T3](../development/checklist.md#py-t3).\n\n\n## PY-R7\n\nCI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.\n\nArchitecture: [PY-A3](../architecture.md#py-a3). Tasks: [PY-T4](../development/checklist.md#py-t4), [PY-T5](../development/checklist.md#py-t5).\n\n```arc\n[\n  {\n    \"id\": \"GOV-R1\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"gov-r1\",\n    \"title\": \"Every functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"GOV-A1\"\n    ],\n    \"tasks\": [\n      \"GOV-T1\"\n    ],\n    \"acceptance\": \"Every functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.\"\n  },\n  {\n    \"id\": \"PY-R1\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r1\",\n    \"title\": \"Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A1\"\n    ],\n    \"tasks\": [\n      \"PY-T1\"\n    ],\n    \"acceptance\": \"Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.\",\n    \"successor\": \"JP-R1\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  },\n  {\n    \"id\": \"PY-R2\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r2\",\n    \"title\": \"The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A1\",\n      \"PY-A2\"\n    ],\n    \"tasks\": [\n      \"PY-T1\"\n    ],\n    \"acceptance\": \"The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.\",\n    \"successor\": \"JP-R2\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  },\n  {\n    \"id\": \"PY-R3\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r3\",\n    \"title\": \"The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A1\",\n      \"PY-A2\"\n    ],\n    \"tasks\": [\n      \"PY-T1\"\n    ],\n    \"acceptance\": \"The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.\",\n    \"successor\": \"JP-R3\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  },\n  {\n    \"id\": \"PY-R4\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r4\",\n    \"title\": \"File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A2\"\n    ],\n    \"tasks\": [\n      \"PY-T1\"\n    ],\n    \"acceptance\": \"File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.\",\n    \"successor\": \"JP-R4\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  },\n  {\n    \"id\": \"PY-R5\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r5\",\n    \"title\": \"All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A3\"\n    ],\n    \"tasks\": [\n      \"PY-T2\"\n    ],\n    \"acceptance\": \"All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.\",\n    \"successor\": \"JP-R5\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  },\n  {\n    \"id\": \"PY-R6\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r6\",\n    \"title\": \"The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A3\"\n    ],\n    \"tasks\": [\n      \"PY-T3\"\n    ],\n    \"acceptance\": \"The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.\",\n    \"successor\": \"JP-R6\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  },\n  {\n    \"id\": \"PY-R7\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"py-r7\",\n    \"title\": \"CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"approved\": true,\n    \"architecture\": [\n      \"PY-A3\"\n    ],\n    \"tasks\": [\n      \"PY-T4\",\n      \"PY-T5\"\n    ],\n    \"acceptance\": \"CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.\",\n    \"successor\": \"JP-R7\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  }\n]\n```\n\n\n### PY-R3 and PY-R5 integrity clarification\n\nThe adapter loss guard MUST distinguish inherited compiler-envelope handling\nfrom lost parameter data. Minimal padded DPoE profiles SHALL decode and re-encode\nwithout changing complete binary bytes; unknown unsupported DPoE parameters SHALL\nfail explicitly. This clarifies the original no-loss obligation; it does not grant\npermission to normalize binary comparisons or change existing Java consumers.\n\n\n### GOV-R1 evidence-byte preservation\n\nCaptured ARC data and logs SHALL retain exact bytes through Git checkout; source\nwhitespace rules SHALL NOT normalize immutable execution evidence.\n\n## JPype migration requirements\n\nPY-R1 through PY-R7 above are preserved historical contracts, superseded by the\nfollowing user-approved successors. In particular PY-R3 process IPC/timeouts and\nPY-R6 dependency-free Python are deliberately replaced, not silently redefined.\n\n## JP-R1\n\nPython SHALL invoke existing Java APIs through JPype1 without production Java subprocesses or custom JNI; existing Java API, Maven, CLI and packaging contracts SHALL remain compatible and independent of Python.\n\nArchitecture: [JP-A1](../architecture.md#jp-a1). Tasks: [JP-T1](../development/checklist.md#jp-t1), [JP-T5](../development/checklist.md#jp-t5).\n\n## JP-R2\n\nOscarCodec SHALL be the primary typed API with instance-local ConfigType, operation-local secrets, native Python return values, all 12 editions, explicit ambiguity and preserved raw/finalized semantics; compatibility helpers SHALL delegate once.\n\nArchitecture: [JP-A1](../architecture.md#jp-a1). Tasks: [JP-T1](../development/checklist.md#jp-t1).\n\n## JP-R3\n\nA process-wide synchronized lazy JVM manager SHALL validate JVM library architecture, Java 21+, engine identity and dependencies, reject fork/restart/incompatible existing JVMs, configure an isolated cache before engine loading and never automatically shut down the JVM. Operations SHALL serialize shared Java state, redact failures and suppress only operation-thread OSCAR diagnostics; embedded timeouts SHALL NOT be promised.\n\nThe no-process and cache-isolation contract includes optional host OID lookup:\nembedded mode uses numeric OIDs/bundled aliases and does not probe snmptranslate.\nEngine identity validation also applies to Unicode installation paths. Existing\nJava/CLI defaults remain unchanged.\n\nArchitecture: [JP-A2](../architecture.md#jp-a2). Tasks: [JP-T1](../development/checklist.md#jp-t1), [JP-T2](../development/checklist.md#jp-t2).\n\n## JP-R4\n\nClass file methods SHALL reuse memory methods and preserve bounded input, source-alias rejection, atomic publication, explicit overwrite authorization and existing destinations on failure.\n\nArchitecture: [JP-A2](../architecture.md#jp-a2). Tasks: [JP-T1](../development/checklist.md#jp-t1), [JP-T2](../development/checklist.md#jp-t2).\n\n## JP-R5\n\nJPype SHALL match independent Java and original subprocess binaries/text for all 12 cases, two unchanged full-binary iterations and the existing 56 CVC, 4 external PacketCable and 26 vendor cases; lifecycle, byte values, Unicode, errors, concurrency, secret and cache isolation SHALL be tested.\n\nArchitecture: [JP-A1](../architecture.md#jp-a1), [JP-A3](../architecture.md#jp-a3). Tasks: [JP-T0](../development/checklist.md#jp-t0), [JP-T2](../development/checklist.md#jp-t2).\n\n## JP-R6\n\nThe POM-versioned OSCAR wheel SHALL bundle Java dependencies/notices, declare JPype1 with a reviewed version policy, install using only compatible binary Python dependencies, and pass clean installed tests/examples without a source checkout or compilers.\n\nArchitecture: [JP-A3](../architecture.md#jp-a3). Tasks: [JP-T3](../development/checklist.md#jp-t3), [setup JP-T7](../development/checklist.md#jp-t7).\n\n## JP-R7\n\nReproducible subprocess and JPype benchmarks SHALL measure cold/first and repeated encode/decode/roundtrip counts 1,10,100,1000 with parity and environment/latency/throughput; CI SHALL test the same wheel and matching JVM/Python architectures on supported OSs and retain all Java release assets; unexecuted hosted evidence SHALL remain deferred.\n\nArchitecture: [JP-A3](../architecture.md#jp-a3). Tasks: [JP-T4](../development/checklist.md#jp-t4), [JP-T5](../development/checklist.md#jp-t5), [JP-T6](../development/checklist.md#jp-t6).\n\n```arc\n[\n  {\n    \"id\": \"JP-R1\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"jp-r1\",\n    \"title\": \"Python SHALL invoke existing Java APIs through JPype1 without production Java subprocesses or custom JNI; existing Java API, Maven, CLI and packaging contracts SHALL remain compatible and independent of Python.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"JP-A1\"\n    ],\n    \"tasks\": [\n      \"JP-T1\",\n      \"JP-T5\"\n    ],\n    \"acceptance\": \"Python SHALL invoke existing Java APIs through JPype1 without production Java subprocesses or custom JNI; existing Java API, Maven, CLI and packaging contracts SHALL remain compatible and independent of Python.\",\n    \"predecessors\": [\n      \"PY-R1\"\n    ]\n  },\n  {\n    \"id\": \"JP-R2\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"jp-r2\",\n    \"title\": \"OscarCodec SHALL be the primary typed API with instance-local ConfigType, operation-local secrets, native Python return values, all 12 editions, explicit ambiguity and preserved raw/finalized semantics; compatibility helpers SHALL delegate once.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"JP-A1\"\n    ],\n    \"tasks\": [\n      \"JP-T1\"\n    ],\n    \"acceptance\": \"OscarCodec SHALL be the primary typed API with instance-local ConfigType, operation-local secrets, native Python return values, all 12 editions, explicit ambiguity and preserved raw/finalized semantics; compatibility helpers SHALL delegate once.\",\n    \"predecessors\": [\n      \"PY-R2\"\n    ]\n  },\n  {\n    \"id\": \"JP-R3\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"jp-r3\",\n    \"title\": \"A process-wide synchronized lazy JVM manager SHALL validate JVM library architecture, Java 21+, engine identity and dependencies, reject fork/restart/incompatible existing JVMs, configure an isolated cache before engine loading and never automatically shut down the JVM. Operations SHALL serialize shared Java state, redact failures and suppress only operation-thread OSCAR diagnostics; embedded timeouts SHALL NOT be promised.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"JP-A2\"\n    ],\n    \"tasks\": [\n      \"JP-T1\",\n      \"JP-T2\"\n    ],\n    \"acceptance\": \"A process-wide synchronized lazy JVM manager SHALL validate JVM library architecture, Java 21+, engine identity and dependencies, reject fork/restart/incompatible existing JVMs, configure an isolated cache before engine loading and never automatically shut down the JVM. Operations SHALL serialize shared Java state, redact failures and suppress only operation-thread OSCAR diagnostics; embedded timeouts SHALL NOT be promised.\",\n    \"predecessors\": [\n      \"PY-R3\"\n    ]\n  },\n  {\n    \"id\": \"JP-R4\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"jp-r4\",\n    \"title\": \"Class file methods SHALL reuse memory methods and preserve bounded input, source-alias rejection, atomic publication, explicit overwrite authorization and existing destinations on failure.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"JP-A2\"\n    ],\n    \"tasks\": [\n      \"JP-T1\",\n      \"JP-T2\"\n    ],\n    \"acceptance\": \"Class file methods SHALL reuse memory methods and preserve bounded input, source-alias rejection, atomic publication, explicit overwrite authorization and existing destinations on failure.\",\n    \"predecessors\": [\n      \"PY-R4\"\n    ]\n  },\n  {\n    \"id\": \"JP-R5\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"jp-r5\",\n    \"title\": \"JPype SHALL match independent Java and original subprocess binaries/text for all 12 cases, two unchanged full-binary iterations and the existing 56 CVC, 4 external PacketCable and 26 vendor cases; lifecycle, byte values, Unicode, errors, concurrency, secret and cache isolation SHALL be tested.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"JP-A1\",\n      \"JP-A3\"\n    ],\n    \"tasks\": [\n      \"JP-T0\",\n      \"JP-T2\"\n    ],\n    \"acceptance\": \"JPype SHALL match independent Java and original subprocess binaries/text for all 12 cases, two unchanged full-binary iterations and the existing 56 CVC, 4 external PacketCable and 26 vendor cases; lifecycle, byte values, Unicode, errors, concurrency, secret and cache isolation SHALL be tested.\",\n    \"predecessors\": [\n      \"PY-R5\"\n    ]\n  },\n  {\n    \"id\": \"JP-R6\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"jp-r6\",\n    \"title\": \"The POM-versioned OSCAR wheel SHALL bundle Java dependencies/notices, declare JPype1 with a reviewed version policy, install using only compatible binary Python dependencies, and pass clean installed tests/examples without a source checkout or compilers.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"JP-A3\"\n    ],\n    \"tasks\": [\n      \"JP-T3\",\n      \"JP-T7\"\n    ],\n    \"acceptance\": \"The POM-versioned OSCAR wheel SHALL bundle Java dependencies/notices, declare JPype1 with a reviewed version policy, install using only compatible binary Python dependencies, and pass clean installed tests/examples without a source checkout or compilers.\",\n    \"predecessors\": [\n      \"PY-R6\"\n    ]\n  },\n  {\n    \"id\": \"JP-R7\",\n    \"kind\": \"requirements\",\n    \"anchor\": \"jp-r7\",\n    \"title\": \"Reproducible subprocess and JPype benchmarks SHALL measure cold/first and repeated encode/decode/roundtrip counts 1,10,100,1000 with parity and environment/latency/throughput; CI SHALL test the same wheel and matching JVM/Python architectures on supported OSs and retain all Java release assets; unexecuted hosted evidence SHALL remain deferred.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Active\",\n    \"approved\": true,\n    \"architecture\": [\n      \"JP-A3\"\n    ],\n    \"tasks\": [\n      \"JP-T4\",\n      \"JP-T5\",\n      \"JP-T6\"\n    ],\n    \"acceptance\": \"Reproducible subprocess and JPype benchmarks SHALL measure cold/first and repeated encode/decode/roundtrip counts 1,10,100,1000 with parity and environment/latency/throughput; CI SHALL test the same wheel and matching JVM/Python architectures on supported OSs and retain all Java release assets; unexecuted hosted evidence SHALL remain deferred.\",\n    \"predecessors\": [\n      \"PY-R7\"\n    ]\n  }\n]\n```\n\n### JP-R6 development setup clarification\n\nUser steering requires install.sh --development to install JPype1, packaging and\nthe optional wheel/style tools in a checkout-local virtual environment. A focused\n--python mode and read-only --check/--dry-run reuse the same setup owner.\nTask: [JP-T7](../development/checklist.md#jp-t7).\n",
+        "docs/development/checklist.md": "# OSCAR delivery checklist\n\nThis is the canonical current status owner. Historical implementation and\nvalidation records remain at their original paths and are not retroactively accepted.\n\n\n## GOV-T1\n\nComplete: Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.\n\nRequirements: [GOV-R1](../wiki/Requirements.md#gov-r1). Dependencies: none.\n\n\n## PY-T1\n\nComplete: Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.\n\nRequirements: [PY-R1](../wiki/Requirements.md#py-r1), [PY-R2](../wiki/Requirements.md#py-r2), [PY-R3](../wiki/Requirements.md#py-r3), [PY-R4](../wiki/Requirements.md#py-r4). Dependencies: GOV-T1.\n\n\n## PY-T2\n\nComplete: 12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.\n\nRequirements: [PY-R5](../wiki/Requirements.md#py-r5). Dependencies: PY-T1.\n\n\n## PY-T3\n\nComplete: Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.\n\nRequirements: [PY-R6](../wiki/Requirements.md#py-r6). Dependencies: PY-T1.\n\n\n## PY-T4\n\nComplete: Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.\n\nRequirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: PY-T2, PY-T3.\n\n\n## PY-T5\n\nDeferred: Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.\n\nRequirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.\n\n```arc\n[\n  {\n    \"id\": \"GOV-T1\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"gov-t1\",\n    \"title\": \"Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"GOV-R1\"\n    ],\n    \"dependencies\": [],\n    \"source\": [\n      \".foundation.json\",\n      \"AGENTS.md\",\n      \"dev-scripts/arc/arc.py\",\n      \"skills/python-coding-style/SKILL.md\",\n      \".gitattributes\"\n    ],\n    \"tests\": [\n      \"tools/quality/check_governance.py\",\n      \"tools/quality/test_governance.py\"\n    ],\n    \"planned\": [\n      \".foundation.json\",\n      \"AGENTS.md\",\n      \"dev-scripts/arc/arc.py\",\n      \"skills/python-coding-style/SKILL.md\",\n      \"tools/quality/check_governance.py\",\n      \"tools/quality/test_governance.py\"\n    ],\n    \"acceptance\": \"Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.\",\n    \"evidence\": [\n      \".arc/evidence/jpype-final-governance-2026-12-04.json\"\n    ],\n    \"historical_evidence\": [\n      \".arc/evidence/governance-2026-12-04.json\",\n      \".arc/evidence/governance-final-2026-12-04.json\",\n      \".arc/evidence/governance-accepted-2026-12-04.json\",\n      \".arc/evidence/governance-delivery-2026-12-04.json\",\n      \".arc/evidence/governance-verbatim-2026-12-04.json\"\n    ],\n    \"revisions\": [\n      {\n        \"previous\": \"a41735aa7583e2427e2838547d5f6446fe1ee8091de22ccd572176f6a1bf0121\",\n        \"compatible\": true,\n        \"reason\": \"Preserve exact evidence bytes and raw log whitespace across Git checkout platforms.\",\n        \"reference\": \"2026-12-04 final raw-evidence integrity review\"\n      }\n    ]\n  },\n  {\n    \"id\": \"PY-T1\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t1\",\n    \"title\": \"Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"requirements\": [\n      \"PY-R1\",\n      \"PY-R2\",\n      \"PY-R3\",\n      \"PY-R4\"\n    ],\n    \"dependencies\": [\n      \"GOV-T1\"\n    ],\n    \"source\": [\n      \"src/com/comcast/oscar/python/Bridge.java\",\n      \"src/com/comcast/oscar/python/ConfigurationType.java\",\n      \"python/src/oscar/codec.py\",\n      \"python/src/oscar/runtime.py\",\n      \"python/src/oscar/types.py\",\n      \"python/src/oscar/exceptions.py\",\n      \"python/src/oscar/__init__.py\",\n      \"src/com/comcast/oscar/python/Protocol.java\",\n      \"scripts/ci-verify.sh\"\n    ],\n    \"tests\": [\n      \"src/test/java/com/comcast/oscar/python/BridgeTest.java\",\n      \"python/tests/unit/test_api.py\",\n      \"python/tests/unit/test_runtime.py\"\n    ],\n    \"planned\": [\n      \"src/com/comcast/oscar/python/Bridge.java\",\n      \"src/com/comcast/oscar/python/ConfigurationType.java\",\n      \"python/src/oscar/codec.py\",\n      \"python/src/oscar/runtime.py\",\n      \"python/src/oscar/types.py\",\n      \"python/src/oscar/exceptions.py\",\n      \"python/src/oscar/__init__.py\",\n      \"src/test/java/com/comcast/oscar/python/BridgeTest.java\",\n      \"python/tests/unit/test_api.py\",\n      \"python/tests/unit/test_runtime.py\"\n    ],\n    \"acceptance\": \"Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.\",\n    \"evidence\": [\n      \".arc/evidence/python-boundary-accepted-2026-12-04.json\"\n    ],\n    \"historical_evidence\": [\n      \".arc/evidence/python-boundary-2026-12-04.json\"\n    ],\n    \"revisions\": [\n      {\n        \"previous\": \"db656d1cd6edd09c760cb71f674eda5ff66cde800b122b0793e27e73df9ac2dc\",\n        \"compatible\": true,\n        \"reason\": \"Revalidate the DPoE loss guard and add the complete source integration gate; public Java contracts remain unchanged.\",\n        \"reference\": \"2026-12-04 minimal DPoE padding regression\"\n      }\n    ],\n    \"successor\": \"JP-T1\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  },\n  {\n    \"id\": \"PY-T2\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t2\",\n    \"title\": \"12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"requirements\": [\n      \"PY-R5\"\n    ],\n    \"dependencies\": [\n      \"PY-T1\"\n    ],\n    \"source\": [\n      \"src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java\",\n      \"python/tests/roundtrip/test_roundtrip.py\",\n      \"src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java\",\n      \"src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java\"\n    ],\n    \"tests\": [\n      \"python/tests/roundtrip/test_roundtrip.py\",\n      \"python/tests/integration/test_engine.py\"\n    ],\n    \"planned\": [\n      \"src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java\",\n      \"python/tests/roundtrip/test_roundtrip.py\",\n      \"python/tests/integration/test_engine.py\"\n    ],\n    \"acceptance\": \"12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.\",\n    \"evidence\": [\n      \".arc/evidence/python-accepted-cvc-2026-12-04.json\",\n      \".arc/evidence/python-accepted-other-2026-12-04.json\",\n      \".arc/evidence/python-accepted-api-examples-2026-12-04.json\"\n    ],\n    \"successor\": \"JP-T2\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  },\n  {\n    \"id\": \"PY-T3\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t3\",\n    \"title\": \"Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"requirements\": [\n      \"PY-R6\"\n    ],\n    \"dependencies\": [\n      \"PY-T1\"\n    ],\n    \"source\": [\n      \"tools/python/build_wheel.py\",\n      \"tools/python/validate.py\",\n      \"python/pyproject.toml\",\n      \"python/examples/encode_file.py\",\n      \"python/examples/decode_file.py\",\n      \"python/examples/roundtrip_memory.py\",\n      \"python/examples/families_memory.py\"\n    ],\n    \"tests\": [\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"planned\": [\n      \"tools/python/build_wheel.py\",\n      \"tools/python/validate.py\",\n      \"python/pyproject.toml\",\n      \"python/examples/encode_file.py\",\n      \"python/examples/decode_file.py\",\n      \"python/examples/roundtrip_memory.py\",\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"acceptance\": \"Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.\",\n    \"evidence\": [\n      \".arc/evidence/python-wheel-accepted-2026-12-04.json\",\n      \".arc/evidence/python-accepted-api-examples-2026-12-04.json\"\n    ],\n    \"revisions\": [\n      {\n        \"previous\": \"1b6eb441ca83006302f2e66633ca3c2d975585450b93e24a1a97968cf4867ebb\",\n        \"compatible\": true,\n        \"reason\": \"Add explicit examples for each supported family and document empty-string finalization without a fabricated key.\",\n        \"reference\": \"2026-12-04 final requirement/example correspondence review\"\n      }\n    ],\n    \"historical_evidence\": [\n      \".arc/evidence/python-wheel-build-2026-12-04.json\",\n      \".arc/evidence/python-installed-api-package-2026-12-04.json\"\n    ],\n    \"successor\": \"JP-T3\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  },\n  {\n    \"id\": \"PY-T4\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t4\",\n    \"title\": \"Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"requirements\": [\n      \"PY-R7\"\n    ],\n    \"dependencies\": [\n      \"PY-T2\",\n      \"PY-T3\"\n    ],\n    \"source\": [\n      \".github/workflows/ci.yml\",\n      \"docs/python.md\",\n      \"docs/api-roundtrip-tests.md\"\n    ],\n    \"tests\": [\n      \"tools/quality/test_python_workflow.py\"\n    ],\n    \"planned\": [\n      \".github/workflows/ci.yml\",\n      \"docs/python.md\",\n      \"docs/api-roundtrip-tests.md\",\n      \"tools/quality/test_governance.py\",\n      \"tools/quality/test_python_workflow.py\"\n    ],\n    \"acceptance\": \"Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.\",\n    \"evidence\": [\n      \".arc/evidence/python-workflow-docs-2026-12-04.json\"\n    ],\n    \"revisions\": [\n      {\n        \"previous\": \"f97e64c2227cae7151140507e13093f38aa37e03f499b68187ea4be6988fbac6\",\n        \"compatible\": true,\n        \"reason\": \"Make protocol/ref-provider/workflow-test file ownership explicit without changing accepted behavior.\",\n        \"reference\": \"2026-12-04 reviewed implementation checkpoint\"\n      }\n    ],\n    \"successor\": \"JP-T5\",\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  },\n  {\n    \"id\": \"PY-T5\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"py-t5\",\n    \"title\": \"Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Superseded\",\n    \"requirements\": [\n      \"PY-R7\"\n    ],\n    \"dependencies\": [],\n    \"source\": [\n      \".github/workflows/ci.yml\"\n    ],\n    \"tests\": [\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"planned\": [\n      \".github/workflows/ci.yml\",\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"acceptance\": \"Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.\",\n    \"evidence\": [],\n    \"reason\": \"User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.\",\n    \"successor\": \"JP-T6\",\n    \"reference\": \"2026-12-04 attached OSCAR class-based Python API and JPype request\"\n  }\n]\n```\n\n## Current JPype migration\n\nPY tasks above retain their original completed/deferred prose as historical\ncheckpoints; their structured states are Superseded. JP tasks own current delivery.\n\n## JP-T0\n\nComplete: Capture unchanged Java/Python baseline, migration outputs and subprocess benchmarks before replacing production transport.\n\nRequirements: [JP-R5](../wiki/Requirements.md#jp-r5). Dependencies: none.\n\n## JP-T1\n\nComplete: Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.\n\nRequirements: [JP-R1](../wiki/Requirements.md#jp-r1), [JP-R2](../wiki/Requirements.md#jp-r2), [JP-R3](../wiki/Requirements.md#jp-r3), [JP-R4](../wiki/Requirements.md#jp-r4). Dependencies: JP-T0.\n\n## JP-T2\n\nComplete: Validate JPype lifecycles, concurrent isolation and all preserved independent/migration reference round trips.\n\nRequirements: [JP-R3](../wiki/Requirements.md#jp-r3), [JP-R4](../wiki/Requirements.md#jp-r4), [JP-R5](../wiki/Requirements.md#jp-r5). Dependencies: JP-T1.\n\n## JP-T3\n\nComplete: Build, inspect and binary-only offline-install complete wheel; validate all installed tests and examples.\n\nRequirements: [JP-R6](../wiki/Requirements.md#jp-r6). Dependencies: JP-T2.\n\n## JP-T4\n\nComplete: Capture JPype measurements at all four operation counts with parity and comparative environment/latency/throughput report.\n\nRequirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: JP-T2.\n\n## JP-T5\n\nComplete: Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.\n\nRequirements: [JP-R1](../wiki/Requirements.md#jp-r1), [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: JP-T3, JP-T4.\n\n## JP-T6\n\nDeferred: Execute hosted Windows/macOS/Ubuntu matrix and tagged-release lifecycle after separate publication authorization.\n\nRequirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.\n\n```arc\n[\n  {\n    \"id\": \"JP-T0\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"jp-t0\",\n    \"title\": \"Capture unchanged Java/Python baseline, migration outputs and subprocess benchmarks before replacing production transport.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"JP-R5\"\n    ],\n    \"dependencies\": [],\n    \"source\": [\n      \".arc/evidence/jpype-original-benchmark-2026-12-04.py\",\n      \"python/tests/fixtures/subprocess-baseline.json\",\n      \".arc/evidence/jpype-baseline-regression-2026-12-04.log\",\n      \".arc/evidence/jpype-baseline-wheel-2026-12-04.log\",\n      \".arc/evidence/jpype-baseline-java-summary-2026-12-04.json\"\n    ],\n    \"tests\": [\n      \".arc/evidence/jpype-original-roundtrip-test-2026-12-04.py\"\n    ],\n    \"planned\": [\n      \"python/benchmarks/compare.py\",\n      \"python/tests/roundtrip/test_roundtrip.py\"\n    ],\n    \"acceptance\": \"Capture unchanged Java/Python baseline, migration outputs and subprocess benchmarks before replacing production transport.\",\n    \"evidence\": [\n      \".arc/evidence/jpype-baseline-confirmed-2026-12-04.json\"\n    ],\n    \"failed_attempts\": [\n      \".arc/evidence/jpype-baseline-verification-2026-12-04.json\"\n    ]\n  },\n  {\n    \"id\": \"JP-T1\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"jp-t1\",\n    \"title\": \"Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"JP-R1\",\n      \"JP-R2\",\n      \"JP-R3\",\n      \"JP-R4\"\n    ],\n    \"dependencies\": [\n      \"JP-T0\"\n    ],\n    \"source\": [\n      \"python/src/oscar/codec.py\",\n      \"python/src/oscar/runtime.py\",\n      \"python/src/oscar/types.py\",\n      \"python/src/oscar/exceptions.py\",\n      \"python/src/oscar/__init__.py\",\n      \"src/com/comcast/oscar/python/EmbeddedCodec.java\",\n      \"src/com/comcast/oscar/python/ConfigurationType.java\",\n      \"src/com/comcast/oscar/netsnmp/NetSNMP.java\"\n    ],\n    \"tests\": [\n      \"python/tests/unit/test_api.py\",\n      \"python/tests/unit/test_runtime.py\",\n      \"src/test/java/com/comcast/oscar/python/EmbeddedCodecTest.java\"\n    ],\n    \"planned\": [\n      \"python/src/oscar/codec.py\",\n      \"python/src/oscar/runtime.py\",\n      \"python/src/oscar/types.py\",\n      \"python/src/oscar/exceptions.py\",\n      \"python/src/oscar/__init__.py\",\n      \"src/com/comcast/oscar/python/EmbeddedCodec.java\",\n      \"src/com/comcast/oscar/python/ConfigurationType.java\",\n      \"python/tests/unit/test_api.py\",\n      \"python/tests/unit/test_runtime.py\",\n      \"src/test/java/com/comcast/oscar/python/EmbeddedCodecTest.java\"\n    ],\n    \"acceptance\": \"Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.\",\n    \"evidence\": [\n      \".arc/evidence/jpype-numeric-isolation-2026-12-04.json\"\n    ],\n    \"predecessors\": [\n      \"PY-T1\"\n    ],\n    \"historical_evidence\": [\n      \".arc/evidence/jpype-api-runtime-2026-12-04.json\",\n      \".arc/evidence/jpype-core-accepted-2026-12-04.json\",\n      \".arc/evidence/jpype-core-final-2026-12-04.json\",\n      \".arc/evidence/jpype-core-delivery-2026-12-04.json\",\n      \".arc/evidence/jpype-origin-parity-2026-12-04.json\"\n    ]\n  },\n  {\n    \"id\": \"JP-T2\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"jp-t2\",\n    \"title\": \"Validate JPype lifecycles, concurrent isolation and all preserved independent/migration reference round trips.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"JP-R3\",\n      \"JP-R4\",\n      \"JP-R5\"\n    ],\n    \"dependencies\": [\n      \"JP-T1\"\n    ],\n    \"source\": [\n      \"python/tests/roundtrip/test_roundtrip.py\",\n      \"python/tests/integration/lifecycle_worker.py\",\n      \"python/tests/fixtures/subprocess-baseline.json\",\n      \"python/tests/fixtures/subprocess-unicode.json\",\n      \"src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java\",\n      \"src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java\",\n      \"src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java\"\n    ],\n    \"tests\": [\n      \"python/tests/integration/test_engine.py\",\n      \"python/tests/integration/test_lifecycle.py\",\n      \"python/tests/integration/test_migration.py\"\n    ],\n    \"planned\": [\n      \"python/tests/roundtrip/test_roundtrip.py\",\n      \"python/tests/integration/test_engine.py\",\n      \"python/tests/integration/test_lifecycle.py\",\n      \"python/tests/integration/test_migration.py\"\n    ],\n    \"acceptance\": \"Validate JPype lifecycles, concurrent isolation and all preserved independent/migration reference round trips.\",\n    \"evidence\": [\n      \".arc/evidence/jpype-numeric-isolation-2026-12-04.json\"\n    ],\n    \"predecessors\": [\n      \"PY-T2\"\n    ],\n    \"historical_evidence\": [\n      \".arc/evidence/jpype-parity-runtime-2026-12-04.json\",\n      \".arc/evidence/jpype-origin-parity-2026-12-04.json\"\n    ]\n  },\n  {\n    \"id\": \"JP-T3\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"jp-t3\",\n    \"title\": \"Build, inspect and binary-only offline-install complete wheel; validate all installed tests and examples.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"JP-R6\"\n    ],\n    \"dependencies\": [\n      \"JP-T2\"\n    ],\n    \"source\": [\n      \"tools/python/build_wheel.py\",\n      \"tools/python/validate.py\",\n      \"python/pyproject.toml\",\n      \"python/examples/encode_file.py\",\n      \"python/examples/decode_file.py\",\n      \"python/examples/roundtrip_memory.py\",\n      \"python/examples/families_memory.py\"\n    ],\n    \"tests\": [\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"planned\": [\n      \"tools/python/build_wheel.py\",\n      \"tools/python/validate.py\",\n      \"python/pyproject.toml\",\n      \"python/examples/encode_file.py\",\n      \"python/examples/decode_file.py\",\n      \"python/examples/roundtrip_memory.py\",\n      \"python/examples/families_memory.py\",\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"acceptance\": \"Build, inspect and binary-only offline-install complete wheel; validate all installed tests and examples.\",\n    \"evidence\": [\n      \".arc/evidence/jpype-installed-numeric-2026-12-04.json\"\n    ],\n    \"predecessors\": [\n      \"PY-T3\"\n    ],\n    \"failed_attempts\": [\n      \".arc/evidence/jpype-wheel-installed-2026-12-04.json\",\n      \".arc/evidence/jpype-installed-accepted-2026-12-04.json\"\n    ]\n  },\n  {\n    \"id\": \"JP-T4\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"jp-t4\",\n    \"title\": \"Capture JPype measurements at all four operation counts with parity and comparative environment/latency/throughput report.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"JP-R7\"\n    ],\n    \"dependencies\": [\n      \"JP-T2\"\n    ],\n    \"source\": [\n      \"python/benchmarks/compare.py\",\n      \"tools/python/check_benchmarks.py\",\n      \"docs/benchmarks/python-jpype/README.md\",\n      \"docs/benchmarks/python-jpype/SHA256SUMS\",\n      \"docs/benchmarks/python-jpype/cold-executions.json\",\n      \"docs/benchmarks/python-jpype/comparison.csv\",\n      \"docs/benchmarks/python-jpype/final-executions.json\",\n      \"docs/benchmarks/python-jpype/final.log\",\n      \"docs/benchmarks/python-jpype/jpype-1.json\",\n      \"docs/benchmarks/python-jpype/jpype-2.json\",\n      \"docs/benchmarks/python-jpype/jpype-3.json\",\n      \"docs/benchmarks/python-jpype/original-harness.py\",\n      \"docs/benchmarks/python-jpype/subprocess-cold-1.json\",\n      \"docs/benchmarks/python-jpype/subprocess-cold-2.json\",\n      \"docs/benchmarks/python-jpype/subprocess-cold-3.json\",\n      \"docs/benchmarks/python-jpype/subprocess.json\",\n      \"docs/benchmarks/python-jpype/subprocess.log\"\n    ],\n    \"tests\": [\n      \"tools/python/check_benchmarks.py\"\n    ],\n    \"planned\": [\n      \"tools/python/check_benchmarks.py\"\n    ],\n    \"acceptance\": \"Capture JPype measurements at all four operation counts with parity and comparative environment/latency/throughput report.\",\n    \"evidence\": [\n      \".arc/evidence/jpype-performance-archive-2026-12-04.json\"\n    ]\n  },\n  {\n    \"id\": \"JP-T5\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"jp-t5\",\n    \"title\": \"Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"JP-R1\",\n      \"JP-R7\"\n    ],\n    \"dependencies\": [\n      \"JP-T3\"\n    ],\n    \"source\": [\n      \".github/workflows/ci.yml\",\n      \"scripts/ci-verify.sh\",\n      \"docs/python.md\",\n      \"docs/api-roundtrip-tests.md\",\n      \"AGENTS.md\",\n      \"skills/qa-hygiene/SKILL.md\",\n      \"README.md\",\n      \"THIRD_PARTY_NOTICES.md\",\n      \"docs/wiki/development.md\",\n      \"docs/development/README.md\",\n      \"docs/development/python/design.md\",\n      \"docs/development/python/report.md\",\n      \"docs/development/python/validation.md\",\n      \"docs/development/python/jpype-review.md\",\n      \"python/README.md\",\n      \".arc/evidence/jpype-final-regression-2026-12-04.log\",\n      \".arc/evidence/jpype-final-java-summary-2026-12-04.json\",\n      \".arc/evidence/jpype-git-helper-regressions-2026-12-04.log\",\n      \".arc/evidence/jpype-final-artifact-check-2026-12-04.py\",\n      \".arc/evidence/jpype-existing-java-lint-2026-12-04.log\",\n      \".arc/evidence/jpype-existing-tool-style-2026-12-04.log\"\n    ],\n    \"tests\": [\n      \"tools/quality/test_python_workflow.py\"\n    ],\n    \"planned\": [\n      \".github/workflows/ci.yml\",\n      \"scripts/ci-verify.sh\",\n      \"docs/python.md\",\n      \"docs/api-roundtrip-tests.md\",\n      \"AGENTS.md\",\n      \"skills/qa-hygiene/SKILL.md\",\n      \"README.md\",\n      \"THIRD_PARTY_NOTICES.md\",\n      \"docs/wiki/development.md\",\n      \"docs/development/README.md\",\n      \"docs/development/python/design.md\",\n      \"docs/development/python/report.md\",\n      \"docs/development/python/validation.md\",\n      \"docs/development/python/jpype-review.md\",\n      \"python/README.md\",\n      \".arc/evidence/jpype-final-regression-2026-12-04.log\",\n      \".arc/evidence/jpype-final-java-summary-2026-12-04.json\",\n      \".arc/evidence/jpype-git-helper-regressions-2026-12-04.log\",\n      \"tools/quality/test_python_workflow.py\"\n    ],\n    \"acceptance\": \"Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.\",\n    \"evidence\": [\n      \".arc/evidence/jpype-final-governance-2026-12-04.json\"\n    ],\n    \"predecessors\": [\n      \"PY-T4\"\n    ],\n    \"failed_attempts\": [\n      \".arc/evidence/jpype-documentation-delivery-2026-12-04.json\"\n    ]\n  },\n  {\n    \"id\": \"JP-T6\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"jp-t6\",\n    \"title\": \"Execute hosted Windows/macOS/Ubuntu matrix and tagged-release lifecycle after separate publication authorization.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Deferred\",\n    \"requirements\": [\n      \"JP-R7\"\n    ],\n    \"dependencies\": [],\n    \"source\": [\n      \".github/workflows/ci.yml\"\n    ],\n    \"tests\": [\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"planned\": [\n      \".github/workflows/ci.yml\",\n      \"python/tests/packaging/test_wheel.py\"\n    ],\n    \"acceptance\": \"Execute hosted Windows/macOS/Ubuntu matrix and tagged-release lifecycle after separate publication authorization.\",\n    \"evidence\": [],\n    \"predecessors\": [\n      \"PY-T5\"\n    ],\n    \"reason\": \"No push, release, publication or nonlocal OS execution authorized; workflow source validation does not establish hosted runtime acceptance.\"\n  }\n]\n```\n\n## JP-T7\n\nComplete: Extend install.sh --development with project-local binary-only Python\nruntime/build tools; expose a focused --python profile and read-only inspection.\nRequirements: [JP-R6](../wiki/Requirements.md#jp-r6). Dependencies: none.\n\n```arc\n[\n  {\n    \"id\": \"JP-T7\",\n    \"kind\": \"checklist\",\n    \"anchor\": \"jp-t7\",\n    \"title\": \"Install JPype and development tools in a project-local venv via install.sh --development; focused Python setup and read-only check/dry-run never invoke host installation.\",\n    \"owner\": \"integration-lead\",\n    \"state\": \"Complete\",\n    \"requirements\": [\n      \"JP-R6\"\n    ],\n    \"dependencies\": [],\n    \"source\": [\n      \"install.sh\",\n      \"tools/python/setup_environment.py\",\n      \"python/runtime-requirements.txt\",\n      \"python/build-requirements.txt\"\n    ],\n    \"tests\": [\n      \"tools/quality/test_python_setup.py\"\n    ],\n    \"planned\": [\n      \"tools/python/setup_environment.py\",\n      \"tools/quality/test_python_setup.py\"\n    ],\n    \"acceptance\": \"Development setup includes JPype and packaging plus wheel/style tools; binary-only pip, isolation, missing/read-only/offline/error paths pass without system provisioning.\",\n    \"evidence\": [\n      \".arc/evidence/jpype-development-setup-2026-12-04.json\"\n    ],\n    \"historical_evidence\": [\n      \".arc/evidence/jpype-setup-2026-12-04.json\",\n      \".arc/evidence/jpype-setup-reviewed-2026-12-04.json\"\n    ]\n  }\n]\n```\n"
+      },
+      "entries": {
+        "GOV-A1": {
+          "id": "GOV-A1",
+          "kind": "architecture",
+          "anchor": "gov-a1",
+          "title": "Local governance",
+          "owner": "integration-lead",
+          "state": "Active",
+          "requirements": [
+            "GOV-R1"
+          ],
+          "document": "docs/architecture.md"
+        },
+        "PY-A1": {
+          "id": "PY-A1",
+          "kind": "architecture",
+          "anchor": "py-a1",
+          "title": "Python process boundary",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "requirements": [
+            "PY-R1",
+            "PY-R2",
+            "PY-R3"
+          ],
+          "successor": "JP-A1",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/architecture.md"
+        },
+        "PY-A2": {
+          "id": "PY-A2",
+          "kind": "architecture",
+          "anchor": "py-a2",
+          "title": "Python package and atomic files",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "requirements": [
+            "PY-R2",
+            "PY-R3",
+            "PY-R4"
+          ],
+          "successor": "JP-A2",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/architecture.md"
+        },
+        "PY-A3": {
+          "id": "PY-A3",
+          "kind": "architecture",
+          "anchor": "py-a3",
+          "title": "Distribution and parity",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "requirements": [
+            "PY-R5",
+            "PY-R6",
+            "PY-R7"
+          ],
+          "successor": "JP-A3",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/architecture.md"
+        },
+        "JP-A1": {
+          "id": "JP-A1",
+          "kind": "architecture",
+          "anchor": "jp-a1",
+          "title": "OscarCodec and direct authoritative Java integration",
+          "owner": "integration-lead",
+          "state": "Active",
+          "requirements": [
+            "JP-R1",
+            "JP-R2",
+            "JP-R5"
+          ],
+          "predecessors": [
+            "PY-A1"
+          ],
+          "document": "docs/architecture.md"
+        },
+        "JP-A2": {
+          "id": "JP-A2",
+          "kind": "architecture",
+          "anchor": "jp-a2",
+          "title": "Shared JVM lifecycle, security and atomic files",
+          "owner": "integration-lead",
+          "state": "Active",
+          "requirements": [
+            "JP-R3",
+            "JP-R4"
+          ],
+          "predecessors": [
+            "PY-A2"
+          ],
+          "document": "docs/architecture.md"
+        },
+        "JP-A3": {
+          "id": "JP-A3",
+          "kind": "architecture",
+          "anchor": "jp-a3",
+          "title": "JPype distribution, migration evidence and measured performance",
+          "owner": "integration-lead",
+          "state": "Active",
+          "requirements": [
+            "JP-R5",
+            "JP-R6",
+            "JP-R7"
+          ],
+          "predecessors": [
+            "PY-A3"
+          ],
+          "document": "docs/architecture.md"
+        },
+        "GOV-R1": {
+          "id": "GOV-R1",
+          "kind": "requirements",
+          "anchor": "gov-r1",
+          "title": "Every functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "GOV-A1"
+          ],
+          "tasks": [
+            "GOV-T1"
+          ],
+          "acceptance": "Every functional change SHALL update the one original ARC, retain historical evidence, and run local validation. Staged legacy adoption MUST remain explicit.",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R1": {
+          "id": "PY-R1",
+          "kind": "requirements",
+          "anchor": "py-r1",
+          "title": "Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "approved": true,
+          "architecture": [
+            "PY-A1"
+          ],
+          "tasks": [
+            "PY-T1"
+          ],
+          "acceptance": "Python SHALL delegate to Java; existing Java API signatures, Maven coordinates, packaging and CLI behavior MUST remain compatible and buildable without Python.",
+          "successor": "JP-R1",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R2": {
+          "id": "PY-R2",
+          "kind": "requirements",
+          "anchor": "py-r2",
+          "title": "The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "approved": true,
+          "architecture": [
+            "PY-A1",
+            "PY-A2"
+          ],
+          "tasks": [
+            "PY-T1"
+          ],
+          "acceptance": "The four typed memory/file operations SHALL support all 12 existing editions; exact edition ambiguity SHALL fail rather than silently select a default. Unfinalized encoding and signed compilation SHALL be distinguished.",
+          "successor": "JP-R2",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R3": {
+          "id": "PY-R3",
+          "kind": "requirements",
+          "anchor": "py-r3",
+          "title": "The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "approved": true,
+          "architecture": [
+            "PY-A1",
+            "PY-A2"
+          ],
+          "tasks": [
+            "PY-T1"
+          ],
+          "acceptance": "The process boundary SHALL use bounded binary-safe stdin/stdout, fixed redacted errors, explicit protocol/version and timeouts; secrets SHALL NOT occur in argv/logs; cache and working state SHALL be isolated with no intermediate configuration files.",
+          "successor": "JP-R3",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R4": {
+          "id": "PY-R4",
+          "kind": "requirements",
+          "anchor": "py-r4",
+          "title": "File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "approved": true,
+          "architecture": [
+            "PY-A2"
+          ],
+          "tasks": [
+            "PY-T1"
+          ],
+          "acceptance": "File APIs SHALL prevent source aliases, require overwrite authorization, publish atomically and retain existing destinations on any processing failure.",
+          "successor": "JP-R4",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R5": {
+          "id": "PY-R5",
+          "kind": "requirements",
+          "anchor": "py-r5",
+          "title": "All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "approved": true,
+          "architecture": [
+            "PY-A3"
+          ],
+          "tasks": [
+            "PY-T2"
+          ],
+          "acceptance": "All 12 deterministic cases SHALL perform two complete byte-identical round trips and match independent Java binary/text references; applicable 56 CVC cases, public PacketCable and vendor cases SHALL preserve bytes, ordering, hashes, boundaries and provenance without text repair.",
+          "successor": "JP-R5",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R6": {
+          "id": "PY-R6",
+          "kind": "requirements",
+          "anchor": "py-r6",
+          "title": "The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "approved": true,
+          "architecture": [
+            "PY-A3"
+          ],
+          "tasks": [
+            "PY-T3"
+          ],
+          "acceptance": "The standalone wheel SHALL include Java dependencies/licenses, match the POM version, have no runtime Python dependency, install without a source checkout or compilers, and execute examples and tests from a clean environment.",
+          "successor": "JP-R6",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "PY-R7": {
+          "id": "PY-R7",
+          "kind": "requirements",
+          "anchor": "py-r7",
+          "title": "CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "approved": true,
+          "architecture": [
+            "PY-A3"
+          ],
+          "tasks": [
+            "PY-T4",
+            "PY-T5"
+          ],
+          "acceptance": "CI SHALL validate the same wheel on Ubuntu, Windows and macOS and release SHALL retain existing JARs and add the wheel/checksum. Hosted validation SHALL NOT be reported passed without execution.",
+          "successor": "JP-R7",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/wiki/Requirements.md"
+        },
+        "JP-R1": {
+          "id": "JP-R1",
+          "kind": "requirements",
+          "anchor": "jp-r1",
+          "title": "Python SHALL invoke existing Java APIs through JPype1 without production Java subprocesses or custom JNI; existing Java API, Maven, CLI and packaging contracts SHALL remain compatible and independent of Python.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "JP-A1"
+          ],
+          "tasks": [
+            "JP-T1",
+            "JP-T5"
+          ],
+          "acceptance": "Python SHALL invoke existing Java APIs through JPype1 without production Java subprocesses or custom JNI; existing Java API, Maven, CLI and packaging contracts SHALL remain compatible and independent of Python.",
+          "predecessors": [
+            "PY-R1"
+          ],
+          "document": "docs/wiki/Requirements.md"
+        },
+        "JP-R2": {
+          "id": "JP-R2",
+          "kind": "requirements",
+          "anchor": "jp-r2",
+          "title": "OscarCodec SHALL be the primary typed API with instance-local ConfigType, operation-local secrets, native Python return values, all 12 editions, explicit ambiguity and preserved raw/finalized semantics; compatibility helpers SHALL delegate once.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "JP-A1"
+          ],
+          "tasks": [
+            "JP-T1"
+          ],
+          "acceptance": "OscarCodec SHALL be the primary typed API with instance-local ConfigType, operation-local secrets, native Python return values, all 12 editions, explicit ambiguity and preserved raw/finalized semantics; compatibility helpers SHALL delegate once.",
+          "predecessors": [
+            "PY-R2"
+          ],
+          "document": "docs/wiki/Requirements.md"
+        },
+        "JP-R3": {
+          "id": "JP-R3",
+          "kind": "requirements",
+          "anchor": "jp-r3",
+          "title": "A process-wide synchronized lazy JVM manager SHALL validate JVM library architecture, Java 21+, engine identity and dependencies, reject fork/restart/incompatible existing JVMs, configure an isolated cache before engine loading and never automatically shut down the JVM. Operations SHALL serialize shared Java state, redact failures and suppress only operation-thread OSCAR diagnostics; embedded timeouts SHALL NOT be promised.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "JP-A2"
+          ],
+          "tasks": [
+            "JP-T1",
+            "JP-T2"
+          ],
+          "acceptance": "A process-wide synchronized lazy JVM manager SHALL validate JVM library architecture, Java 21+, engine identity and dependencies, reject fork/restart/incompatible existing JVMs, configure an isolated cache before engine loading and never automatically shut down the JVM. Operations SHALL serialize shared Java state, redact failures and suppress only operation-thread OSCAR diagnostics; embedded timeouts SHALL NOT be promised.",
+          "predecessors": [
+            "PY-R3"
+          ],
+          "document": "docs/wiki/Requirements.md"
+        },
+        "JP-R4": {
+          "id": "JP-R4",
+          "kind": "requirements",
+          "anchor": "jp-r4",
+          "title": "Class file methods SHALL reuse memory methods and preserve bounded input, source-alias rejection, atomic publication, explicit overwrite authorization and existing destinations on failure.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "JP-A2"
+          ],
+          "tasks": [
+            "JP-T1",
+            "JP-T2"
+          ],
+          "acceptance": "Class file methods SHALL reuse memory methods and preserve bounded input, source-alias rejection, atomic publication, explicit overwrite authorization and existing destinations on failure.",
+          "predecessors": [
+            "PY-R4"
+          ],
+          "document": "docs/wiki/Requirements.md"
+        },
+        "JP-R5": {
+          "id": "JP-R5",
+          "kind": "requirements",
+          "anchor": "jp-r5",
+          "title": "JPype SHALL match independent Java and original subprocess binaries/text for all 12 cases, two unchanged full-binary iterations and the existing 56 CVC, 4 external PacketCable and 26 vendor cases; lifecycle, byte values, Unicode, errors, concurrency, secret and cache isolation SHALL be tested.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "JP-A1",
+            "JP-A3"
+          ],
+          "tasks": [
+            "JP-T0",
+            "JP-T2"
+          ],
+          "acceptance": "JPype SHALL match independent Java and original subprocess binaries/text for all 12 cases, two unchanged full-binary iterations and the existing 56 CVC, 4 external PacketCable and 26 vendor cases; lifecycle, byte values, Unicode, errors, concurrency, secret and cache isolation SHALL be tested.",
+          "predecessors": [
+            "PY-R5"
+          ],
+          "document": "docs/wiki/Requirements.md"
+        },
+        "JP-R6": {
+          "id": "JP-R6",
+          "kind": "requirements",
+          "anchor": "jp-r6",
+          "title": "The POM-versioned OSCAR wheel SHALL bundle Java dependencies/notices, declare JPype1 with a reviewed version policy, install using only compatible binary Python dependencies, and pass clean installed tests/examples without a source checkout or compilers.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "JP-A3"
+          ],
+          "tasks": [
+            "JP-T3",
+            "JP-T7"
+          ],
+          "acceptance": "The POM-versioned OSCAR wheel SHALL bundle Java dependencies/notices, declare JPype1 with a reviewed version policy, install using only compatible binary Python dependencies, and pass clean installed tests/examples without a source checkout or compilers.",
+          "predecessors": [
+            "PY-R6"
+          ],
+          "document": "docs/wiki/Requirements.md"
+        },
+        "JP-R7": {
+          "id": "JP-R7",
+          "kind": "requirements",
+          "anchor": "jp-r7",
+          "title": "Reproducible subprocess and JPype benchmarks SHALL measure cold/first and repeated encode/decode/roundtrip counts 1,10,100,1000 with parity and environment/latency/throughput; CI SHALL test the same wheel and matching JVM/Python architectures on supported OSs and retain all Java release assets; unexecuted hosted evidence SHALL remain deferred.",
+          "owner": "integration-lead",
+          "state": "Active",
+          "approved": true,
+          "architecture": [
+            "JP-A3"
+          ],
+          "tasks": [
+            "JP-T4",
+            "JP-T5",
+            "JP-T6"
+          ],
+          "acceptance": "Reproducible subprocess and JPype benchmarks SHALL measure cold/first and repeated encode/decode/roundtrip counts 1,10,100,1000 with parity and environment/latency/throughput; CI SHALL test the same wheel and matching JVM/Python architectures on supported OSs and retain all Java release assets; unexecuted hosted evidence SHALL remain deferred.",
+          "predecessors": [
+            "PY-R7"
+          ],
+          "document": "docs/wiki/Requirements.md"
+        },
+        "GOV-T1": {
+          "id": "GOV-T1",
+          "kind": "checklist",
+          "anchor": "gov-t1",
+          "title": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "GOV-R1"
+          ],
+          "dependencies": [],
+          "source": [
+            ".foundation.json",
+            "AGENTS.md",
+            "dev-scripts/arc/arc.py",
+            "skills/python-coding-style/SKILL.md",
+            ".gitattributes"
+          ],
+          "tests": [
+            "tools/quality/check_governance.py",
+            "tools/quality/test_governance.py"
+          ],
+          "planned": [
+            ".foundation.json",
+            "AGENTS.md",
+            "dev-scripts/arc/arc.py",
+            "skills/python-coding-style/SKILL.md",
+            "tools/quality/check_governance.py",
+            "tools/quality/test_governance.py"
+          ],
+          "acceptance": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
+          "evidence": [
+            ".arc/evidence/jpype-final-governance-2026-12-04.json"
+          ],
+          "historical_evidence": [
+            ".arc/evidence/governance-2026-12-04.json",
+            ".arc/evidence/governance-final-2026-12-04.json",
+            ".arc/evidence/governance-accepted-2026-12-04.json",
+            ".arc/evidence/governance-delivery-2026-12-04.json",
+            ".arc/evidence/governance-verbatim-2026-12-04.json"
+          ],
+          "revisions": [
+            {
+              "previous": "a41735aa7583e2427e2838547d5f6446fe1ee8091de22ccd572176f6a1bf0121",
+              "compatible": true,
+              "reason": "Preserve exact evidence bytes and raw log whitespace across Git checkout platforms.",
+              "reference": "2026-12-04 final raw-evidence integrity review"
+            }
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T1": {
+          "id": "PY-T1",
+          "kind": "checklist",
+          "anchor": "py-t1",
+          "title": "Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "requirements": [
+            "PY-R1",
+            "PY-R2",
+            "PY-R3",
+            "PY-R4"
+          ],
+          "dependencies": [
+            "GOV-T1"
+          ],
+          "source": [
+            "src/com/comcast/oscar/python/Bridge.java",
+            "src/com/comcast/oscar/python/ConfigurationType.java",
+            "python/src/oscar/codec.py",
+            "python/src/oscar/runtime.py",
+            "python/src/oscar/types.py",
+            "python/src/oscar/exceptions.py",
+            "python/src/oscar/__init__.py",
+            "src/com/comcast/oscar/python/Protocol.java",
+            "scripts/ci-verify.sh"
+          ],
+          "tests": [
+            "src/test/java/com/comcast/oscar/python/BridgeTest.java",
+            "python/tests/unit/test_api.py",
+            "python/tests/unit/test_runtime.py"
+          ],
+          "planned": [
+            "src/com/comcast/oscar/python/Bridge.java",
+            "src/com/comcast/oscar/python/ConfigurationType.java",
+            "python/src/oscar/codec.py",
+            "python/src/oscar/runtime.py",
+            "python/src/oscar/types.py",
+            "python/src/oscar/exceptions.py",
+            "python/src/oscar/__init__.py",
+            "src/test/java/com/comcast/oscar/python/BridgeTest.java",
+            "python/tests/unit/test_api.py",
+            "python/tests/unit/test_runtime.py"
+          ],
+          "acceptance": "Existing Java regression passes; typed API, protocol/redaction, bounds, ambiguity, subprocess and atomic-file regressions pass.",
+          "evidence": [
+            ".arc/evidence/python-boundary-accepted-2026-12-04.json"
+          ],
+          "historical_evidence": [
+            ".arc/evidence/python-boundary-2026-12-04.json"
+          ],
+          "revisions": [
+            {
+              "previous": "db656d1cd6edd09c760cb71f674eda5ff66cde800b122b0793e27e73df9ac2dc",
+              "compatible": true,
+              "reason": "Revalidate the DPoE loss guard and add the complete source integration gate; public Java contracts remain unchanged.",
+              "reference": "2026-12-04 minimal DPoE padding regression"
+            }
+          ],
+          "successor": "JP-T1",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T2": {
+          "id": "PY-T2",
+          "kind": "checklist",
+          "anchor": "py-t2",
+          "title": "12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "requirements": [
+            "PY-R5"
+          ],
+          "dependencies": [
+            "PY-T1"
+          ],
+          "source": [
+            "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java",
+            "python/tests/roundtrip/test_roundtrip.py",
+            "src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java",
+            "src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java"
+          ],
+          "tests": [
+            "python/tests/roundtrip/test_roundtrip.py",
+            "python/tests/integration/test_engine.py"
+          ],
+          "planned": [
+            "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java",
+            "python/tests/roundtrip/test_roundtrip.py",
+            "python/tests/integration/test_engine.py"
+          ],
+          "acceptance": "12 two-iteration byte/text parity cases, 56 CVC cases, pinned public PacketCable and vendor cases pass against installed wheel.",
+          "evidence": [
+            ".arc/evidence/python-accepted-cvc-2026-12-04.json",
+            ".arc/evidence/python-accepted-other-2026-12-04.json",
+            ".arc/evidence/python-accepted-api-examples-2026-12-04.json"
+          ],
+          "successor": "JP-T2",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T3": {
+          "id": "PY-T3",
+          "kind": "checklist",
+          "anchor": "py-t3",
+          "title": "Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "requirements": [
+            "PY-R6"
+          ],
+          "dependencies": [
+            "PY-T1"
+          ],
+          "source": [
+            "tools/python/build_wheel.py",
+            "tools/python/validate.py",
+            "python/pyproject.toml",
+            "python/examples/encode_file.py",
+            "python/examples/decode_file.py",
+            "python/examples/roundtrip_memory.py",
+            "python/examples/families_memory.py"
+          ],
+          "tests": [
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "planned": [
+            "tools/python/build_wheel.py",
+            "tools/python/validate.py",
+            "python/pyproject.toml",
+            "python/examples/encode_file.py",
+            "python/examples/decode_file.py",
+            "python/examples/roundtrip_memory.py",
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "acceptance": "Build/inspect/install wheel offline in a clean environment and execute all examples and installed-package tests.",
+          "evidence": [
+            ".arc/evidence/python-wheel-accepted-2026-12-04.json",
+            ".arc/evidence/python-accepted-api-examples-2026-12-04.json"
+          ],
+          "revisions": [
+            {
+              "previous": "1b6eb441ca83006302f2e66633ca3c2d975585450b93e24a1a97968cf4867ebb",
+              "compatible": true,
+              "reason": "Add explicit examples for each supported family and document empty-string finalization without a fabricated key.",
+              "reference": "2026-12-04 final requirement/example correspondence review"
+            }
+          ],
+          "historical_evidence": [
+            ".arc/evidence/python-wheel-build-2026-12-04.json",
+            ".arc/evidence/python-installed-api-package-2026-12-04.json"
+          ],
+          "successor": "JP-T3",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T4": {
+          "id": "PY-T4",
+          "kind": "checklist",
+          "anchor": "py-t4",
+          "title": "Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "requirements": [
+            "PY-R7"
+          ],
+          "dependencies": [
+            "PY-T2",
+            "PY-T3"
+          ],
+          "source": [
+            ".github/workflows/ci.yml",
+            "docs/python.md",
+            "docs/api-roundtrip-tests.md"
+          ],
+          "tests": [
+            "tools/quality/test_python_workflow.py"
+          ],
+          "planned": [
+            ".github/workflows/ci.yml",
+            "docs/python.md",
+            "docs/api-roundtrip-tests.md",
+            "tools/quality/test_governance.py",
+            "tools/quality/test_python_workflow.py"
+          ],
+          "acceptance": "Workflow source preserves Java checks and adds one wheel producer, all-platform consumers and release asset/checksum. Local validation only.",
+          "evidence": [
+            ".arc/evidence/python-workflow-docs-2026-12-04.json"
+          ],
+          "revisions": [
+            {
+              "previous": "f97e64c2227cae7151140507e13093f38aa37e03f499b68187ea4be6988fbac6",
+              "compatible": true,
+              "reason": "Make protocol/ref-provider/workflow-test file ownership explicit without changing accepted behavior.",
+              "reference": "2026-12-04 reviewed implementation checkpoint"
+            }
+          ],
+          "successor": "JP-T5",
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/development/checklist.md"
+        },
+        "PY-T5": {
+          "id": "PY-T5",
+          "kind": "checklist",
+          "anchor": "py-t5",
+          "title": "Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.",
+          "owner": "integration-lead",
+          "state": "Superseded",
+          "requirements": [
+            "PY-R7"
+          ],
+          "dependencies": [],
+          "source": [
+            ".github/workflows/ci.yml"
+          ],
+          "tests": [
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "planned": [
+            ".github/workflows/ci.yml",
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "acceptance": "Actual hosted Ubuntu/Windows/macOS wheel validation and tagged-release asset lifecycle evidence. Deferred: no push or publication authorized.",
+          "evidence": [],
+          "reason": "User-authorized class-based JPype migration supersedes the subprocess delivery; original text, IDs, evidence and completion history remain in accepted baselines.",
+          "successor": "JP-T6",
+          "reference": "2026-12-04 attached OSCAR class-based Python API and JPype request",
+          "document": "docs/development/checklist.md"
+        },
+        "JP-T0": {
+          "id": "JP-T0",
+          "kind": "checklist",
+          "anchor": "jp-t0",
+          "title": "Capture unchanged Java/Python baseline, migration outputs and subprocess benchmarks before replacing production transport.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "JP-R5"
+          ],
+          "dependencies": [],
+          "source": [
+            ".arc/evidence/jpype-original-benchmark-2026-12-04.py",
+            "python/tests/fixtures/subprocess-baseline.json",
+            ".arc/evidence/jpype-baseline-regression-2026-12-04.log",
+            ".arc/evidence/jpype-baseline-wheel-2026-12-04.log",
+            ".arc/evidence/jpype-baseline-java-summary-2026-12-04.json"
+          ],
+          "tests": [
+            ".arc/evidence/jpype-original-roundtrip-test-2026-12-04.py"
+          ],
+          "planned": [
+            "python/benchmarks/compare.py",
+            "python/tests/roundtrip/test_roundtrip.py"
+          ],
+          "acceptance": "Capture unchanged Java/Python baseline, migration outputs and subprocess benchmarks before replacing production transport.",
+          "evidence": [
+            ".arc/evidence/jpype-baseline-confirmed-2026-12-04.json"
+          ],
+          "failed_attempts": [
+            ".arc/evidence/jpype-baseline-verification-2026-12-04.json"
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "JP-T1": {
+          "id": "JP-T1",
+          "kind": "checklist",
+          "anchor": "jp-t1",
+          "title": "Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "JP-R1",
+            "JP-R2",
+            "JP-R3",
+            "JP-R4"
+          ],
+          "dependencies": [
+            "JP-T0"
+          ],
+          "source": [
+            "python/src/oscar/codec.py",
+            "python/src/oscar/runtime.py",
+            "python/src/oscar/types.py",
+            "python/src/oscar/exceptions.py",
+            "python/src/oscar/__init__.py",
+            "src/com/comcast/oscar/python/EmbeddedCodec.java",
+            "src/com/comcast/oscar/python/ConfigurationType.java",
+            "src/com/comcast/oscar/netsnmp/NetSNMP.java"
+          ],
+          "tests": [
+            "python/tests/unit/test_api.py",
+            "python/tests/unit/test_runtime.py",
+            "src/test/java/com/comcast/oscar/python/EmbeddedCodecTest.java"
+          ],
+          "planned": [
+            "python/src/oscar/codec.py",
+            "python/src/oscar/runtime.py",
+            "python/src/oscar/types.py",
+            "python/src/oscar/exceptions.py",
+            "python/src/oscar/__init__.py",
+            "src/com/comcast/oscar/python/EmbeddedCodec.java",
+            "src/com/comcast/oscar/python/ConfigurationType.java",
+            "python/tests/unit/test_api.py",
+            "python/tests/unit/test_runtime.py",
+            "src/test/java/com/comcast/oscar/python/EmbeddedCodecTest.java"
+          ],
+          "acceptance": "Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.",
+          "evidence": [
+            ".arc/evidence/jpype-numeric-isolation-2026-12-04.json"
+          ],
+          "predecessors": [
+            "PY-T1"
+          ],
+          "historical_evidence": [
+            ".arc/evidence/jpype-api-runtime-2026-12-04.json",
+            ".arc/evidence/jpype-core-accepted-2026-12-04.json",
+            ".arc/evidence/jpype-core-final-2026-12-04.json",
+            ".arc/evidence/jpype-core-delivery-2026-12-04.json",
+            ".arc/evidence/jpype-origin-parity-2026-12-04.json"
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "JP-T2": {
+          "id": "JP-T2",
+          "kind": "checklist",
+          "anchor": "jp-t2",
+          "title": "Validate JPype lifecycles, concurrent isolation and all preserved independent/migration reference round trips.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "JP-R3",
+            "JP-R4",
+            "JP-R5"
+          ],
+          "dependencies": [
+            "JP-T1"
+          ],
+          "source": [
+            "python/tests/roundtrip/test_roundtrip.py",
+            "python/tests/integration/lifecycle_worker.py",
+            "python/tests/fixtures/subprocess-baseline.json",
+            "python/tests/fixtures/subprocess-unicode.json",
+            "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java",
+            "src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java",
+            "src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java"
+          ],
+          "tests": [
+            "python/tests/integration/test_engine.py",
+            "python/tests/integration/test_lifecycle.py",
+            "python/tests/integration/test_migration.py"
+          ],
+          "planned": [
+            "python/tests/roundtrip/test_roundtrip.py",
+            "python/tests/integration/test_engine.py",
+            "python/tests/integration/test_lifecycle.py",
+            "python/tests/integration/test_migration.py"
+          ],
+          "acceptance": "Validate JPype lifecycles, concurrent isolation and all preserved independent/migration reference round trips.",
+          "evidence": [
+            ".arc/evidence/jpype-numeric-isolation-2026-12-04.json"
+          ],
+          "predecessors": [
+            "PY-T2"
+          ],
+          "historical_evidence": [
+            ".arc/evidence/jpype-parity-runtime-2026-12-04.json",
+            ".arc/evidence/jpype-origin-parity-2026-12-04.json"
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "JP-T3": {
+          "id": "JP-T3",
+          "kind": "checklist",
+          "anchor": "jp-t3",
+          "title": "Build, inspect and binary-only offline-install complete wheel; validate all installed tests and examples.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "JP-R6"
+          ],
+          "dependencies": [
+            "JP-T2"
+          ],
+          "source": [
+            "tools/python/build_wheel.py",
+            "tools/python/validate.py",
+            "python/pyproject.toml",
+            "python/examples/encode_file.py",
+            "python/examples/decode_file.py",
+            "python/examples/roundtrip_memory.py",
+            "python/examples/families_memory.py"
+          ],
+          "tests": [
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "planned": [
+            "tools/python/build_wheel.py",
+            "tools/python/validate.py",
+            "python/pyproject.toml",
+            "python/examples/encode_file.py",
+            "python/examples/decode_file.py",
+            "python/examples/roundtrip_memory.py",
+            "python/examples/families_memory.py",
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "acceptance": "Build, inspect and binary-only offline-install complete wheel; validate all installed tests and examples.",
+          "evidence": [
+            ".arc/evidence/jpype-installed-numeric-2026-12-04.json"
+          ],
+          "predecessors": [
+            "PY-T3"
+          ],
+          "failed_attempts": [
+            ".arc/evidence/jpype-wheel-installed-2026-12-04.json",
+            ".arc/evidence/jpype-installed-accepted-2026-12-04.json"
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "JP-T4": {
+          "id": "JP-T4",
+          "kind": "checklist",
+          "anchor": "jp-t4",
+          "title": "Capture JPype measurements at all four operation counts with parity and comparative environment/latency/throughput report.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "JP-R7"
+          ],
+          "dependencies": [
+            "JP-T2"
+          ],
+          "source": [
+            "python/benchmarks/compare.py",
+            "tools/python/check_benchmarks.py",
+            "docs/benchmarks/python-jpype/README.md",
+            "docs/benchmarks/python-jpype/SHA256SUMS",
+            "docs/benchmarks/python-jpype/cold-executions.json",
+            "docs/benchmarks/python-jpype/comparison.csv",
+            "docs/benchmarks/python-jpype/final-executions.json",
+            "docs/benchmarks/python-jpype/final.log",
+            "docs/benchmarks/python-jpype/jpype-1.json",
+            "docs/benchmarks/python-jpype/jpype-2.json",
+            "docs/benchmarks/python-jpype/jpype-3.json",
+            "docs/benchmarks/python-jpype/original-harness.py",
+            "docs/benchmarks/python-jpype/subprocess-cold-1.json",
+            "docs/benchmarks/python-jpype/subprocess-cold-2.json",
+            "docs/benchmarks/python-jpype/subprocess-cold-3.json",
+            "docs/benchmarks/python-jpype/subprocess.json",
+            "docs/benchmarks/python-jpype/subprocess.log"
+          ],
+          "tests": [
+            "tools/python/check_benchmarks.py"
+          ],
+          "planned": [
+            "tools/python/check_benchmarks.py"
+          ],
+          "acceptance": "Capture JPype measurements at all four operation counts with parity and comparative environment/latency/throughput report.",
+          "evidence": [
+            ".arc/evidence/jpype-performance-archive-2026-12-04.json"
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "JP-T5": {
+          "id": "JP-T5",
+          "kind": "checklist",
+          "anchor": "jp-t5",
+          "title": "Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "JP-R1",
+            "JP-R7"
+          ],
+          "dependencies": [
+            "JP-T3"
+          ],
+          "source": [
+            ".github/workflows/ci.yml",
+            "scripts/ci-verify.sh",
+            "docs/python.md",
+            "docs/api-roundtrip-tests.md",
+            "AGENTS.md",
+            "skills/qa-hygiene/SKILL.md",
+            "README.md",
+            "THIRD_PARTY_NOTICES.md",
+            "docs/wiki/development.md",
+            "docs/development/README.md",
+            "docs/development/python/design.md",
+            "docs/development/python/report.md",
+            "docs/development/python/validation.md",
+            "docs/development/python/jpype-review.md",
+            "python/README.md",
+            ".arc/evidence/jpype-final-regression-2026-12-04.log",
+            ".arc/evidence/jpype-final-java-summary-2026-12-04.json",
+            ".arc/evidence/jpype-git-helper-regressions-2026-12-04.log",
+            ".arc/evidence/jpype-final-artifact-check-2026-12-04.py",
+            ".arc/evidence/jpype-existing-java-lint-2026-12-04.log",
+            ".arc/evidence/jpype-existing-tool-style-2026-12-04.log"
+          ],
+          "tests": [
+            "tools/quality/test_python_workflow.py"
+          ],
+          "planned": [
+            ".github/workflows/ci.yml",
+            "scripts/ci-verify.sh",
+            "docs/python.md",
+            "docs/api-roundtrip-tests.md",
+            "AGENTS.md",
+            "skills/qa-hygiene/SKILL.md",
+            "README.md",
+            "THIRD_PARTY_NOTICES.md",
+            "docs/wiki/development.md",
+            "docs/development/README.md",
+            "docs/development/python/design.md",
+            "docs/development/python/report.md",
+            "docs/development/python/validation.md",
+            "docs/development/python/jpype-review.md",
+            "python/README.md",
+            ".arc/evidence/jpype-final-regression-2026-12-04.log",
+            ".arc/evidence/jpype-final-java-summary-2026-12-04.json",
+            ".arc/evidence/jpype-git-helper-regressions-2026-12-04.log",
+            "tools/quality/test_python_workflow.py"
+          ],
+          "acceptance": "Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.",
+          "evidence": [
+            ".arc/evidence/jpype-final-governance-2026-12-04.json"
+          ],
+          "predecessors": [
+            "PY-T4"
+          ],
+          "failed_attempts": [
+            ".arc/evidence/jpype-documentation-delivery-2026-12-04.json"
+          ],
+          "document": "docs/development/checklist.md"
+        },
+        "JP-T6": {
+          "id": "JP-T6",
+          "kind": "checklist",
+          "anchor": "jp-t6",
+          "title": "Execute hosted Windows/macOS/Ubuntu matrix and tagged-release lifecycle after separate publication authorization.",
+          "owner": "integration-lead",
+          "state": "Deferred",
+          "requirements": [
+            "JP-R7"
+          ],
+          "dependencies": [],
+          "source": [
+            ".github/workflows/ci.yml"
+          ],
+          "tests": [
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "planned": [
+            ".github/workflows/ci.yml",
+            "python/tests/packaging/test_wheel.py"
+          ],
+          "acceptance": "Execute hosted Windows/macOS/Ubuntu matrix and tagged-release lifecycle after separate publication authorization.",
+          "evidence": [],
+          "predecessors": [
+            "PY-T5"
+          ],
+          "reason": "No push, release, publication or nonlocal OS execution authorized; workflow source validation does not establish hosted runtime acceptance.",
+          "document": "docs/development/checklist.md"
+        },
+        "JP-T7": {
+          "id": "JP-T7",
+          "kind": "checklist",
+          "anchor": "jp-t7",
+          "title": "Install JPype and development tools in a project-local venv via install.sh --development; focused Python setup and read-only check/dry-run never invoke host installation.",
+          "owner": "integration-lead",
+          "state": "Complete",
+          "requirements": [
+            "JP-R6"
+          ],
+          "dependencies": [],
+          "source": [
+            "install.sh",
+            "tools/python/setup_environment.py",
+            "python/runtime-requirements.txt",
+            "python/build-requirements.txt"
+          ],
+          "tests": [
+            "tools/quality/test_python_setup.py"
+          ],
+          "planned": [
+            "tools/python/setup_environment.py",
+            "tools/quality/test_python_setup.py"
+          ],
+          "acceptance": "Development setup includes JPype and packaging plus wheel/style tools; binary-only pip, isolation, missing/read-only/offline/error paths pass without system provisioning.",
+          "evidence": [
+            ".arc/evidence/jpype-development-setup-2026-12-04.json"
+          ],
+          "historical_evidence": [
+            ".arc/evidence/jpype-setup-2026-12-04.json",
+            ".arc/evidence/jpype-setup-reviewed-2026-12-04.json"
+          ],
+          "document": "docs/development/checklist.md"
+        }
+      },
+      "files": {
+        ".foundation.json": "891e8702c4261cc7a9c7625cda9b2e92f076c79b17a74610908a6b36760f6473",
+        "AGENTS.md": "d5ea99a73afa6e0c922cc9de9ed963123ceb9c800d0a4fb4a941083937e45bba",
+        "dev-scripts/arc/arc.py": "7570ede46767cfb15d4cae0ad231a21f7c43be2e12b9fb07587e4d9a8058bff6",
+        "skills/python-coding-style/SKILL.md": "c87f95f6dd00b5285f4ceb264d60afc8e4c9861b8928d0519dee4ea5367be8e5",
+        ".gitattributes": "acbd3b213d31ff9f22060e5353dfb500eb8423765ca4739bf46b8991efddac36",
+        "tools/quality/check_governance.py": "0ce6dca97f2345314bba2c450e7405b44d3f7afdf790739770439a35159d080a",
+        "tools/quality/test_governance.py": "4dd4545fc5488549af8e238619ad327bed691ced3f3aefdf3a56faed70a5aa52",
+        "src/com/comcast/oscar/python/ConfigurationType.java": "1bb13cabc2036e55da67197cf0c4c563b26e4935189001f58c018f6b255436a2",
+        "python/src/oscar/codec.py": "431ab5bb33584f5157efcd5ca31139a28f6ba42a88c259ffbc046e06a4274398",
+        "python/src/oscar/runtime.py": "7c6f3b3d74623986888b3fe6f25749ca8cc742a03c7dbde2b45fdcbc7a166a4f",
+        "python/src/oscar/types.py": "c66bb971698b29474864226b2143ad6ba0746cbd28643a8608c3fe93213f289c",
+        "python/src/oscar/exceptions.py": "4c52694bf4711ba4c658d45af5b255b97a907666c2b98b0a0c098f1969f150dd",
+        "python/src/oscar/__init__.py": "a9228d798a041cb957378734d4fe4c16929e31bcda419161cc6ab62ab5134058",
+        "scripts/ci-verify.sh": "e045f229c262d4652b12dc5c0a738ee82415722f82f8321898e49e53aa0146c6",
+        "python/tests/unit/test_api.py": "41852810b7018ef0e9e1400d4bfc82d683d397e7d24f4f628d1616176ba34568",
+        "python/tests/unit/test_runtime.py": "9d33193a9ef2eda773bd81848093d43711119ada4d39d4e65247ce6deb84ebed",
+        "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java": "6e3c7059942e37c6ed1f34e824614fd5a02903e7536cc1763e51713aca425902",
+        "python/tests/roundtrip/test_roundtrip.py": "5398d345c1c811e9dcbb46e29029478de6ad1f6e061a77a015fdb2835e259bb3",
+        "src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java": "f656e2cc3a116ed859294d521373914ad644e11a3853c216aa5832f8f875a2d4",
+        "src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java": "dfa42dacb4c20792354daeaae3332c1b64f5277f3fde7b599cadd09471659256",
+        "python/tests/integration/test_engine.py": "8dbaf0f70fd984f2833af485ad5142a3e9826ebe73889acaeb2c99fdae0f75fd",
+        "tools/python/build_wheel.py": "4668d71dc41c60b945da701690688f8e3ce839fe14b76317e35b50e8cd55eb1a",
+        "tools/python/validate.py": "40b2163960606e3d9f10c54fa898a25ecc7597f6772aaf250d1e6c0aeb7387bc",
+        "python/pyproject.toml": "1a9facb26447248b0e9e395240a61e6277bffe5a6cf654b470959923a7b7e8a2",
+        "python/examples/encode_file.py": "4106e04297f6f25f49fc71cd2d0d73909bd2e0ac1d3f9916802fae708775d0cc",
+        "python/examples/decode_file.py": "ae2ea101e75862a799f69d477a204fbc5da057d83b9a983fbce07cc2e8bea06c",
+        "python/examples/roundtrip_memory.py": "92037cd8f2fed53410a226208848aa9fccdc2849f36994a5c89561d6df204e86",
+        "python/examples/families_memory.py": "3746d53542f4bd937c531a1b6ce1c57c87a4d2e2c5ac0631a96fbd317d22ab8e",
+        "python/tests/packaging/test_wheel.py": "4cda73ab1650df48e170c79782edd5b07b48f84e97df21d3335f4863960bb16f",
+        ".github/workflows/ci.yml": "6a6953da8254c1ba97b9b45bb20365e29a9b8ef0998dcef2145457cc83002f05",
+        "docs/python.md": "bf3e53bb69b26b229aa84a275d2d8163a6dd3f07c6eb3cdc06014ba2566932f4",
+        "docs/api-roundtrip-tests.md": "cbbfaec2c1bed4a8a0e0bddb3007415d4f81bd4b53fff74a9a194c39ac02a68d",
+        "tools/quality/test_python_workflow.py": "28b87750b33f5a01a924b1b58c4d08239303a572c7862e9192c7d69f51d28d61",
+        ".arc/evidence/jpype-original-benchmark-2026-12-04.py": "3e6736eea10904d495749fbec16084e962ed56f774a3d46d18dabf3d66ca22c9",
+        "python/tests/fixtures/subprocess-baseline.json": "0e506d42204adaa247f51d7b26d9362ae720d09f341d5678d500ee4c0ba46da0",
+        ".arc/evidence/jpype-baseline-regression-2026-12-04.log": "9c2561c825b1759197e6b29461b56ed3edf3e684bd5132d1b85471e0cf2c1a34",
+        ".arc/evidence/jpype-baseline-wheel-2026-12-04.log": "fd743d2747aa17e21bb1a3df94b5ad83f55f7ce597d77ebfad571937982b1991",
+        ".arc/evidence/jpype-baseline-java-summary-2026-12-04.json": "dca2f5a2848cf56fc4143aa9f5fe8b657ab0d26c282406f444900a176380ff81",
+        ".arc/evidence/jpype-original-roundtrip-test-2026-12-04.py": "90bfba379a3f324b43ddac6e40d9e3591cdca8aedf386ad54023a114d56c602d",
+        "src/com/comcast/oscar/python/EmbeddedCodec.java": "e9915f4a38f496226a56121deb38fbac0ddf1e9a7c73176ffbd5c3354ec8b6cf",
+        "src/com/comcast/oscar/netsnmp/NetSNMP.java": "92f1d2d9247d47714acb923bc380bc240eda16d5df7de8c6e275528e3fea56a1",
+        "src/test/java/com/comcast/oscar/python/EmbeddedCodecTest.java": "3f97f73310db6db96f85100ac1fe18f41f767e69eb0983e98ffe501df1673808",
+        "python/tests/integration/lifecycle_worker.py": "270a8d00c2e46590f18595ea2fb2440e9e9263ca9cf792f85d04bc31e8910c14",
+        "python/tests/fixtures/subprocess-unicode.json": "a1aad99325f649fc1d676efaedeaad596e9bcdf7d318ee2d221def72732dc358",
+        "python/tests/integration/test_lifecycle.py": "15dedc232d0fe6a550609f18cfa688e0ac0218b07fcfd0a9324647d3f7cbee5d",
+        "python/tests/integration/test_migration.py": "70261f08d144aab8d16324aaef7ef1016f6d31d5863a2f897c73a11ca30cdd37",
+        "python/benchmarks/compare.py": "c9be89d91a359c255f65de36cd74ad78b6ed68d65242fca7733e07388ed70461",
+        "tools/python/check_benchmarks.py": "461d07c6119d71aa32516679c6bf5d091178ca8a3ed99bf8fcc981deec8f1663",
+        "docs/benchmarks/python-jpype/README.md": "e0623b3867b42ea9734d9a366dc9d75bf884f87f85765e0bba7185f9c5b4e029",
+        "docs/benchmarks/python-jpype/SHA256SUMS": "8a0f4cc1c6179aa9157b75952fba0901a891c3ed95dbd040a1978451c5a8f913",
+        "docs/benchmarks/python-jpype/cold-executions.json": "53fb83cdbe90933eb7998aa977a801003e9195f882713091f6faa11da0d04bc7",
+        "docs/benchmarks/python-jpype/comparison.csv": "86cbef1e34c675fb0fb32446b2b094840bd1d4288c360d18acc54896771b2024",
+        "docs/benchmarks/python-jpype/final-executions.json": "5a09783db9a4bf5305ded33c9e96e1699d94219a16dda6369c2089dedde0d1c5",
+        "docs/benchmarks/python-jpype/final.log": "668571aea83bb5d0dd903a6b0d8072c94688c1bc4ff79158fe68bc40a4a474b3",
+        "docs/benchmarks/python-jpype/jpype-1.json": "f5c5fe4b981675461fdbd7fa50e6e6e9d5505995a4429522b7aa11988f95f79e",
+        "docs/benchmarks/python-jpype/jpype-2.json": "5eadf23ad14d5b96d0f539a51fb14724b1021042caf1d2981b7a7ec59d8b6e4d",
+        "docs/benchmarks/python-jpype/jpype-3.json": "ee6432b3f84036275e87a3f26e795fde8db8fbf4072ca712261a5307a82549b5",
+        "docs/benchmarks/python-jpype/original-harness.py": "3e6736eea10904d495749fbec16084e962ed56f774a3d46d18dabf3d66ca22c9",
+        "docs/benchmarks/python-jpype/subprocess-cold-1.json": "94d382e499e6036b8304d6da40cb1456b18095cc9f8cf35fa97f267adc7cddff",
+        "docs/benchmarks/python-jpype/subprocess-cold-2.json": "ed5465b429b149ef36944011780aba344a373c249ab24c30ff59f1142945edce",
+        "docs/benchmarks/python-jpype/subprocess-cold-3.json": "f38f0ff9eae4ee13dcfaaccd5aaf7d6f891c62900a3d6b5df771fb448fc2c9f5",
+        "docs/benchmarks/python-jpype/subprocess.json": "e2f3ca5fb48d3bdf61f8c7f5f826a4facd6b21207f57be5fe4c26cf06385c2b7",
+        "docs/benchmarks/python-jpype/subprocess.log": "966aacaa5a67b065436938989c24b4374a93de7ecd207098e9c45ffc22ef6d31",
+        "skills/qa-hygiene/SKILL.md": "e42973d32e0ab0f48673176e2327e36f617531c0bdb71535e34dd8bb32c84e06",
+        "README.md": "e2d37334e456923ae007ff335d4f0f23b1c7e226a0ae64d89e641b87bacb0332",
+        "THIRD_PARTY_NOTICES.md": "6d1e4b8824b784ae0ac988920e4525fc4c06fdceda71d1b42b602f7abd06716f",
+        "docs/wiki/development.md": "26713501ac9e3f479dbd2ff6b66a9a12edfc85df1b98f55d13aa82490a399255",
+        "docs/development/README.md": "59bc1ddff534fb0d6c04028cfb9c5d04d5172356242f8dfdc5220653d8cff0a4",
+        "docs/development/python/design.md": "915802afe229fb0614c6da70f3a6802dcc22ea8a40a724c573feb22ac792eb30",
+        "docs/development/python/report.md": "7475ed390881584fbaba120b438f3c4185f162a4513b9500a3b3e1e75ad09c64",
+        "docs/development/python/validation.md": "3eadd9c430e30a7187957d7617e8763fd61fdf232274364f7b47c67161f7247f",
+        "docs/development/python/jpype-review.md": "66ab328e48efe996011877949a9dfd4e113bd2e7ed3157934dd72494eae6a49f",
+        "python/README.md": "4fb76a5a8179bd610873fd1fe80cc73a270ce7f2688044f31b4a5bc21030c088",
+        ".arc/evidence/jpype-final-regression-2026-12-04.log": "0b79cafed0955793797027c684b3fe32d521a5e741d65a2e3f9c155844f99d8c",
+        ".arc/evidence/jpype-final-java-summary-2026-12-04.json": "60cb88093ea7f3e6cb91d54741d2111fa542dd30a048a2c9123ca8e931f66102",
+        ".arc/evidence/jpype-git-helper-regressions-2026-12-04.log": "d0cd9ae512e41682b2cd7b13983eb4baeaed07978cb2ce846cb2ef17f94c1b74",
+        ".arc/evidence/jpype-final-artifact-check-2026-12-04.py": "7b7502c7e6a39aa06224080dac7e96e003cf22dc51c04ff769004251d20936ab",
+        ".arc/evidence/jpype-existing-java-lint-2026-12-04.log": "815e54afcc8a30f1ed560ef2f5c074b54996cee385cc3c09e4743be1398b7d6d",
+        ".arc/evidence/jpype-existing-tool-style-2026-12-04.log": "57b7b7d8061174c525ccf19281b66aee42210ac98d81918413d44c84fe1ad9e3",
+        "install.sh": "70d3362ab1611dae145b8c5598d89ab3d8e451b566f12c7d003c30db5c9aa244",
+        "tools/python/setup_environment.py": "a915e3bb1497c6c8b0dde63b49f5e2202ce51d8ec947bd1e6b225363d73c69ab",
+        "python/runtime-requirements.txt": "a88e003a2a641f38d48a6ee69cf54d678778ff2723c5e5d9694195c555de6668",
+        "python/build-requirements.txt": "5c1b8408cc82a4c07e3517888f0a05aa54354e6a804f612036e918b9fbbefb80",
+        "tools/quality/test_python_setup.py": "82b8dc2e80f27ea79751ae9cb980597071eeabded39a6196aa79d466814f4d1f"
+      },
+      "evidence_files": {
+        ".arc/evidence/jpype-final-governance-2026-12-04.json": "e81e46ac423aad4dd781a9d569287899b47dcdf360d404b9ef6862c1a06410f5",
+        ".arc/evidence/jpype-final-governance-2026-12-04.json.log": "2167473fc97050c0949b4ab991ee5871502a55d6368a295bf902ed827a1c17c0",
+        ".arc/evidence/governance-2026-12-04.json": "c2a3075202a3f6d3a1c28bc96a55e1b4c201ccc1eadb74ae673556dd10455b37",
+        ".arc/evidence/governance-2026-12-04.json.log": "7feb7bba9de13b7ea29bfe50f8e7c76058dbcf9b184d5afec803acdc1cbf6bb8",
+        ".arc/evidence/governance-final-2026-12-04.json": "0a9e37970e9defd4ee8be8e178302e2fbc9131792d0480701d623a6edc705fd6",
+        ".arc/evidence/governance-final-2026-12-04.json.log": "cac715b3a0994a38501efc463dafb8c174f62d0d8dd471a65a7386fbdcd8f1a0",
+        ".arc/evidence/governance-accepted-2026-12-04.json": "61b583e0369e0621c0855b2b7e2848fcf5a641392cc4b60eec133847f9195ae2",
+        ".arc/evidence/governance-accepted-2026-12-04.json.log": "d77b079bea031662a2a450a017483581d73e7d2accddf90e085078f8a63a7fae",
+        ".arc/evidence/governance-delivery-2026-12-04.json": "58c80f45b120b9cee4f89d9b266b17d96c889ab93b2e5bfae0acff08a97e9d1d",
+        ".arc/evidence/governance-delivery-2026-12-04.json.log": "f7a3171b8dffacc107fdc94c8d0fff193389167927abf6735cae844986b0cf1c",
+        ".arc/evidence/governance-verbatim-2026-12-04.json": "494e844518643c1468c9585178199e0526a3f65fa1f5eaa3a803e4869f3de330",
+        ".arc/evidence/governance-verbatim-2026-12-04.json.log": "5437db88e99e1a862b80cd132da90f85013e7548efdc788c478794d2e55aaa43",
+        ".arc/evidence/python-boundary-accepted-2026-12-04.json": "4dba06934b752f8c1d3e0cd403701675192ade7b537acb6727f15c87b34f2a49",
+        ".arc/evidence/python-boundary-accepted-2026-12-04.json.log": "b9d7c4a108b5be89400b1d25ce5f30ceb104ed25cd43a80a2e72dbe4bdf60e4e",
+        ".arc/evidence/python-boundary-2026-12-04.json": "031327a3c1301c2de8871f117f9cfddd6c7b29081f1ebb8d42b46823ad16a8a7",
+        ".arc/evidence/python-boundary-2026-12-04.json.log": "b2808fc7d87e74d368dcad7ebd68b49242cb002bd51177bfaf1a00c7f1856ca8",
+        ".arc/evidence/python-accepted-cvc-2026-12-04.json": "3ed384c7e9720ec2356e4fb192dd4b65ded92fd242da9cdd1168dbccb988cfcf",
+        ".arc/evidence/python-accepted-cvc-2026-12-04.json.log": "4f53bd6b7e8a578e6fe9f17fd8d101781d1169f93634a3756ba259fd6ebd6ac4",
+        ".arc/evidence/python-accepted-other-2026-12-04.json": "fa4a295d0a03e99099591167d55da408be1198e61d38ee18fc6fd705f09c821b",
+        ".arc/evidence/python-accepted-other-2026-12-04.json.log": "98e573d9ca21b7d2120c11c2517a29c5f2572eac1513bc95954a645e9a93bee1",
+        ".arc/evidence/python-accepted-api-examples-2026-12-04.json": "8369b62a9ed054c6ae52e1efe651d879d703d85d10a18af3f0029f2a8804a52c",
+        ".arc/evidence/python-accepted-api-examples-2026-12-04.json.log": "bdc6f64e52ae49ab5b8f7ae882871c704856134e42195bdfca1633da90a24811",
+        ".arc/evidence/python-wheel-accepted-2026-12-04.json": "7d730a77fb2b919d8d0262856788f586854751e89d4f2c6ba3846f5189337e7c",
+        ".arc/evidence/python-wheel-accepted-2026-12-04.json.log": "f1ed9e3dae14354e563dc1304363c9cc54ee52bc9a5f474152406d596d6edcfc",
+        ".arc/evidence/python-wheel-build-2026-12-04.json": "2737892291850e498179fbf828ea9d345a3ecc954603900adf8b87bf842439f2",
+        ".arc/evidence/python-wheel-build-2026-12-04.json.log": "95845ea02d3f42386921a276afca79495b115404db8472581d428b5241bd8f61",
+        ".arc/evidence/python-installed-api-package-2026-12-04.json": "e6f4c4b96d0a8d40d25926323184dacd3b57f36d8ee18c7a679ce92dff865213",
+        ".arc/evidence/python-installed-api-package-2026-12-04.json.log": "2240f2af0f75d58e4d391540e49c30ca4f4022b581d8143ca6d70c7bb94f4a80",
+        ".arc/evidence/python-workflow-docs-2026-12-04.json": "831bf0792aa6f305f1ccd9837ae6310197d42704b41a7adb442ab38477978131",
+        ".arc/evidence/python-workflow-docs-2026-12-04.json.log": "1021390b4121e6cd8a8d6e85d697b84849a5be39a43157ea32fcf0c05cd9dd9b",
+        ".arc/evidence/jpype-baseline-confirmed-2026-12-04.json": "24ea3f4f20507f176c4332657eefe24af31a0cb776432747c392316405bf3c87",
+        ".arc/evidence/jpype-baseline-confirmed-2026-12-04.json.log": "0200d1291302f812890e626ac39530134df8e7aee38d8c6f683d5e6eb86d1fc4",
+        ".arc/evidence/jpype-numeric-isolation-2026-12-04.json": "c97655a190311d893f2d3047083b5a895da52f3cbc0535e1e41ed6b8423aeb9d",
+        ".arc/evidence/jpype-numeric-isolation-2026-12-04.json.log": "c64b605db24981ff7a239cbb30c8ad579c96e00754e79c1cebd5963fa9e99663",
+        ".arc/evidence/jpype-api-runtime-2026-12-04.json": "960666a81373bde8a94e8c27213ec64c4a17d5a434aa76b064defd80894d0870",
+        ".arc/evidence/jpype-api-runtime-2026-12-04.json.log": "8e444bc42c5dac309fa575c308f5bd4c695ba348dd8866fc2dbe338af81d863f",
+        ".arc/evidence/jpype-core-accepted-2026-12-04.json": "196832a137246d72eb066e478b85ba0395dce6ae0ff94134dab06b9fcf5dd5c5",
+        ".arc/evidence/jpype-core-accepted-2026-12-04.json.log": "b31028db7e614de4ea3504e9e517defd59d8e881118ae0c368c23a0d69860088",
+        ".arc/evidence/jpype-core-final-2026-12-04.json": "3f6c17e37a4121b4227de05d9bb53c7dabb124bc48f8ea29f5963fb139d22007",
+        ".arc/evidence/jpype-core-final-2026-12-04.json.log": "4ee89e605dfbe6019d126cb2a6f67aba29cb7c39017769e4ca5b86c4882c0a05",
+        ".arc/evidence/jpype-core-delivery-2026-12-04.json": "dcb6ab38109e2012c6d2ccfaeb77edca6dd5f5e569437533e641472160c50485",
+        ".arc/evidence/jpype-core-delivery-2026-12-04.json.log": "06fc1b7542890a138782ec4f43b109a061079ca2d438c4191d54abe818b642ed",
+        ".arc/evidence/jpype-origin-parity-2026-12-04.json": "e71eb1b127321eac8ce5549bebc75b8419c94cb19633272d24c09ad66a741cd9",
+        ".arc/evidence/jpype-origin-parity-2026-12-04.json.log": "9b4611fd33541e8dbb3e7b68cf7123ac0b5a6a3777239b489a135732af56f852",
+        ".arc/evidence/jpype-parity-runtime-2026-12-04.json": "cf787b62b1e3e7338d7a93fe937a436334b72745044047dec7166b7f909618eb",
+        ".arc/evidence/jpype-parity-runtime-2026-12-04.json.log": "a103231d2588755ab6d98361cdad889dea4d9f57e9dbaa659cdfe50adb964aaa",
+        ".arc/evidence/jpype-installed-numeric-2026-12-04.json": "1111b6a17a19e0cc9d8a3b4762ed13055dc22b95947544bc0fa2f6d8294540a8",
+        ".arc/evidence/jpype-installed-numeric-2026-12-04.json.log": "d04c0c709f07f70dac4e1fdd24b675529124a0230d6adeef7bb7e9214bc6eace",
+        ".arc/evidence/jpype-performance-archive-2026-12-04.json": "0d6098682d45f18c15172e85df042f3250c0cdcf78222ed099ca4b2da998cfa7",
+        ".arc/evidence/jpype-performance-archive-2026-12-04.json.log": "897c6e76047d91c33bdd3d26c38bc49a64c259698a7af09fc095bbed8f84c7cd",
+        ".arc/evidence/jpype-development-setup-2026-12-04.json": "7bbb71218f1661a4adfa4ffd5a1a76242a8f12e9ff6350df61ae6a439137f6b2",
+        ".arc/evidence/jpype-development-setup-2026-12-04.json.log": "db92c24876c32ffc8af6da4cd5fc2e8a5fb5722e961edd48c29a51ab35f46ac6",
+        ".arc/evidence/jpype-setup-2026-12-04.json": "9ae5ea493d4866b9418c718c0a8ab50c566762691d8ad19c0cc62ed43fb514e6",
+        ".arc/evidence/jpype-setup-2026-12-04.json.log": "d0b835b38fb1046e9b86b4bfa9d53ad6c8b15fed5485ad6f75b59321e1316861",
+        ".arc/evidence/jpype-setup-reviewed-2026-12-04.json": "3bf534267d0ba04dd64ab3e3fc828d347d7123dd10e668b7bdeb25f3a1059bd8",
+        ".arc/evidence/jpype-setup-reviewed-2026-12-04.json.log": "f81c1dfb514a115b47c11eaf321fb14f406a0e3d29686b2e965ef621e7d28fe5"
+      },
+      "status_map": {},
+      "actor": "integration-lead",
+      "reference": "2026-12-04 local JPype delivery: installed parity, final Java regressions, binary-only development setup and preserved performance evidence; JP-T6 and legacy adoption remain deferred"
     }
   ]
 }

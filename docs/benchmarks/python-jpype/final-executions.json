@@ -1,0 +1,47 @@
+[
+  {
+    "command": [
+      ".venv-python-build/bin/python",
+      "python/benchmarks/compare.py",
+      "--backend",
+      "jpype",
+      "--vectors",
+      "target/python-reference/vectors.json",
+      "--output",
+      "local/jpype-final-performance-rerun-1.json"
+    ],
+    "start": "2026-12-05T00:32:02.797129+00:00",
+    "end": "2026-12-05T00:32:39.116210+00:00",
+    "exit_code": 0
+  },
+  {
+    "command": [
+      ".venv-python-build/bin/python",
+      "python/benchmarks/compare.py",
+      "--backend",
+      "jpype",
+      "--vectors",
+      "target/python-reference/vectors.json",
+      "--output",
+      "local/jpype-final-performance-rerun-2.json"
+    ],
+    "start": "2026-12-05T00:32:39.116485+00:00",
+    "end": "2026-12-05T00:33:04.373957+00:00",
+    "exit_code": 0
+  },
+  {
+    "command": [
+      ".venv-python-build/bin/python",
+      "python/benchmarks/compare.py",
+      "--backend",
+      "jpype",
+      "--vectors",
+      "target/python-reference/vectors.json",
+      "--output",
+      "local/jpype-final-performance-rerun-3.json"
+    ],
+    "start": "2026-12-05T00:33:04.374358+00:00",
+    "end": "2026-12-05T00:33:31.905951+00:00",
+    "exit_code": 0
+  }
+]

@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+from email.parser import Parser
 import hashlib
 import json
 import os
@@ -15,6 +16,8 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
+
+from packaging.requirements import Requirement
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -66,8 +69,8 @@ def build(output: Path, skip_java_build: bool = False) -> Path:
         raise RuntimeError("Build the matching shaded engine JAR first")
     with zipfile.ZipFile(jar) as archive:
         names = archive.namelist()
-        if "com/comcast/oscar/python/Bridge.class" not in names:
-            raise RuntimeError("Engine JAR lacks the headless adapter")
+        if "com/comcast/oscar/python/EmbeddedCodec.class" not in names:
+            raise RuntimeError("Engine JAR lacks the embedded safety facade")
         if any(name.endswith((".dll", ".so", ".dylib", ".exe")) for name in names):
             raise RuntimeError(
                 "Native dependencies require a platform-specific packaging review"
@@ -84,7 +87,11 @@ def build(output: Path, skip_java_build: bool = False) -> Path:
         shutil.copy2(ROOT / "python/pyproject.toml", stage / "pyproject.toml")
         # Wheel metadata must remain meaningful outside a source checkout.
         (stage / "README.md").write_text(
-            "# OSCAR Python\n\nTyped encode/decode using the bundled Java 21 engine.\nSee https://github.com/Comcast/Oscar for installation, source and API documentation.\n",
+            "# OSCAR Python\n\nOscarCodec invokes the bundled Java 21+ engine through JPype1.\n"
+            "Requires standard CPython 3.10+ and matching 64-bit Python/Java architectures.\n"
+            "Install the declared JPype1 dependency using --only-binary=:all: to avoid native compilation.\n"
+            "No Maven or compiler is required with compatible dependency wheels.\n"
+            "See https://github.com/Comcast/Oscar/blob/master/docs/python.md for installation and lifecycle guidance.\n",
             encoding="utf-8",
         )
         (stage / "VERSION").write_text(version + "\n", encoding="utf-8")
@@ -144,6 +151,7 @@ def build(output: Path, skip_java_build: bool = False) -> Path:
             json.dumps(dependencies, indent=2) + "\n", encoding="utf-8"
         )
         (stage / "THIRD-PARTY-NOTICES.txt").write_text(
+            "JPype1 is separately resolved from package metadata (Apache-2.0).\n"
             "The bundled shaded OSCAR JAR includes its Java runtime dependencies.\n"
             "Original dependency notices and POM license declarations are retained\n"
             "under oscar/_java/licenses/; dependencies.json pins the input archives.\n"
@@ -168,8 +176,17 @@ def build(output: Path, skip_java_build: bool = False) -> Path:
         with zipfile.ZipFile(wheel) as archive:
             names = archive.namelist()
             metadata = archive.read(f"oscar-{version}.dist-info/METADATA").decode()
-            if "Requires-Dist:" in metadata or "Version: " + version not in metadata:
-                raise RuntimeError("Unexpected wheel metadata/runtime dependency")
+            parsed = Parser().parsestr(metadata)
+            requirements = [
+                Requirement(value) for value in parsed.get_all("Requires-Dist", [])
+            ]
+            if (
+                parsed["Version"] != version
+                or len(requirements) != 1
+                or requirements[0].name.lower() != "jpype1"
+                or str(requirements[0].specifier) != "<1.8,>=1.7.1"
+            ):
+                raise RuntimeError("Unexpected wheel metadata/JPype runtime dependency")
             if "oscar/_java/oscar-all.jar" not in names or any(
                 "tests/" in name for name in names
             ):

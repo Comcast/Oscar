@@ -297,13 +297,15 @@ The ordinary Maven Java build/test remains independent of Python. For the
 additional wheel, use the project-local optional environment described in the
 [Python guide](../python.md#examples-and-development). The wheel helper derives
 its version from pom.xml and bundles the existing shaded JAR and dependency
-notices. End users install the wheel without Maven or a compiler.
+notices. End users install the wheel plus JPype1 binary dependencies without
+Maven or a compiler. Python and Java must have matching 64-bit architectures.
 
 Run tools/python/validate.py against the built wheel to create an isolated offline
 installation, execute unittest categories and examples, and check package metadata.
 See [exact parity methodology](../api-roundtrip-tests.md#python-public-api-parity).
 The CI workflow builds one candidate wheel and tests that same artifact in the
-existing OS matrix before adding it alongside the tagged Java release assets.
+Ubuntu x64/ARM64, macOS ARM64/x64 and Windows x64 matrix before adding it alongside
+the tagged Java release assets. Each job selects matching Python/JVM architectures.
 The local release helper still performs its documented Java checks/build/tag
 preparation; the tagged hosted pipeline owns wheel production/publication.
 No Python runtime dependency enters the Maven library. No PyPI publication exists.
@@ -320,7 +322,8 @@ PDE skills and explicit staged-adoption limits before each functional change.
 pinned wheel/style tools in `.venv-python-build`. Python dependencies use prebuilt
 wheels (`--only-binary=:all:`); incompatible hosts fail instead of compiling native
 code. Existing Java/Maven builds remain independent of Python. The full development
-installer retains its existing Linux host-tool setup and associated privileges.
+installer retains its existing Linux host-tool setup and associated privileges,
+including Ubuntu python3-venv when venv/ensurepip is unavailable.
 
 For only the project-local Python environment, without host package provisioning:
 

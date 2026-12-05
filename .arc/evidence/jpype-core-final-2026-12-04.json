@@ -1,0 +1,63 @@
+{
+  "executed": true,
+  "exit_code": 0,
+  "tasks": [
+    "JP-T1"
+  ],
+  "command": [
+    "bash",
+    "-c",
+    "set -e\nPYTHONPATH=python/src OSCAR_JAR=\"$PWD/target/oscar-3.7.9-all.jar\" .venv-python-build/bin/python -m unittest discover -s python/tests/unit -v\nPYTHONPATH=python/src OSCAR_JAR=\"$PWD/target/oscar-3.7.9-all.jar\" .venv-python-build/bin/python -m unittest discover -s python/tests/integration -p test_engine.py -v\n./mvnw -q -Dtest=EmbeddedCodecTest test"
+  ],
+  "environment": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "revision": "b3d5283d6b62f7262c7d86c3f7019081f575833c",
+  "started": "2026-12-04T23:41:17.264314+00:00",
+  "finished": "2026-12-04T23:41:48.492326+00:00",
+  "source": [
+    "python/src/oscar/__init__.py",
+    "python/src/oscar/codec.py",
+    "python/src/oscar/exceptions.py",
+    "python/src/oscar/runtime.py",
+    "python/src/oscar/types.py",
+    "src/com/comcast/oscar/python/ConfigurationType.java",
+    "src/com/comcast/oscar/python/EmbeddedCodec.java"
+  ],
+  "tests": [
+    "python/tests/unit/test_api.py",
+    "python/tests/unit/test_runtime.py",
+    "src/test/java/com/comcast/oscar/python/EmbeddedCodecTest.java"
+  ],
+  "files": {
+    "python/src/oscar/__init__.py": "a9228d798a041cb957378734d4fe4c16929e31bcda419161cc6ab62ab5134058",
+    "python/src/oscar/codec.py": "431ab5bb33584f5157efcd5ca31139a28f6ba42a88c259ffbc046e06a4274398",
+    "python/src/oscar/exceptions.py": "4c52694bf4711ba4c658d45af5b255b97a907666c2b98b0a0c098f1969f150dd",
+    "python/src/oscar/runtime.py": "3980c1f1536710357c450b04de2bccdbbadbee931093a08d3a9aa49f1755c0c0",
+    "python/src/oscar/types.py": "c66bb971698b29474864226b2143ad6ba0746cbd28643a8608c3fe93213f289c",
+    "src/com/comcast/oscar/python/ConfigurationType.java": "c7a6ebea6fce2dc9d8af75475f4fc502b30ab80518d43ff60de0310a81f5cf32",
+    "src/com/comcast/oscar/python/EmbeddedCodec.java": "904834a2562390cbee322ed78e0f3e45e19881acc2ed24a3bc62be6e555748bc",
+    "python/tests/unit/test_api.py": "41852810b7018ef0e9e1400d4bfc82d683d397e7d24f4f628d1616176ba34568",
+    "python/tests/unit/test_runtime.py": "9d33193a9ef2eda773bd81848093d43711119ada4d39d4e65247ce6deb84ebed",
+    "src/test/java/com/comcast/oscar/python/EmbeddedCodecTest.java": "2d76f912b3d2007f4c6f712770d713091ef775be309da558c31e08402604e383"
+  },
+  "task_scopes": {
+    "JP-T1": {
+      "source": [
+        "python/src/oscar/codec.py",
+        "python/src/oscar/runtime.py",
+        "python/src/oscar/types.py",
+        "python/src/oscar/exceptions.py",
+        "python/src/oscar/__init__.py",
+        "src/com/comcast/oscar/python/EmbeddedCodec.java",
+        "src/com/comcast/oscar/python/ConfigurationType.java"
+      ],
+      "tests": [
+        "python/tests/unit/test_api.py",
+        "python/tests/unit/test_runtime.py",
+        "src/test/java/com/comcast/oscar/python/EmbeddedCodecTest.java"
+      ],
+      "contract": "ef1e1863af9c9b851a95f2de77613a0fba28e371e931b3f505d2e47bd875abbd"
+    }
+  },
+  "output": ".arc/evidence/jpype-core-final-2026-12-04.json.log",
+  "output_sha256": "4ee89e605dfbe6019d126cb2a6f67aba29cb7c39017769e4ca5b86c4882c0a05"
+}

@@ -177,9 +177,17 @@ public class NetSNMP {
   }
 
   /**
-   * @return True = Install | False = Not-Install
+   * Detects the optional host OID translation tool for ordinary Java consumers.
+   *
+   * @return true when snmptranslate is available; false in embedded Python mode, which uses numeric
+   *     OIDs and bundled aliases without host processes No process is started when
+   *     oscar.python.embedded is true. CLI defaults remain unchanged.
    */
   public static boolean isSnmptranslateInstalled() {
+
+    if (Boolean.getBoolean("oscar.python.embedded")) {
+      return false;
+    }
 
     String sSnmpTranslate = Constants.SNMP_TRANSLATE_CMD + Constants.SNMP_TRANSLATE_VERSION;
 

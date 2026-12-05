@@ -40,8 +40,8 @@ java -jar oscar.jar --help
 
 ## Python API
 
-The optional Python wheel provides typed in-memory and file encode/decode APIs
-using the same Java engine. See [installation, API and wheel build guidance](docs/python.md).
+The optional Python wheel provides `OscarCodec` for typed memory and file
+encode/decode through JPype1 and the same Java engine. See [installation, API and wheel build guidance](docs/python.md).
 
 ## Develop OSCAR
 

@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import unittest
 
-from oscar import ConfigType, decode, encode
+from oscar import ConfigType, OscarCodec
 
 VECTOR_FILE = Path(
     os.environ.get(
@@ -30,12 +30,13 @@ class RoundTripTest(unittest.TestCase):
 def _case(row: dict[str, object], finalized: bool, representative: bool):
     def verify(self: RoundTripTest) -> None:
         config_type = ConfigType(row["type"])
+        codec = OscarCodec(config_type)
         expected = base64.b64decode(row["binary"], validate=True)
         snapshot = bytes(expected)
         secret = VECTORS["key"] if finalized else None
         self.assertEqual(
             expected,
-            encode(row["text"], config_type=config_type, shared_secret=secret),
+            codec.encode(row["text"], shared_secret=secret),
             "Independent direct-Java encoding parity",
         )
         current = expected
@@ -43,7 +44,7 @@ def _case(row: dict[str, object], finalized: bool, representative: bool):
             self.assertEqual(row["sha256"], hashlib.sha256(expected).hexdigest())
         for iteration in range(2):
             with self.subTest(iteration=iteration + 1):
-                text = decode(current, config_type=config_type)
+                text = codec.decode(current)
                 if "decoded" in row:
                     self.assertEqual(row["decoded"], text, "Independent direct-Java text parity")
                 else:
@@ -56,7 +57,7 @@ def _case(row: dict[str, object], finalized: bool, representative: bool):
                         self.assertIn("DataRateUnitSetting 3", text)
                         self.assertIn("AqmEncodings", text)
                 self.assertIn(row["text"].split("{", 1)[0].strip() + " {", text)
-                current = encode(text, config_type=config_type, shared_secret=secret)
+                current = codec.encode(text, shared_secret=secret)
                 self.assertEqual(
                     snapshot,
                     current,

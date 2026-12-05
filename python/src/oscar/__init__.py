@@ -1,7 +1,7 @@
 # Copyright 2026 Comcast Cable Communications Management, LLC
 # SPDX-License-Identifier: Apache-2.0
-"""OSCAR configuration encode/decode API; requires Java 21, no Python runtime dependencies."""
-from .codec import decode, decode_file, encode, encode_file
+"""OSCAR configuration encode/decode API; uses JPype1 and the bundled Java 21 engine."""
+from .codec import OscarCodec, decode, decode_file, encode, encode_file
 from .exceptions import (
     ConfigurationError,
     DecodeError,
@@ -9,10 +9,12 @@ from .exceptions import (
     FileOperationError,
     OscarError,
     OscarRuntimeError,
+    JavaRuntimeError,
 )
 from .types import ConfigType
 
 __all__ = [
+    "OscarCodec",
     "ConfigType",
     "encode",
     "decode",
@@ -22,6 +24,7 @@ __all__ = [
     "ConfigurationError",
     "EncodeError",
     "DecodeError",
+    "JavaRuntimeError",
     "OscarRuntimeError",
     "FileOperationError",
 ]

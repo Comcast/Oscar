@@ -19,7 +19,10 @@ class PythonWorkflowTest(unittest.TestCase):
             "ubuntu-22.04",
             "ubuntu-24.04",
             "ubuntu-26.04",
+            "ubuntu-24.04-arm",
             "macos-15",
+            "macos-15-intel",
+            "windows-2025",
             "windows-11-arm",
         ):
             self.assertIn(platform, workflow)
@@ -37,6 +40,22 @@ class PythonWorkflowTest(unittest.TestCase):
         self.assertIn("./mvnw -B clean verify", workflow)
         self.assertIn("github/codeql-action/analyze", workflow)
         self.assertNotIn("pypi", workflow.lower())
+        pairs = re.findall(
+            r"- os: (\S+)\s+architecture: (\S+)\s+python-architecture: (\S+)",
+            workflow,
+        )
+        self.assertEqual(8, len(pairs))
+        for platform, java_cpu, python_cpu in pairs:
+            with self.subTest(platform=platform):
+                self.assertIn(
+                    (java_cpu, python_cpu), (("x64", "x64"), ("aarch64", "arm64"))
+                )
+        self.assertIn("architecture: ${{ matrix.python-architecture }}", workflow)
+        self.assertIn(
+            "python -m pip install --only-binary=:all: -r python/runtime-requirements.txt",
+            workflow,
+        )
+        self.assertIn("./install.sh --python --development", workflow)
 
     def test_java_build_has_no_python_requirement_and_existing_coordinates(
         self,
@@ -47,7 +66,10 @@ class PythonWorkflowTest(unittest.TestCase):
         for name in ("python", "pip", "py4j", "jpype"):
             self.assertNotIn(name, (ROOT / "pom.xml").read_text().lower())
         sources = list((ROOT / "src/com/comcast/oscar/python").glob("*.java"))
-        self.assertEqual(3, len(sources))
+        self.assertEqual(
+            {"EmbeddedCodec.java", "ConfigurationType.java"},
+            {path.name for path in sources},
+        )
         main = (ROOT / "src/com/comcast/oscar/cli/Main.java").read_text()
         self.assertNotIn("oscar.python", main)
 
@@ -59,4 +81,4 @@ class PythonWorkflowTest(unittest.TestCase):
         )
         builder = (ROOT / "tools/python/build_wheel.py").read_text()
         self.assertIn('ET.parse(ROOT / "pom.xml")', builder)
-        self.assertIn('"com/comcast/oscar/python/Bridge.class"', builder)
+        self.assertIn('"com/comcast/oscar/python/EmbeddedCodec.class"', builder)

@@ -59,9 +59,9 @@ wheels are unavailable. Never silently compile JPype or download/install Java.
 Windows ARM-hosted CI uses matching x64 Python and JVM; native Windows ARM64
 support is not established by an x64 emulation result.
 
-## Design review limits
+## Lifecycle and security limits
 
-The existing engine has mutable static SNMP state. Codec operations will be
+The existing engine has mutable static SNMP state. Codec operations are
 serialized, including across distinct codec instances; this does not establish
 safety for unrelated Java consumers bypassing the facade or host logging/cache
 reconfiguration during a call. A shared JVM cannot safely reproduce child-process
@@ -90,3 +90,205 @@ serial subprocess measurements (counts 1/10/100) are preserved in
 .arc/evidence/jpype-serial-initial-2026-12-04.json; that preliminary run was
 intentionally interrupted, and its partial results do not prove the full counts.
 The full four-caller workload is tracked separately under JP-T4.
+
+## Delivered implementation
+
+`OscarCodec` is the primary class; [the canonical UML](../../architecture.md#jp-a1)
+shows actual owners, immutable runtime options and lifecycle state. The class
+retains only ConfigType. Its four methods return native bytes/str/Path; file
+methods reuse memory methods and the original atomic sibling publication helpers.
+Enums cover editions, runtime states, CPU architecture and sanitized error kinds.
+Configuration strings, lengths and bytes retain their natural primitive types.
+Public method documentation, bounds and strict mypy checks are preserved.
+
+Actual JPype use resides in `python/src/oscar/runtime.py`:
+
+| Method | Direct embedded responsibility |
+| --- | --- |
+| RuntimeOptions.discover | JPype native JVM discovery and explicit native-library/JAR overrides |
+| JavaRuntime.ensure_started / _connect | One synchronized lazy startJVM; reuse validated application JVMs; no shutdown/restart |
+| validate_runtime / resolve_class | JVM version/charset/CPU, JClass dependencies and engine identity |
+| _origin_jars | CodeSource or verified JPype Unicode-loader JarURLConnection origins; complete JAR hashes |
+| _operation | Serialize calls, preserve host-owned attachments and release newly attached worker threads |
+| encode | Construct Java edition argument, call EmbeddedCodec.encode and copy byte[] to Python bytes |
+| decode | JArray(JByte) conversion, EmbeddedCodec.decode and native Python Unicode result |
+| _translated_failure | Typed fixed diagnostics, with no Java exception retained as Python context |
+
+`EmbeddedCodec` is a small Java safety boundary, not a second codec. It calls
+ConfigurationFileImport, ConfigurationFile/commit, ConfigurationFileExport,
+TlvDictionary, TlvBuilder and TlvVariableBinding. It retains the accepted DPoE
+no-loss guard and export settings. Its static lock serializes mutable engine
+state; the Python lock also protects initialization and JNI ownership. Scoped
+Log4j filtering denies operation-thread events before formatting. Other threads,
+root levels and Java stdout/stderr remain intact. Unsafe host ACCEPT filters fail
+rather than bypassing privacy. Hosts must not reconfigure logging/cache or invoke
+shared mutable engine code concurrently outside the facade.
+
+The one non-adapter Java change is a minimal embedded-only opt-out in
+NetSNMP.isSnmptranslateInstalled. Installed tests exposed host `snmptranslate`
+misinterpreting a spaced working-directory MIB path and corrupting OID aliases.
+Embedded mode uses numeric OIDs and bundled aliases without this optional process;
+ordinary Java/CLI behavior is unchanged. Unknown non-bundled textual OIDs require
+numeric input. No TLV algorithms, protocol definitions, scientific fixtures,
+POM coordinates, CLI APIs or release JAR selection changed.
+
+Obsolete production Bridge.java, Protocol.java, framed JSON/base64 IPC, subprocess
+version probes, exit-code translation and per-call process timeout handling are
+removed. The old runtime survives only in its frozen baseline wheel and benchmark
+archive. Test worker subprocesses isolate JVM lifecycles; they are not a second
+production transport. Module compatibility functions delegate to OscarCodec.
+
+## Validation of the delivered candidate
+
+Accepted local wheel: `dist/python-jpype-numeric/oscar-3.7.9-py3-none-any.whl`,
+**6,816,601 bytes**, SHA-256
+`0752346949218e4f21f0a15c243c127e5fe837bfdd28eec37340a5817e7b7c66`.
+Its bundled engine SHA-256 is
+`6a9a14146a923a590193639dcedc8ac421c2904d4607c80025646f5b33d493ce`.
+These are local artifacts, not published release claims. Version 3.7.9 still
+comes solely from the POM; a filename shared with the baseline is not identity.
+
+| Executed gate | Result |
+| --- | --- |
+| Full tools/run-all.sh | Pass; Java 777 cases, 775 pass, two existing optional benchmark skips; zero errors/failures |
+| Source Python | 21 unit and 26 integration tests pass |
+| Installed wheel | 149 tests: 21 unit, 26 integration, 98 roundtrip, four packaging; all pass |
+| Installed examples / dependency metadata | Four examples and pip check pass; no source imports or OSCAR_JAR override |
+| Quality / release / Git helper tests | 30 / 16 / 18 pass respectively |
+| Style / types | Black checks pass on changed Python/runtime/tools; strict mypy passes all five runtime modules |
+| Java hygiene | Existing repository header/copyright/compile gate passes; focused new-facade javac -Xlint:all -Werror passes; direct strict lint of legacy NetSNMP retains the pre-existing Runtime.exec(String) warning |
+| Setup | Six tests include binary-only pins, offline/error/read-only paths, actual --python dispatch and mocked missing python3-venv provisioning |
+| Evidence archive | 48 complete measured batches / 13,332 raw samples, cold probes, recomputed summaries and SHA-256 checks pass |
+
+The Java summary excludes one stale, ignored XML report for the deleted BridgeTest;
+its three historical cases are not counted as executed. Original source providers,
+reference generator and scientific/test binary assets remain unchanged.
+The full gate's raw log and current XML summary are preserved under `.arc/evidence/`.
+
+Every following edition passes exact direct-Java and original-subprocess parity,
+including both successive memory-only binary → text → binary iterations:
+
+| Edition | First encode / Java text | Iteration 1 | Iteration 2 |
+| --- | --- | --- | --- |
+| DOCSIS 1.0 | Pass | Identical | Identical |
+| DOCSIS 1.1 | Pass | Identical | Identical |
+| DOCSIS 2.0 | Pass | Identical | Identical |
+| DOCSIS 3.0 | Pass | Identical | Identical |
+| DOCSIS 3.1 | Pass | Identical | Identical |
+| DOCSIS 4.0 | Pass | Identical | Identical |
+| DPoE 1.0 | Pass | Identical | Identical |
+| DPoE 2.0 | Pass | Identical | Identical |
+| DPoG 1.0 | Pass | Identical | Identical |
+| PacketCable 1.0 | Pass | Identical | Identical |
+| PacketCable 1.5 | Pass | Identical | Identical |
+| PacketCable 2.0 | Pass | Identical | Identical |
+
+The unchanged 56 CVC, four pinned public PacketCable and 26 vendor cases also
+pass two iterations. Comparisons include complete bytes, ordering, nested/repeated
+TLVs, family length widths, integrity, delimiters/EOF and padding. Immutable
+subprocess digests cover all 98 cases, plus separate actual legacy Unicode/key
+references. No text repair or normalization occurs between iterations. Synthetic
+certificate preservation does not validate DER, trust chains or signatures.
+
+Lifecycle tests cover lazy/concurrent first use, 32 mixed-edition operations,
+24 concurrent secret-isolation calls, application-owned JVM reuse/rejection,
+missing/conflicting dependencies, late properties, native header architectures,
+old/missing Java, startup failure, shutdown/restart rejection, fork guard/spawn,
+Unicode classpaths/cache parents, cache removal and sensitive logging. Conversion
+coverage includes all 256 byte values and Java's existing Unicode-as-hex SNMP
+export behavior. Atomic file/error/alias/no-clobber protections remain exercised.
+
+Failures found during implementation are retained rather than overwritten:
+worker-created JVM attachment cleanup, an initially incorrect attachment probe,
+a tests.packaging discovery collision with JPype's dependency, JPype's null
+CodeSource on Unicode classpaths, and optional host SNMP lookup in a spaced cwd.
+The final installed run verifies the corrected implementation. Failed receipts
+are identified as attempts, never accepted as passing historical evidence.
+
+## Performance
+
+The [complete comparison](../../benchmarks/python-jpype/README.md) preserves original
+and three final JPype trials, original harness/logs, cold probes, individual
+samples, every 1/10/100/1000 batch, mean/median/p95, throughput, environment, source
+and engine hashes, CSV and integrity manifest. Every operation checks full parity.
+
+At 1000 operations with four concurrent callers, median candidate wall times:
+
+| Operation | Original seconds | JPype seconds | Measured ratio |
+| --- | ---: | ---: | ---: |
+| Encode | 1284.697 | 5.680 | 226.2x |
+| Decode | 833.271 | 5.604 | 148.7x |
+| Roundtrip | 1760.372 | 11.822 | 148.9x |
+
+This is one 132-byte finalized DOCSIS 3.1 fixture on a shared eight-vCPU Ubuntu VM,
+with uncontrolled load/cache/JIT effects. The original full trial took about 73
+minutes; JPype has three fresh-process repetitions. Batch throughput and contended
+call latency are reported separately. Cold readiness scopes differ: the original
+launches/discards a JVM, while JPype retains its initialized engine. There is no
+claim of universal acceleration or pure equivalent JVM-start speedup.
+
+## Dependencies, setup, distribution and CI
+
+The wheel explicitly requires **JPype1>=1.7.1,<1.8**; local/CI acceptance pins
+JPype1 1.7.1 and packaging 26.4. Existing build dependencies remain isolated and
+pinned. Runtime Java requirements are CPython 3.10+ and matching 64-bit Java 21+,
+UTF-8, on a platform with compatible binary JPype wheels. No Maven, javac or native
+compiler is needed by wheel users. Java is never automatically downloaded.
+
+`install.sh --development` now includes the project-local binary-only Python
+runtime and development environment, including the Ubuntu venv/ensurepip
+prerequisite. `--python --development` sets up just that environment; focused
+--check/--dry-run are read-only and --offline/--wheelhouse prohibit Python network
+resolution. Actual focused inspection and mocked prerequisite dispatch passed;
+a fresh host-wide provisioning run was not performed.
+
+Installed validation uses a new venv under a Unicode/spaced path, a separate
+compatible wheelhouse, --no-index/--only-binary and runtime constraints. It verifies
+the bundled engine/dependency inventory, licenses, RECORD and public annotations,
+all tests, pip metadata and four executable examples including a secure getpass
+path. Wheel and Java dependency notices remain complete; JPype native code and
+packaging are separate distributions with their own notices. Existing reusable
+Java APIs and ordinary Maven builds remain independent of Python/JPype.
+
+CI source preserves CodeQL, existing Java checks and thin/all/alias JAR release
+assets. One wheel producer feeds all eight configured consumers: Ubuntu
+22.04/24.04/26.04 x64, Ubuntu 24.04 ARM64, macOS 15 ARM64/Intel and Windows
+2025 x64/11 ARM-hosted x64 emulation. Explicit matching Python/JVM architectures
+and binary-only runtime dependencies are source-tested. Same-candidate installed
+validation and examples gate release attachment. Native Windows ARM64 support is
+not claimed. Hosted jobs, CodeQL execution, installer lifecycles and tagged-release
+publication have not been executed here.
+
+## Governance, history and remaining scope
+
+The only authorities remain docs/architecture.md, docs/wiki/Requirements.md and
+docs/development/checklist.md. JP-A1..3 / JP-R1..7 / JP-T0..7 preserve reciprocal
+traceability, source/test ownership and scoped immutable receipts. Historical
+PY-A/PY-R/PY-T subprocess records retain IDs, supersession and prior evidence.
+No alternative architecture, requirements or status baseline is introduced.
+Original protocol notes, hashes, captures, vendors and PacketCable evidence remain
+in place. Copied PDE skills stay physical, local and self-contained; discovery
+links target those local copies and do not depend on a PDE checkout.
+
+Local JP-T0..5/JP-T7 and refreshed GOV-T1 are accepted only after their completion
+gates. JP-T6 remains Deferred for actual hosted/release execution. ARC registration
+is still staged with two pre-existing legacy-document gaps, so a full milestone
+cannot be called compliant. These gaps do not represent failed JPype parity.
+
+Updated navigation covers the root README, Python guide, development index,
+API parity guide, current migration report, historical subprocess banners and QA
+skill. Remaining documentation debt is the declared legacy ARC mapping and future
+hosted evidence; historical records intentionally keep their original findings.
+A broader Black check reports six untouched tools/quality files. Supplemental
+strict javac lint of NetSNMP reports the existing deprecated Runtime.exec(String)
+call; the unchanged baseline source reproduces it. These pre-existing findings
+remain recorded rather than suppressed or expanded into unrelated changes.
+No hard embedded timeout/cancellation, JVM restart, per-operation heap isolation,
+external concurrent engine mutation, device interoperability or whole-spec
+conformance is claimed. Existing deferred Java catalog/protocol scope remains.
+
+The preparation checkpoint was locally committed as
+`b3d5283d6b62f7262c7d86c3f7019081f575833c`. The final verified implementation
+commit is reported by full SHA and actual message in the handoff. All commits
+use the inspected git-save --commit-msg helper. No push, tag, merge or publication
+is authorized or performed.

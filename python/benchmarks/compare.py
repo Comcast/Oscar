@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Compare an immutable legacy wheel with JPype in separate benchmark workers.
 
-Run each backend in a fresh Python process. Counts 1/10/100/1000 are separate bounded-concurrency batches.
+Run each backend in a fresh Python process. Counts 1/10/100/1000 are separate
+bounded-concurrency batches.
 Record caller count explicitly; do not interpret batch throughput as serial latency.
 Every timed operation includes output parity checking; no configuration files
 are created. Legacy extraction is benchmark-only, never an OSCAR runtime backend.
@@ -14,6 +15,7 @@ import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
 from enum import Enum
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -33,6 +35,14 @@ class Backend(Enum):
     JPYPE = "jpype"
 
 
+class Workload(Enum):
+    """Closed timed operations; JSON labels remain stable across both implementations."""
+
+    ENCODE = "encode"
+    DECODE = "decode"
+    ROUNDTRIP = "roundtrip"
+
+
 COUNTS = (1, 10, 100, 1000)
 
 
@@ -41,6 +51,7 @@ def summary(samples: list[float], wall_seconds: float) -> dict[str, float]:
 
     Args:
         samples: Positive elapsed durations from time.perf_counter, in seconds.
+        wall_seconds: Observed batch wall time, including lock wait but not pool creation.
     Returns:
         Scalar timing summary, defining one roundtrip as one decode plus one encode.
     """
@@ -57,7 +68,12 @@ def summary(samples: list[float], wall_seconds: float) -> dict[str, float]:
 
 
 def measure(
-    backend: Backend, vectors: Path, output: Path, legacy_wheel: Path | None, workers: int = 4
+    backend: Backend,
+    vectors: Path,
+    output: Path,
+    legacy_wheel: Path | None,
+    workers: int = 4,
+    cold_only: bool = False,
 ) -> None:
     """Measure cold/first and bounded-concurrency repeated operations, validating every result.
 
@@ -67,6 +83,7 @@ def measure(
         output: New JSON result; refuses replacement and checkpoints after each workload.
         legacy_wheel: Immutable subprocess wheel when measuring the retired backend.
         workers: Concurrent callers, 1..8; compare backends at the same caller count.
+        cold_only: Measure readiness and first calls only; skip repetition batches.
     Raises:
         ValueError/AssertionError: Invalid inputs or any binary/text parity failure.
     Results include all raw observations; CPU load and OS caching are not controlled.
@@ -83,7 +100,16 @@ def measure(
             if legacy_wheel is None:
                 raise ValueError("Legacy worker requires --legacy-wheel")
             legacy_hash = hashlib.sha256(legacy_wheel.read_bytes()).hexdigest()
+            expected_sources = {
+                "runtime.py": "40f116ba8a436e223c9d2e5201b803ebea86bf400187019f6a8454a430dc9c67",
+                "codec.py": "1f6ecd0b4ad4503b643e0244b744caa1e15b90406653d9756536da6520152e91",
+            }
             with zipfile.ZipFile(legacy_wheel) as archive:
+                for name, expected_hash in expected_sources.items():
+                    if hashlib.sha256(archive.read("oscar/" + name)).hexdigest() != expected_hash:
+                        raise ValueError(
+                            "Legacy wheel does not contain the pinned original subprocess implementation"
+                        )
                 archive.extractall(directory)
             sys.path.insert(0, directory)
             os.environ.pop("OSCAR_JAR", None)
@@ -92,18 +118,41 @@ def measure(
 
         import_seconds = time.perf_counter() - started
         config_type = oscar.ConfigType.DOCSIS_3_1
+        embedded_start_seconds = None
         started = time.perf_counter()
         if backend is Backend.JPYPE:
             from oscar.runtime import JavaRuntime
 
+            import jpype
+
+            original_start = jpype.startJVM
+
+            def measured_start(*args: object, **kwargs: object) -> None:
+                nonlocal embedded_start_seconds
+                begin = time.perf_counter()
+                try:
+                    original_start(*args, **kwargs)
+                finally:
+                    embedded_start_seconds = time.perf_counter() - begin
+
             codec = oscar.OscarCodec(config_type)
-            JavaRuntime.ensure_started()
+            jpype.startJVM = measured_start
+            try:
+                JavaRuntime.ensure_started()
+            finally:
+                jpype.startJVM = original_start
             encode = lambda text: codec.encode(text, shared_secret=secret)
             decode = codec.decode
         else:
             from oscar.runtime import RuntimeOptions
 
             RuntimeOptions.discover()
+            if cold_only:
+                from oscar.runtime import exchange
+                from oscar.types import Operation
+
+                manifest = exchange(Operation.TYPES, b"", None)
+                assert manifest["docsis-3.1"] == 4
             encode = lambda text: oscar.encode(text, config_type=config_type, shared_secret=secret)
             decode = lambda data: oscar.decode(data, config_type=config_type)
         initialization_seconds = time.perf_counter() - started
@@ -123,6 +172,31 @@ def measure(
                 "python": sys.version,
                 "legacy_wheel_sha256": legacy_hash,
                 "baseline_revision": "85d62bd80193177b19267b40b26a809ba849c14d",
+                "recorded_utc": datetime.now(timezone.utc).isoformat(),
+                "adapter_source_sha256": {
+                    name: hashlib.sha256(
+                        Path(oscar.__file__).with_name(name).read_bytes()
+                    ).hexdigest()
+                    for name in ("codec.py", "runtime.py")
+                },
+                "engine_jar_sha256": hashlib.sha256(
+                    Path(
+                        os.environ.get("OSCAR_JAR")
+                        or str(Path(oscar.__file__).parent / "_java/oscar-all.jar")
+                    ).read_bytes()
+                ).hexdigest(),
+                "cpu_model": (
+                    next(
+                        (
+                            line.partition(":")[2].strip()
+                            for line in Path("/proc/cpuinfo").read_text().splitlines()
+                            if line.startswith("model name")
+                        ),
+                        platform.processor(),
+                    )
+                    if Path("/proc/cpuinfo").exists()
+                    else platform.processor()
+                ),
             },
             "fixture": {
                 "type": fixture["type"],
@@ -134,6 +208,16 @@ def measure(
                 "initialization_seconds": initialization_seconds,
                 "first_encode_seconds": first_encode,
                 "first_decode_seconds": first_decode,
+                "embedded_start_jvm_seconds": embedded_start_seconds,
+                "readiness_scope": (
+                    "Original types request launches a disposable JVM"
+                    if backend is Backend.SUBPROCESS and cold_only
+                    else (
+                        "Options discovery only; every operation starts Java again"
+                        if backend is Backend.SUBPROCESS
+                        else "Embedded JVM plus complete engine/cache validation"
+                    )
+                ),
             },
             "methodology": "Independent batches; parity included; roundtrip=decode+encode; warmup=first operations only",
             "concurrent_callers": workers,
@@ -149,21 +233,35 @@ def measure(
         else:
             import subprocess
 
+            probe_started = time.perf_counter()
             version = subprocess.run(
                 [str(RuntimeOptions.discover().java_executable), "-version"],
                 capture_output=True,
                 check=True,
             )
+            result["cold"]["java_version_process_probe_seconds"] = (
+                time.perf_counter() - probe_started
+            )
             result["environment"]["java"] = (version.stderr + version.stdout).decode().strip()
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(result, indent=2) + "\n")
-        for workload in ("encode", "decode", "roundtrip"):
+        if cold_only:
+            result["methodology"] = (
+                "Fresh-process readiness and first-call sample; no repeated workloads"
+            )
+            output.write_text(json.dumps(result, indent=2) + "\n")
+            print(
+                f"{backend.value}: cold readiness and exact first encode/decode parity passed",
+                flush=True,
+            )
+            return
+        for workload in Workload:
 
             def operation(index: int) -> float:
                 started = time.perf_counter()
-                if workload == "encode":
+                if workload is Workload.ENCODE:
                     assert encode(fixture["text"]) == expected
-                elif workload == "decode":
+                elif workload is Workload.DECODE:
                     assert decode(expected) == fixture["decoded"]
                 else:
                     assert encode(decode(expected)) == expected
@@ -176,8 +274,8 @@ def measure(
                     samples = list(pool.map(operation, range(count)))
                     elapsed = time.perf_counter() - started
                 batches[str(count)] = {**summary(samples, elapsed), "samples_seconds": samples}
-                print(f"{backend.value} {workload} {count}: {elapsed:.3f}s", flush=True)
-                result["workloads"][workload] = batches
+                print(f"{backend.value} {workload.value} {count}: {elapsed:.3f}s", flush=True)
+                result["workloads"][workload.value] = batches
                 output.write_text(json.dumps(result, indent=2) + "\n")
 
 
@@ -189,8 +287,16 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--legacy-wheel", type=Path)
     parser.add_argument("--workers", type=int, choices=range(1, 9), default=4)
+    parser.add_argument("--cold-only", action="store_true")
     args = parser.parse_args()
-    measure(Backend(args.backend), args.vectors, args.output, args.legacy_wheel, args.workers)
+    measure(
+        Backend(args.backend),
+        args.vectors,
+        args.output,
+        args.legacy_wheel,
+        args.workers,
+        args.cold_only,
+    )
     return 0
 
 

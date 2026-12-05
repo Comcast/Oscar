@@ -5,7 +5,7 @@ import argparse
 import getpass
 from pathlib import Path
 
-from oscar import ConfigType, OscarError, encode_file
+from oscar import ConfigType, OscarCodec, OscarError
 from roundtrip_memory import TEXT
 
 
@@ -21,11 +21,8 @@ def main() -> int:
     try:
         with source.open("x", encoding="utf-8") as stream:
             stream.write(TEXT)
-        result = encode_file(
-            source,
-            args.output_dir / "modem.cm",
-            config_type=ConfigType.DOCSIS_3_1,
-            shared_secret=secret,
+        result = OscarCodec(ConfigType.DOCSIS_3_1).encode_file(
+            source, args.output_dir / "modem.cm", shared_secret=secret
         )
         print(f"Created {result.name}; existing outputs are protected")
         return 0

@@ -3,7 +3,7 @@
 """Exercise complete DPoE, DPoG and PacketCable profiles with explicit typed editions."""
 from dataclasses import dataclass
 
-from oscar import ConfigType, decode, encode
+from oscar import ConfigType, OscarCodec
 
 
 @dataclass(frozen=True)
@@ -35,9 +35,10 @@ CASES = (
 def main() -> int:
     """Compare complete bytes across three families; these public samples are not deployment profiles."""
     for case in CASES:
-        expected = encode(case.text, config_type=case.config_type, shared_secret=case.shared_secret)
-        text = decode(expected, config_type=case.config_type)
-        rebuilt = encode(text, config_type=case.config_type, shared_secret=case.shared_secret)
+        codec = OscarCodec(case.config_type)
+        expected = codec.encode(case.text, shared_secret=case.shared_secret)
+        text = codec.decode(expected)
+        rebuilt = codec.encode(text, shared_secret=case.shared_secret)
         if rebuilt != expected:
             raise RuntimeError(f"{case.config_type.name} complete bytes changed")
         print(f"{case.config_type.name}: preserved {len(expected)} bytes")

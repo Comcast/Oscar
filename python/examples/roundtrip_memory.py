@@ -1,7 +1,7 @@
 # Copyright 2026 Comcast Cable Communications Management, LLC
 # SPDX-License-Identifier: Apache-2.0
 """Run a complete synthetic signed round trip using the installed OSCAR wheel."""
-from oscar import ConfigType, OscarError, decode, encode
+from oscar import ConfigType, OscarCodec, OscarError
 
 TEXT = """Docsis {
 NetworkAccess 1;
@@ -12,14 +12,11 @@ DownstreamServiceFlow { ServiceFlowReference 2; QualityOfServiceParameterSetType
 
 def main() -> int:
     """Verify complete bytes with a public lab key; never print contents or key material."""
+    codec = OscarCodec(ConfigType.DOCSIS_3_1)
     try:
-        expected = encode(
-            TEXT, config_type=ConfigType.DOCSIS_3_1, shared_secret="public-example-key"
-        )
-        text = decode(expected, config_type=ConfigType.DOCSIS_3_1)
-        rebuilt = encode(
-            text, config_type=ConfigType.DOCSIS_3_1, shared_secret="public-example-key"
-        )
+        expected = codec.encode(TEXT, shared_secret="public-example-key")
+        text = codec.decode(expected)
+        rebuilt = codec.encode(text, shared_secret="public-example-key")
         if rebuilt != expected:
             raise RuntimeError("Complete encoded bytes changed")
         print(f"Round trip preserved {len(expected)} bytes")

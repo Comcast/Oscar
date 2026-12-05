@@ -53,7 +53,7 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
     "anchor": "gov-t1",
     "title": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
     "owner": "integration-lead",
-    "state": "In Progress",
+    "state": "Complete",
     "requirements": [
       "GOV-R1"
     ],
@@ -78,7 +78,9 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
       "tools/quality/test_governance.py"
     ],
     "acceptance": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
-    "evidence": [],
+    "evidence": [
+      ".arc/evidence/jpype-final-governance-2026-12-04.json"
+    ],
     "historical_evidence": [
       ".arc/evidence/governance-2026-12-04.json",
       ".arc/evidence/governance-final-2026-12-04.json",
@@ -339,31 +341,31 @@ Requirements: [JP-R5](../wiki/Requirements.md#jp-r5). Dependencies: none.
 
 ## JP-T1
 
-Active: Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.
+Complete: Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.
 
 Requirements: [JP-R1](../wiki/Requirements.md#jp-r1), [JP-R2](../wiki/Requirements.md#jp-r2), [JP-R3](../wiki/Requirements.md#jp-r3), [JP-R4](../wiki/Requirements.md#jp-r4). Dependencies: JP-T0.
 
 ## JP-T2
 
-Active: Validate JPype lifecycles, concurrent isolation and all preserved independent/migration reference round trips.
+Complete: Validate JPype lifecycles, concurrent isolation and all preserved independent/migration reference round trips.
 
 Requirements: [JP-R3](../wiki/Requirements.md#jp-r3), [JP-R4](../wiki/Requirements.md#jp-r4), [JP-R5](../wiki/Requirements.md#jp-r5). Dependencies: JP-T1.
 
 ## JP-T3
 
-Active: Build, inspect and binary-only offline-install complete wheel; validate all installed tests and examples.
+Complete: Build, inspect and binary-only offline-install complete wheel; validate all installed tests and examples.
 
 Requirements: [JP-R6](../wiki/Requirements.md#jp-r6). Dependencies: JP-T2.
 
 ## JP-T4
 
-Active: Capture JPype measurements at all four operation counts with parity and comparative environment/latency/throughput report.
+Complete: Capture JPype measurements at all four operation counts with parity and comparative environment/latency/throughput report.
 
 Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: JP-T2.
 
 ## JP-T5
 
-Active: Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.
+Complete: Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.
 
 Requirements: [JP-R1](../wiki/Requirements.md#jp-r1), [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: JP-T3, JP-T4.
 
@@ -414,7 +416,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     "anchor": "jp-t1",
     "title": "Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Complete",
     "requirements": [
       "JP-R1",
       "JP-R2",
@@ -431,7 +433,8 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       "python/src/oscar/exceptions.py",
       "python/src/oscar/__init__.py",
       "src/com/comcast/oscar/python/EmbeddedCodec.java",
-      "src/com/comcast/oscar/python/ConfigurationType.java"
+      "src/com/comcast/oscar/python/ConfigurationType.java",
+      "src/com/comcast/oscar/netsnmp/NetSNMP.java"
     ],
     "tests": [
       "python/tests/unit/test_api.py",
@@ -451,9 +454,18 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       "src/test/java/com/comcast/oscar/python/EmbeddedCodecTest.java"
     ],
     "acceptance": "Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.",
-    "evidence": [],
+    "evidence": [
+      ".arc/evidence/jpype-numeric-isolation-2026-12-04.json"
+    ],
     "predecessors": [
       "PY-T1"
+    ],
+    "historical_evidence": [
+      ".arc/evidence/jpype-api-runtime-2026-12-04.json",
+      ".arc/evidence/jpype-core-accepted-2026-12-04.json",
+      ".arc/evidence/jpype-core-final-2026-12-04.json",
+      ".arc/evidence/jpype-core-delivery-2026-12-04.json",
+      ".arc/evidence/jpype-origin-parity-2026-12-04.json"
     ]
   },
   {
@@ -462,7 +474,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     "anchor": "jp-t2",
     "title": "Validate JPype lifecycles, concurrent isolation and all preserved independent/migration reference round trips.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Complete",
     "requirements": [
       "JP-R3",
       "JP-R4",
@@ -472,7 +484,13 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       "JP-T1"
     ],
     "source": [
-      "python/tests/roundtrip/test_roundtrip.py"
+      "python/tests/roundtrip/test_roundtrip.py",
+      "python/tests/integration/lifecycle_worker.py",
+      "python/tests/fixtures/subprocess-baseline.json",
+      "python/tests/fixtures/subprocess-unicode.json",
+      "src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java",
+      "src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java",
+      "src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java"
     ],
     "tests": [
       "python/tests/integration/test_engine.py",
@@ -486,9 +504,15 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       "python/tests/integration/test_migration.py"
     ],
     "acceptance": "Validate JPype lifecycles, concurrent isolation and all preserved independent/migration reference round trips.",
-    "evidence": [],
+    "evidence": [
+      ".arc/evidence/jpype-numeric-isolation-2026-12-04.json"
+    ],
     "predecessors": [
       "PY-T2"
+    ],
+    "historical_evidence": [
+      ".arc/evidence/jpype-parity-runtime-2026-12-04.json",
+      ".arc/evidence/jpype-origin-parity-2026-12-04.json"
     ]
   },
   {
@@ -497,7 +521,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     "anchor": "jp-t3",
     "title": "Build, inspect and binary-only offline-install complete wheel; validate all installed tests and examples.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Complete",
     "requirements": [
       "JP-R6"
     ],
@@ -527,9 +551,15 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       "python/tests/packaging/test_wheel.py"
     ],
     "acceptance": "Build, inspect and binary-only offline-install complete wheel; validate all installed tests and examples.",
-    "evidence": [],
+    "evidence": [
+      ".arc/evidence/jpype-installed-numeric-2026-12-04.json"
+    ],
     "predecessors": [
       "PY-T3"
+    ],
+    "failed_attempts": [
+      ".arc/evidence/jpype-wheel-installed-2026-12-04.json",
+      ".arc/evidence/jpype-installed-accepted-2026-12-04.json"
     ]
   },
   {
@@ -538,7 +568,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     "anchor": "jp-t4",
     "title": "Capture JPype measurements at all four operation counts with parity and comparative environment/latency/throughput report.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Complete",
     "requirements": [
       "JP-R7"
     ],
@@ -546,17 +576,34 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       "JP-T2"
     ],
     "source": [
-      "python/benchmarks/compare.py"
+      "python/benchmarks/compare.py",
+      "tools/python/check_benchmarks.py",
+      "docs/benchmarks/python-jpype/README.md",
+      "docs/benchmarks/python-jpype/SHA256SUMS",
+      "docs/benchmarks/python-jpype/cold-executions.json",
+      "docs/benchmarks/python-jpype/comparison.csv",
+      "docs/benchmarks/python-jpype/final-executions.json",
+      "docs/benchmarks/python-jpype/final.log",
+      "docs/benchmarks/python-jpype/jpype-1.json",
+      "docs/benchmarks/python-jpype/jpype-2.json",
+      "docs/benchmarks/python-jpype/jpype-3.json",
+      "docs/benchmarks/python-jpype/original-harness.py",
+      "docs/benchmarks/python-jpype/subprocess-cold-1.json",
+      "docs/benchmarks/python-jpype/subprocess-cold-2.json",
+      "docs/benchmarks/python-jpype/subprocess-cold-3.json",
+      "docs/benchmarks/python-jpype/subprocess.json",
+      "docs/benchmarks/python-jpype/subprocess.log"
     ],
     "tests": [
-      "python/benchmarks/compare.py"
+      "tools/python/check_benchmarks.py"
     ],
     "planned": [
-      "python/benchmarks/compare.py",
-      "python/benchmarks/compare.py"
+      "tools/python/check_benchmarks.py"
     ],
     "acceptance": "Capture JPype measurements at all four operation counts with parity and comparative environment/latency/throughput report.",
-    "evidence": []
+    "evidence": [
+      ".arc/evidence/jpype-performance-archive-2026-12-04.json"
+    ]
   },
   {
     "id": "JP-T5",
@@ -564,14 +611,13 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     "anchor": "jp-t5",
     "title": "Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Complete",
     "requirements": [
       "JP-R1",
       "JP-R7"
     ],
     "dependencies": [
-      "JP-T3",
-      "JP-T4"
+      "JP-T3"
     ],
     "source": [
       ".github/workflows/ci.yml",
@@ -579,7 +625,22 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       "docs/python.md",
       "docs/api-roundtrip-tests.md",
       "AGENTS.md",
-      "skills/qa-hygiene/SKILL.md"
+      "skills/qa-hygiene/SKILL.md",
+      "README.md",
+      "THIRD_PARTY_NOTICES.md",
+      "docs/wiki/development.md",
+      "docs/development/README.md",
+      "docs/development/python/design.md",
+      "docs/development/python/report.md",
+      "docs/development/python/validation.md",
+      "docs/development/python/jpype-review.md",
+      "python/README.md",
+      ".arc/evidence/jpype-final-regression-2026-12-04.log",
+      ".arc/evidence/jpype-final-java-summary-2026-12-04.json",
+      ".arc/evidence/jpype-git-helper-regressions-2026-12-04.log",
+      ".arc/evidence/jpype-final-artifact-check-2026-12-04.py",
+      ".arc/evidence/jpype-existing-java-lint-2026-12-04.log",
+      ".arc/evidence/jpype-existing-tool-style-2026-12-04.log"
     ],
     "tests": [
       "tools/quality/test_python_workflow.py"
@@ -591,12 +652,29 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       "docs/api-roundtrip-tests.md",
       "AGENTS.md",
       "skills/qa-hygiene/SKILL.md",
+      "README.md",
+      "THIRD_PARTY_NOTICES.md",
+      "docs/wiki/development.md",
+      "docs/development/README.md",
+      "docs/development/python/design.md",
+      "docs/development/python/report.md",
+      "docs/development/python/validation.md",
+      "docs/development/python/jpype-review.md",
+      "python/README.md",
+      ".arc/evidence/jpype-final-regression-2026-12-04.log",
+      ".arc/evidence/jpype-final-java-summary-2026-12-04.json",
+      ".arc/evidence/jpype-git-helper-regressions-2026-12-04.log",
       "tools/quality/test_python_workflow.py"
     ],
     "acceptance": "Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.",
-    "evidence": [],
+    "evidence": [
+      ".arc/evidence/jpype-final-governance-2026-12-04.json"
+    ],
     "predecessors": [
       "PY-T4"
+    ],
+    "failed_attempts": [
+      ".arc/evidence/jpype-documentation-delivery-2026-12-04.json"
     ]
   },
   {
@@ -664,10 +742,11 @@ Requirements: [JP-R6](../wiki/Requirements.md#jp-r6). Dependencies: none.
     ],
     "acceptance": "Development setup includes JPype and packaging plus wheel/style tools; binary-only pip, isolation, missing/read-only/offline/error paths pass without system provisioning.",
     "evidence": [
-      ".arc/evidence/jpype-setup-reviewed-2026-12-04.json"
+      ".arc/evidence/jpype-development-setup-2026-12-04.json"
     ],
     "historical_evidence": [
-      ".arc/evidence/jpype-setup-2026-12-04.json"
+      ".arc/evidence/jpype-setup-2026-12-04.json",
+      ".arc/evidence/jpype-setup-reviewed-2026-12-04.json"
     ]
   }
 ]

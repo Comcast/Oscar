@@ -19,8 +19,12 @@ class DecodeError(OscarError):
     """The Java exporter rejected the binary or cannot preserve its supported contents."""
 
 
-class OscarRuntimeError(OscarError, RuntimeError):
-    """Unavailable/incompatible Java, timeout, process failure or invalid protocol response."""
+class JavaRuntimeError(OscarError, RuntimeError):
+    """Unavailable/incompatible JVM, dependency, fork state or embedded invocation failure."""
+
+
+# Preserve the original local-wheel exception import and catch behavior.
+OscarRuntimeError = JavaRuntimeError
 
 
 class FileOperationError(OscarError, OSError):

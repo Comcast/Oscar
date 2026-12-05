@@ -788,6 +788,7 @@ Validation: unit/test_api.py, EmbeddedCodecTest.java and roundtrip/test_roundtri
 classDiagram
     class OscarCodec {
         -ConfigType config_type
+        +__init__(config_type)
         +encode(config_text, shared_secret) bytes
         +decode(config_data) str
         +encode_file(input_file, output_file, shared_secret, overwrite) Path
@@ -802,6 +803,19 @@ classDiagram
         +validate_runtime()
         +resolve_class()
         +is_started() bool
+    }
+    class RuntimeOptions {
+        <<immutable validated record>>
+        +Path jvm_path
+        +Path jar_path
+        +Path cache_parent
+    }
+    class JvmState {
+        <<enumeration>>
+        NEW
+        INITIALIZING
+        READY
+        FAILED
     }
     class JPype {
         <<external>>
@@ -823,6 +837,8 @@ classDiagram
     class JavaRuntimeError
     OscarCodec --> ConfigType
     OscarCodec --> JavaRuntime
+    JavaRuntime --> RuntimeOptions
+    JavaRuntime --> JvmState
     JavaRuntime --> JPype
     JPype --> EmbeddedCodec
     EmbeddedCodec --> OscarJavaAPI
@@ -848,6 +864,11 @@ state; external Java calls bypassing the facade remain caller-owned. Do not chan
 global streams or root logging. Suppress OSCAR events for the current operation
 thread only. Reject unsafe logging/cache ownership in application-owned JVMs.
 Secrets are operation arguments only; bounds and redacted Python/Java errors remain.
+Extend NetSNMP.isSnmptranslateInstalled with an embedded-mode-only opt-out: numeric
+exports and bundled OID aliases must not invoke host snmptranslate or depend on
+working-directory MIB paths. Ordinary Java/CLI lookup behavior remains unchanged.
+The installed Unicode-path parity regression exposed host-tool output corrupting
+OID aliases; retain the failed receipt and verify the whole independent corpus.
 Keep existing atomic sibling-write helpers; class file methods call class memory
 methods. Extend types.py/exceptions.py; preserve legacy runtime exception import
 through an alias to JavaRuntimeError. Validation: unit/test_runtime.py,
@@ -932,3 +953,38 @@ Extend install.sh --development to dispatch project-local runtime/build dependen
 setup through tools/python/setup_environment.py. The same helper owns --python
 inspection, binary-only pip and offline wheelhouse support; ordinary Maven builds
 remain independent. Validate with tools/quality/test_python_setup.py under JP-T7.
+
+### JP-A2 JVM thread ownership
+
+Lazy initialization may occur on a Python worker. Detach an adapter-created JVM's
+creator thread before that worker exits, including failed initialization. JPype
+thread attachment probes are cached Python customizer functions: resolving a
+Java class method can itself attach the caller and invalidate a later probe.
+Each codec operation releases newly attached worker resources while retaining
+application-owned attachments. Encode converts/copies and releases temporary
+Java handles before detaching. State uses the closed JvmState lifecycle enum.
+Fresh-process concurrency tests retain first-call, shutdown and attachment proof.
+
+### JP-A1 class and owner navigation
+
+| UML element | Implementation owner | Contract |
+| --- | --- | --- |
+| OscarCodec | [codec.py](../python/src/oscar/codec.py) | [JP-R2](wiki/Requirements.md#jp-r2) |
+| ConfigType | [types.py](../python/src/oscar/types.py) | [JP-R2](wiki/Requirements.md#jp-r2) |
+| JavaRuntime | [runtime.py](../python/src/oscar/runtime.py) | [JP-R3](wiki/Requirements.md#jp-r3) |
+| EmbeddedCodec | [Java safety facade](../src/com/comcast/oscar/python/EmbeddedCodec.java) | [JP-R1](wiki/Requirements.md#jp-r1) |
+| OscarJavaAPI | [Existing Java configuration owners](../src/com/comcast/oscar/configurationfile/ConfigurationFile.java) | [JP-R1](wiki/Requirements.md#jp-r1) |
+| JPype | [Reviewed official API](https://jpype.readthedocs.io/en/v1.7.1/api.html) | [JP-R3](wiki/Requirements.md#jp-r3) |
+
+Workflow/document implementation under JP-T5 depends on installed packaging,
+while the independent long-running benchmark remains JP-T4. Final reporting
+requires both; documentation editing need not wait for benchmark collection.
+
+### JP-A2 Unicode engine provenance
+
+JPype's Unicode classpath loader can omit CodeSource locations. The runtime accepts
+that specific JPype loader only after resolving every matching class resource via
+JarURLConnection and verifying each complete JAR hash against the bundled engine.
+Unknown loaders, loose classes and conflicting archives fail. Native classpath
+locations use their CodeSource URI. This preserves the same engine-identity gate
+for installed paths containing spaces or non-ASCII characters.

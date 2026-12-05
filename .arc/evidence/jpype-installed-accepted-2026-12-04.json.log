@@ -1,0 +1,554 @@
+* Getting build dependencies for wheel...
+running egg_info
+creating src/oscar.egg-info
+writing src/oscar.egg-info/PKG-INFO
+writing dependency_links to src/oscar.egg-info/dependency_links.txt
+writing requirements to src/oscar.egg-info/requires.txt
+writing top-level names to src/oscar.egg-info/top_level.txt
+writing manifest file 'src/oscar.egg-info/SOURCES.txt'
+reading manifest file 'src/oscar.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+adding license file 'NOTICE'
+adding license file 'THIRD-PARTY-NOTICES.txt'
+writing manifest file 'src/oscar.egg-info/SOURCES.txt'
+* Building wheel...
+running bdist_wheel
+running build
+running build_py
+creating build/lib/oscar
+copying src/oscar/runtime.py -> build/lib/oscar
+copying src/oscar/__init__.py -> build/lib/oscar
+copying src/oscar/types.py -> build/lib/oscar
+copying src/oscar/exceptions.py -> build/lib/oscar
+copying src/oscar/codec.py -> build/lib/oscar
+running egg_info
+writing src/oscar.egg-info/PKG-INFO
+writing dependency_links to src/oscar.egg-info/dependency_links.txt
+writing requirements to src/oscar.egg-info/requires.txt
+writing top-level names to src/oscar.egg-info/top_level.txt
+reading manifest file 'src/oscar.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+adding license file 'NOTICE'
+adding license file 'THIRD-PARTY-NOTICES.txt'
+writing manifest file 'src/oscar.egg-info/SOURCES.txt'
+copying src/oscar/py.typed -> build/lib/oscar
+creating build/lib/oscar/_java
+copying src/oscar/_java/oscar-all.jar -> build/lib/oscar/_java
+copying src/oscar/_java/dependencies.json -> build/lib/oscar/_java
+creating build/lib/oscar/_java/licenses/commons-cli-1.11.0
+copying src/oscar/_java/licenses/commons-cli-1.11.0/LICENSE.txt -> build/lib/oscar/_java/licenses/commons-cli-1.11.0
+copying src/oscar/_java/licenses/commons-cli-1.11.0/NOTICE.txt -> build/lib/oscar/_java/licenses/commons-cli-1.11.0
+copying src/oscar/_java/licenses/commons-cli-1.11.0/pom.xml -> build/lib/oscar/_java/licenses/commons-cli-1.11.0
+creating build/lib/oscar/_java/licenses/jackson-core-2.21.8
+copying src/oscar/_java/licenses/jackson-core-2.21.8/FastDoubleParser-LICENSE -> build/lib/oscar/_java/licenses/jackson-core-2.21.8
+copying src/oscar/_java/licenses/jackson-core-2.21.8/LICENSE -> build/lib/oscar/_java/licenses/jackson-core-2.21.8
+copying src/oscar/_java/licenses/jackson-core-2.21.8/Schubfach-LICENSE -> build/lib/oscar/_java/licenses/jackson-core-2.21.8
+copying src/oscar/_java/licenses/jackson-core-2.21.8/NOTICE -> build/lib/oscar/_java/licenses/jackson-core-2.21.8
+copying src/oscar/_java/licenses/jackson-core-2.21.8/FastDoubleParser-ThirdParty-LICENSE -> build/lib/oscar/_java/licenses/jackson-core-2.21.8
+copying src/oscar/_java/licenses/jackson-core-2.21.8/pom.xml -> build/lib/oscar/_java/licenses/jackson-core-2.21.8
+creating build/lib/oscar/_java/licenses/jackson-databind-2.21.8
+copying src/oscar/_java/licenses/jackson-databind-2.21.8/LICENSE -> build/lib/oscar/_java/licenses/jackson-databind-2.21.8
+copying src/oscar/_java/licenses/jackson-databind-2.21.8/NOTICE -> build/lib/oscar/_java/licenses/jackson-databind-2.21.8
+copying src/oscar/_java/licenses/jackson-databind-2.21.8/pom.xml -> build/lib/oscar/_java/licenses/jackson-databind-2.21.8
+creating build/lib/oscar/_java/licenses/commons-collections4-4.5.0
+copying src/oscar/_java/licenses/commons-collections4-4.5.0/LICENSE.txt -> build/lib/oscar/_java/licenses/commons-collections4-4.5.0
+copying src/oscar/_java/licenses/commons-collections4-4.5.0/NOTICE.txt -> build/lib/oscar/_java/licenses/commons-collections4-4.5.0
+copying src/oscar/_java/licenses/commons-collections4-4.5.0/pom.xml -> build/lib/oscar/_java/licenses/commons-collections4-4.5.0
+creating build/lib/oscar/_java/licenses/json-20260814
+copying src/oscar/_java/licenses/json-20260814/pom.xml -> build/lib/oscar/_java/licenses/json-20260814
+copying src/oscar/_java/licenses/json-20260814/json-20260814-NOTICE.txt -> build/lib/oscar/_java/licenses/json-20260814
+creating build/lib/oscar/_java/licenses/antlr4-runtime-4.13.2
+copying src/oscar/_java/licenses/antlr4-runtime-4.13.2/antlr4-runtime-4.13.2-LICENSE.txt -> build/lib/oscar/_java/licenses/antlr4-runtime-4.13.2
+copying src/oscar/_java/licenses/antlr4-runtime-4.13.2/pom.xml -> build/lib/oscar/_java/licenses/antlr4-runtime-4.13.2
+creating build/lib/oscar/_java/licenses/log4j-core-2.26.1
+copying src/oscar/_java/licenses/log4j-core-2.26.1/LICENSE -> build/lib/oscar/_java/licenses/log4j-core-2.26.1
+copying src/oscar/_java/licenses/log4j-core-2.26.1/NOTICE -> build/lib/oscar/_java/licenses/log4j-core-2.26.1
+copying src/oscar/_java/licenses/log4j-core-2.26.1/pom.xml -> build/lib/oscar/_java/licenses/log4j-core-2.26.1
+creating build/lib/oscar/_java/licenses/snmp4j-3.10.0
+copying src/oscar/_java/licenses/snmp4j-3.10.0/pom.xml -> build/lib/oscar/_java/licenses/snmp4j-3.10.0
+copying src/oscar/_java/licenses/snmp4j-3.10.0/snmp4j-3.10.0-NOTICE.txt -> build/lib/oscar/_java/licenses/snmp4j-3.10.0
+creating build/lib/oscar/_java/licenses/jackson-annotations-2.21
+copying src/oscar/_java/licenses/jackson-annotations-2.21/LICENSE -> build/lib/oscar/_java/licenses/jackson-annotations-2.21
+copying src/oscar/_java/licenses/jackson-annotations-2.21/NOTICE -> build/lib/oscar/_java/licenses/jackson-annotations-2.21
+copying src/oscar/_java/licenses/jackson-annotations-2.21/pom.xml -> build/lib/oscar/_java/licenses/jackson-annotations-2.21
+creating build/lib/oscar/_java/licenses/log4j-api-2.26.1
+copying src/oscar/_java/licenses/log4j-api-2.26.1/LICENSE -> build/lib/oscar/_java/licenses/log4j-api-2.26.1
+copying src/oscar/_java/licenses/log4j-api-2.26.1/NOTICE -> build/lib/oscar/_java/licenses/log4j-api-2.26.1
+copying src/oscar/_java/licenses/log4j-api-2.26.1/pom.xml -> build/lib/oscar/_java/licenses/log4j-api-2.26.1
+copying src/oscar/_java/dependencies.json -> build/lib/oscar/_java
+copying src/oscar/_java/oscar-all.jar -> build/lib/oscar/_java
+copying src/oscar/_java/licenses/antlr4-runtime-4.13.2/antlr4-runtime-4.13.2-LICENSE.txt -> build/lib/oscar/_java/licenses/antlr4-runtime-4.13.2
+copying src/oscar/_java/licenses/antlr4-runtime-4.13.2/pom.xml -> build/lib/oscar/_java/licenses/antlr4-runtime-4.13.2
+copying src/oscar/_java/licenses/commons-cli-1.11.0/LICENSE.txt -> build/lib/oscar/_java/licenses/commons-cli-1.11.0
+copying src/oscar/_java/licenses/commons-cli-1.11.0/NOTICE.txt -> build/lib/oscar/_java/licenses/commons-cli-1.11.0
+copying src/oscar/_java/licenses/commons-cli-1.11.0/pom.xml -> build/lib/oscar/_java/licenses/commons-cli-1.11.0
+copying src/oscar/_java/licenses/commons-collections4-4.5.0/LICENSE.txt -> build/lib/oscar/_java/licenses/commons-collections4-4.5.0
+copying src/oscar/_java/licenses/commons-collections4-4.5.0/NOTICE.txt -> build/lib/oscar/_java/licenses/commons-collections4-4.5.0
+copying src/oscar/_java/licenses/commons-collections4-4.5.0/pom.xml -> build/lib/oscar/_java/licenses/commons-collections4-4.5.0
+copying src/oscar/_java/licenses/jackson-annotations-2.21/LICENSE -> build/lib/oscar/_java/licenses/jackson-annotations-2.21
+copying src/oscar/_java/licenses/jackson-annotations-2.21/NOTICE -> build/lib/oscar/_java/licenses/jackson-annotations-2.21
+copying src/oscar/_java/licenses/jackson-annotations-2.21/pom.xml -> build/lib/oscar/_java/licenses/jackson-annotations-2.21
+copying src/oscar/_java/licenses/jackson-core-2.21.8/FastDoubleParser-LICENSE -> build/lib/oscar/_java/licenses/jackson-core-2.21.8
+copying src/oscar/_java/licenses/jackson-core-2.21.8/FastDoubleParser-ThirdParty-LICENSE -> build/lib/oscar/_java/licenses/jackson-core-2.21.8
+copying src/oscar/_java/licenses/jackson-core-2.21.8/LICENSE -> build/lib/oscar/_java/licenses/jackson-core-2.21.8
+copying src/oscar/_java/licenses/jackson-core-2.21.8/NOTICE -> build/lib/oscar/_java/licenses/jackson-core-2.21.8
+copying src/oscar/_java/licenses/jackson-core-2.21.8/Schubfach-LICENSE -> build/lib/oscar/_java/licenses/jackson-core-2.21.8
+copying src/oscar/_java/licenses/jackson-core-2.21.8/pom.xml -> build/lib/oscar/_java/licenses/jackson-core-2.21.8
+copying src/oscar/_java/licenses/jackson-databind-2.21.8/LICENSE -> build/lib/oscar/_java/licenses/jackson-databind-2.21.8
+copying src/oscar/_java/licenses/jackson-databind-2.21.8/NOTICE -> build/lib/oscar/_java/licenses/jackson-databind-2.21.8
+copying src/oscar/_java/licenses/jackson-databind-2.21.8/pom.xml -> build/lib/oscar/_java/licenses/jackson-databind-2.21.8
+copying src/oscar/_java/licenses/log4j-api-2.26.1/LICENSE -> build/lib/oscar/_java/licenses/log4j-api-2.26.1
+copying src/oscar/_java/licenses/log4j-api-2.26.1/NOTICE -> build/lib/oscar/_java/licenses/log4j-api-2.26.1
+copying src/oscar/_java/licenses/log4j-api-2.26.1/pom.xml -> build/lib/oscar/_java/licenses/log4j-api-2.26.1
+copying src/oscar/_java/licenses/log4j-core-2.26.1/LICENSE -> build/lib/oscar/_java/licenses/log4j-core-2.26.1
+copying src/oscar/_java/licenses/log4j-core-2.26.1/NOTICE -> build/lib/oscar/_java/licenses/log4j-core-2.26.1
+copying src/oscar/_java/licenses/log4j-core-2.26.1/pom.xml -> build/lib/oscar/_java/licenses/log4j-core-2.26.1
+copying src/oscar/_java/licenses/snmp4j-3.10.0/pom.xml -> build/lib/oscar/_java/licenses/snmp4j-3.10.0
+copying src/oscar/_java/licenses/snmp4j-3.10.0/snmp4j-3.10.0-NOTICE.txt -> build/lib/oscar/_java/licenses/snmp4j-3.10.0
+copying src/oscar/_java/licenses/json-20260814/json-20260814-NOTICE.txt -> build/lib/oscar/_java/licenses/json-20260814
+copying src/oscar/_java/licenses/json-20260814/pom.xml -> build/lib/oscar/_java/licenses/json-20260814
+installing to build/bdist.linux-x86_64/wheel
+running install
+running install_lib
+creating build/bdist.linux-x86_64/wheel
+creating build/bdist.linux-x86_64/wheel/oscar
+creating build/bdist.linux-x86_64/wheel/oscar/_java
+copying build/lib/oscar/_java/oscar-all.jar -> build/bdist.linux-x86_64/wheel/./oscar/_java
+copying build/lib/oscar/_java/dependencies.json -> build/bdist.linux-x86_64/wheel/./oscar/_java
+creating build/bdist.linux-x86_64/wheel/oscar/_java/licenses
+creating build/bdist.linux-x86_64/wheel/oscar/_java/licenses/commons-cli-1.11.0
+copying build/lib/oscar/_java/licenses/commons-cli-1.11.0/LICENSE.txt -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/commons-cli-1.11.0
+copying build/lib/oscar/_java/licenses/commons-cli-1.11.0/NOTICE.txt -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/commons-cli-1.11.0
+copying build/lib/oscar/_java/licenses/commons-cli-1.11.0/pom.xml -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/commons-cli-1.11.0
+creating build/bdist.linux-x86_64/wheel/oscar/_java/licenses/jackson-core-2.21.8
+copying build/lib/oscar/_java/licenses/jackson-core-2.21.8/FastDoubleParser-LICENSE -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/jackson-core-2.21.8
+copying build/lib/oscar/_java/licenses/jackson-core-2.21.8/LICENSE -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/jackson-core-2.21.8
+copying build/lib/oscar/_java/licenses/jackson-core-2.21.8/Schubfach-LICENSE -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/jackson-core-2.21.8
+copying build/lib/oscar/_java/licenses/jackson-core-2.21.8/NOTICE -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/jackson-core-2.21.8
+copying build/lib/oscar/_java/licenses/jackson-core-2.21.8/FastDoubleParser-ThirdParty-LICENSE -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/jackson-core-2.21.8
+copying build/lib/oscar/_java/licenses/jackson-core-2.21.8/pom.xml -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/jackson-core-2.21.8
+creating build/bdist.linux-x86_64/wheel/oscar/_java/licenses/jackson-databind-2.21.8
+copying build/lib/oscar/_java/licenses/jackson-databind-2.21.8/LICENSE -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/jackson-databind-2.21.8
+copying build/lib/oscar/_java/licenses/jackson-databind-2.21.8/NOTICE -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/jackson-databind-2.21.8
+copying build/lib/oscar/_java/licenses/jackson-databind-2.21.8/pom.xml -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/jackson-databind-2.21.8
+creating build/bdist.linux-x86_64/wheel/oscar/_java/licenses/commons-collections4-4.5.0
+copying build/lib/oscar/_java/licenses/commons-collections4-4.5.0/LICENSE.txt -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/commons-collections4-4.5.0
+copying build/lib/oscar/_java/licenses/commons-collections4-4.5.0/NOTICE.txt -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/commons-collections4-4.5.0
+copying build/lib/oscar/_java/licenses/commons-collections4-4.5.0/pom.xml -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/commons-collections4-4.5.0
+creating build/bdist.linux-x86_64/wheel/oscar/_java/licenses/json-20260814
+copying build/lib/oscar/_java/licenses/json-20260814/pom.xml -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/json-20260814
+copying build/lib/oscar/_java/licenses/json-20260814/json-20260814-NOTICE.txt -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/json-20260814
+creating build/bdist.linux-x86_64/wheel/oscar/_java/licenses/antlr4-runtime-4.13.2
+copying build/lib/oscar/_java/licenses/antlr4-runtime-4.13.2/antlr4-runtime-4.13.2-LICENSE.txt -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/antlr4-runtime-4.13.2
+copying build/lib/oscar/_java/licenses/antlr4-runtime-4.13.2/pom.xml -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/antlr4-runtime-4.13.2
+creating build/bdist.linux-x86_64/wheel/oscar/_java/licenses/log4j-core-2.26.1
+copying build/lib/oscar/_java/licenses/log4j-core-2.26.1/LICENSE -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/log4j-core-2.26.1
+copying build/lib/oscar/_java/licenses/log4j-core-2.26.1/NOTICE -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/log4j-core-2.26.1
+copying build/lib/oscar/_java/licenses/log4j-core-2.26.1/pom.xml -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/log4j-core-2.26.1
+creating build/bdist.linux-x86_64/wheel/oscar/_java/licenses/snmp4j-3.10.0
+copying build/lib/oscar/_java/licenses/snmp4j-3.10.0/pom.xml -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/snmp4j-3.10.0
+copying build/lib/oscar/_java/licenses/snmp4j-3.10.0/snmp4j-3.10.0-NOTICE.txt -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/snmp4j-3.10.0
+creating build/bdist.linux-x86_64/wheel/oscar/_java/licenses/jackson-annotations-2.21
+copying build/lib/oscar/_java/licenses/jackson-annotations-2.21/LICENSE -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/jackson-annotations-2.21
+copying build/lib/oscar/_java/licenses/jackson-annotations-2.21/NOTICE -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/jackson-annotations-2.21
+copying build/lib/oscar/_java/licenses/jackson-annotations-2.21/pom.xml -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/jackson-annotations-2.21
+creating build/bdist.linux-x86_64/wheel/oscar/_java/licenses/log4j-api-2.26.1
+copying build/lib/oscar/_java/licenses/log4j-api-2.26.1/LICENSE -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/log4j-api-2.26.1
+copying build/lib/oscar/_java/licenses/log4j-api-2.26.1/NOTICE -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/log4j-api-2.26.1
+copying build/lib/oscar/_java/licenses/log4j-api-2.26.1/pom.xml -> build/bdist.linux-x86_64/wheel/./oscar/_java/licenses/log4j-api-2.26.1
+copying build/lib/oscar/runtime.py -> build/bdist.linux-x86_64/wheel/./oscar
+copying build/lib/oscar/__init__.py -> build/bdist.linux-x86_64/wheel/./oscar
+copying build/lib/oscar/types.py -> build/bdist.linux-x86_64/wheel/./oscar
+copying build/lib/oscar/exceptions.py -> build/bdist.linux-x86_64/wheel/./oscar
+copying build/lib/oscar/codec.py -> build/bdist.linux-x86_64/wheel/./oscar
+copying build/lib/oscar/py.typed -> build/bdist.linux-x86_64/wheel/./oscar
+running install_egg_info
+Copying src/oscar.egg-info to build/bdist.linux-x86_64/wheel/./oscar-3.7.9-py3.10.egg-info
+running install_scripts
+creating build/bdist.linux-x86_64/wheel/oscar-3.7.9.dist-info/WHEEL
+creating '/home/dev01/Projects/Oscar/local/python-build/wheel-5qm23kmn/dist/.tmp-2gltyag6/oscar-3.7.9-py3-none-any.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
+adding 'oscar/__init__.py'
+adding 'oscar/codec.py'
+adding 'oscar/exceptions.py'
+adding 'oscar/py.typed'
+adding 'oscar/runtime.py'
+adding 'oscar/types.py'
+adding 'oscar/_java/dependencies.json'
+adding 'oscar/_java/oscar-all.jar'
+adding 'oscar/_java/licenses/antlr4-runtime-4.13.2/antlr4-runtime-4.13.2-LICENSE.txt'
+adding 'oscar/_java/licenses/antlr4-runtime-4.13.2/pom.xml'
+adding 'oscar/_java/licenses/commons-cli-1.11.0/LICENSE.txt'
+adding 'oscar/_java/licenses/commons-cli-1.11.0/NOTICE.txt'
+adding 'oscar/_java/licenses/commons-cli-1.11.0/pom.xml'
+adding 'oscar/_java/licenses/commons-collections4-4.5.0/LICENSE.txt'
+adding 'oscar/_java/licenses/commons-collections4-4.5.0/NOTICE.txt'
+adding 'oscar/_java/licenses/commons-collections4-4.5.0/pom.xml'
+adding 'oscar/_java/licenses/jackson-annotations-2.21/LICENSE'
+adding 'oscar/_java/licenses/jackson-annotations-2.21/NOTICE'
+adding 'oscar/_java/licenses/jackson-annotations-2.21/pom.xml'
+adding 'oscar/_java/licenses/jackson-core-2.21.8/FastDoubleParser-LICENSE'
+adding 'oscar/_java/licenses/jackson-core-2.21.8/FastDoubleParser-ThirdParty-LICENSE'
+adding 'oscar/_java/licenses/jackson-core-2.21.8/LICENSE'
+adding 'oscar/_java/licenses/jackson-core-2.21.8/NOTICE'
+adding 'oscar/_java/licenses/jackson-core-2.21.8/Schubfach-LICENSE'
+adding 'oscar/_java/licenses/jackson-core-2.21.8/pom.xml'
+adding 'oscar/_java/licenses/jackson-databind-2.21.8/LICENSE'
+adding 'oscar/_java/licenses/jackson-databind-2.21.8/NOTICE'
+adding 'oscar/_java/licenses/jackson-databind-2.21.8/pom.xml'
+adding 'oscar/_java/licenses/json-20260814/json-20260814-NOTICE.txt'
+adding 'oscar/_java/licenses/json-20260814/pom.xml'
+adding 'oscar/_java/licenses/log4j-api-2.26.1/LICENSE'
+adding 'oscar/_java/licenses/log4j-api-2.26.1/NOTICE'
+adding 'oscar/_java/licenses/log4j-api-2.26.1/pom.xml'
+adding 'oscar/_java/licenses/log4j-core-2.26.1/LICENSE'
+adding 'oscar/_java/licenses/log4j-core-2.26.1/NOTICE'
+adding 'oscar/_java/licenses/log4j-core-2.26.1/pom.xml'
+adding 'oscar/_java/licenses/snmp4j-3.10.0/pom.xml'
+adding 'oscar/_java/licenses/snmp4j-3.10.0/snmp4j-3.10.0-NOTICE.txt'
+adding 'oscar-3.7.9.dist-info/LICENSE'
+adding 'oscar-3.7.9.dist-info/METADATA'
+adding 'oscar-3.7.9.dist-info/NOTICE'
+adding 'oscar-3.7.9.dist-info/THIRD-PARTY-NOTICES.txt'
+adding 'oscar-3.7.9.dist-info/WHEEL'
+adding 'oscar-3.7.9.dist-info/top_level.txt'
+adding 'oscar-3.7.9.dist-info/RECORD'
+removing build/bdist.linux-x86_64/wheel
+Successfully built oscar-3.7.9-py3-none-any.whl
+Built oscar-3.7.9-py3-none-any.whl (6816522 bytes)
+Looking in links: /home/dev01/Projects/Oscar/local/python-wheelhouse
+Processing /home/dev01/Projects/Oscar/dist/python-jpype-accepted/oscar-3.7.9-py3-none-any.whl
+Processing /home/dev01/Projects/Oscar/local/python-wheelhouse/jpype1-1.7.1-cp310-cp310-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+Processing /home/dev01/Projects/Oscar/local/python-wheelhouse/packaging-26.4-py3-none-any.whl
+Installing collected packages: packaging, JPype1, oscar
+Successfully installed JPype1-1.7.1 oscar-3.7.9 packaging-26.4
+test_complete_octet_domain_survives_public_encode_decode (tests.integration.test_engine.EmbeddedBoundaryTest) ... ok
+test_concurrent_operations_keep_shared_secrets_isolated (tests.integration.test_engine.EmbeddedBoundaryTest) ... ok
+test_embedded_calls_never_use_python_subprocess (tests.integration.test_engine.EmbeddedBoundaryTest) ... ok
+test_unicode_strings_and_non_ascii_secret_match_existing_java_semantics (tests.integration.test_engine.EmbeddedBoundaryTest) ... ok
+test_ambiguous_headers_fail_and_unique_headers_detect (tests.integration.test_engine.EngineTest) ... ok
+test_cache_is_ephemeral_and_tracked_resources_unchanged (tests.integration.test_engine.EngineTest) ... ok
+test_dpoe_padding_is_preserved_without_accepting_unknown_fields (tests.integration.test_engine.EngineTest) ... ok
+test_errors_never_echo_secret_or_sensitive_config (tests.integration.test_engine.EngineTest) ... ok
+test_invalid_binary_and_malformed_unknowns_are_rejected (tests.integration.test_engine.EngineTest) ... ok
+test_signed_incomplete_and_empty_key_requests_fail (tests.integration.test_engine.EngineTest) ... ok
+test_type_manifest_matches_all_twelve_existing_constants (tests.integration.test_engine.EngineTest) ... ok
+test_compatible_application_owned_jvm_is_reused (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_concurrent_first_calls_start_once_and_share_independent_codecs (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_conflicting_engine_classpath_is_rejected (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_debug_logging_does_not_expose_inputs_or_change_host_streams (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_external_shutdown_never_triggers_restart (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_forked_child_is_rejected_before_entering_jvm (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_host_accept_filter_is_rejected_without_global_log_changes (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_import_and_codec_construction_are_lazy (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_incompatible_application_owned_jvm_is_rejected (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_late_cache_properties_do_not_establish_startup_compatibility (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_missing_engine_dependencies_fail (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_private_cache_uses_unicode_parent_and_is_removed_at_process_exit (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_spawned_workers_have_independent_jvms (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_unicode_classpath_verifies_engine_identity_with_jpype_loader (tests.integration.test_lifecycle.LifecycleTest) ... ok
+test_all_original_subprocess_binary_and_text_snapshots (tests.integration.test_migration.MigrationTest) ... test_installed_package_declares_only_the_reviewed_jpype_dependency (tests.packaging.test_wheel.WheelTest) ... ok
+test_public_functions_have_annotations_and_contract_docs (tests.packaging.test_wheel.WheelTest) ... ok
+test_secure_prompt_example_uses_installed_codec_and_getpass (tests.packaging.test_wheel.WheelTest) ... ok
+test_wheel_record_and_engine_are_complete (tests.packaging.test_wheel.WheelTest) ... ok
+test_certificates_00_Manufacturer_chain_1 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_01_Co_signer_chain_1 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_02_Both_chains_1 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_03_Legacy_and_chains_1 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_04_Manufacturer_1 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_05_Co_signer_1 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_06_Both_1 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_07_Reverse_order_1 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_08_Manufacturer_chain_253 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_09_Co_signer_chain_253 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_10_Both_chains_253 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_11_Legacy_and_chains_253 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_12_Manufacturer_253 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_13_Co_signer_253 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_14_Both_253 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_15_Reverse_order_253 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_16_Manufacturer_chain_254 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_17_Co_signer_chain_254 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_18_Both_chains_254 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_19_Legacy_and_chains_254 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_20_Manufacturer_254 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_21_Co_signer_254 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_22_Both_254 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_23_Reverse_order_254 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_24_Manufacturer_chain_255 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_25_Co_signer_chain_255 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_26_Both_chains_255 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_27_Legacy_and_chains_255 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_28_Manufacturer_255 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_29_Co_signer_255 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_30_Both_255 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_31_Reverse_order_255 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_32_Manufacturer_chain_508 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_33_Co_signer_chain_508 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_34_Both_chains_508 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_35_Legacy_and_chains_508 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_36_Manufacturer_508 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_37_Co_signer_508 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_38_Both_508 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_39_Reverse_order_508 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_40_Manufacturer_chain_1025 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_41_Co_signer_chain_1025 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_42_Both_chains_1025 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_43_Legacy_and_chains_1025 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_44_Manufacturer_1025 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_45_Co_signer_1025 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_46_Both_1025 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_47_Reverse_order_1025 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_48_Manufacturer_chain_2409 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_49_Co_signer_chain_2409 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_50_Both_chains_2409 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_51_Legacy_and_chains_2409 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_52_Manufacturer_2409 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_53_Co_signer_2409 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_54_Both_2409 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_certificates_55_Reverse_order_2409 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_configurations_00_DPoG_1_0 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_configurations_01_DOCSIS_1_0 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_configurations_02_DOCSIS_1_1 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_configurations_03_DOCSIS_2_0 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_configurations_04_DOCSIS_3_0 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_configurations_05_DOCSIS_3_1 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_configurations_06_DOCSIS_4_0 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_configurations_07_DPoE_1_0 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_configurations_08_DPoE_2_0 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_configurations_09_PacketCable_1_0 (tests.roundtrip.test_roundtrip.RoundTripTest) ... test_configurations_10_PacketCable_1_5 (tests.roundtrip.test_roundtrip.RoundTripTest) ... test_configurations_11_PacketCable_2_0 (tests.roundtrip.test_roundtrip.RoundTripTest) ... test_packetcable_00_PACKETCABLE_1_5_packetcable_digitmap_bin (tests.roundtrip.test_roundtrip.RoundTripTest) ... test_packetcable_01_PACKETCABLE_1_5_PacketCable_TLV64_cm (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_packetcable_02_PACKETCABLE_2_0_packetcable_digitmap_bin (tests.roundtrip.test_roundtrip.RoundTripTest) ... test_packetcable_03_PACKETCABLE_2_0_PacketCable_TLV64_cm (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_00_docsis_3_1_ca050203070101 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_01_docsis_3_1_ca090207070101f20007 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_02_docsis_3_1_1803f201ab (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_03_docsis_3_1_f201ab030101f200f201 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_04_docsis_3_1_d903fa0100 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_05_docsis_3_1_f2ffabababababababab (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_06_docsis_3_1_2b0f08030005caf20800 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_07_docsis_3_1_2b0e08030005ca0101ab (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_08_docsis_3_1_2b080803fffffff201ab (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_09_docsis_3_1_2b0b0803ffffff010400 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_10_docsis_3_1_2b0708030005caf200 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_11_docsis_3_1_2b0808030005caf201ab (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_12_docsis_3_1_180a2b0808030005caf2 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_13_docsis_3_1_160a2b0808030005caf2 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_14_docsis_4_0_ca050203070101 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_15_docsis_4_0_ca090207070101f20007 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_16_docsis_4_0_1803f201ab (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_17_docsis_4_0_f201ab030101f200f201 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_18_docsis_4_0_d903fa0100 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_19_docsis_4_0_f2ffabababababababab (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_20_docsis_4_0_2b0f08030005caf20800 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_21_docsis_4_0_2b0e08030005ca0101ab (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_22_docsis_4_0_2b080803fffffff201ab (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_23_docsis_4_0_2b0b0803ffffff010400 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_24_docsis_4_0_2b0708030005caf200 (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_vendor_25_docsis_4_0_2b0808030005caf201ab (tests.roundtrip.test_roundtrip.RoundTripTest) ... ok
+test_atomic_files_unicode_paths_and_overwrite_authorization (tests.unit.test_api.ApiTest) ... ok
+test_empty_oversized_and_invalid_unicode_are_rejected_before_java (tests.unit.test_api.ApiTest) ... ok
+test_invalid_unicode_secret_is_rejected_before_java (tests.unit.test_api.ApiTest) ... ok
+test_invalid_utf8_does_not_publish (tests.unit.test_api.ApiTest) ... ok
+test_memory_apis_delegate_without_files_or_input_changes (tests.unit.test_api.ApiTest) ... ok
+test_processing_or_publication_failure_preserves_destination (tests.unit.test_api.ApiTest) ... ok
+test_racing_destination_is_never_clobbered (tests.unit.test_api.ApiTest) ... ok
+test_rejects_primitive_editions_and_wrong_payload_types (tests.unit.test_api.ApiTest) ... ok
+test_source_hardlink_alias_and_invalid_paths_are_rejected (tests.unit.test_api.ApiTest) ... ok
+test_instance_selection_and_secrets_remain_independent (tests.unit.test_api.CompatibilityTest) ... ok
+test_original_functions_delegate_to_one_class_owner (tests.unit.test_api.CompatibilityTest) ... ok
+test_architecture_mismatch_fails_before_loading_native_code (tests.unit.test_runtime.NativeLibraryTest) ... ok
+test_elf_x64_and_arm64_headers (tests.unit.test_runtime.NativeLibraryTest) ... ok
+test_invalid_and_unknown_native_headers_fail (tests.unit.test_runtime.NativeLibraryTest) ... ok
+test_macho_thin_and_universal2_headers (tests.unit.test_runtime.NativeLibraryTest) ... ok
+test_missing_runtime_jar_and_invalid_cache_are_rejected (tests.unit.test_runtime.NativeLibraryTest) ... ok
+test_old_java_is_rejected_without_a_java_subprocess (tests.unit.test_runtime.NativeLibraryTest) ... ok
+test_pe_x64_and_arm64_headers (tests.unit.test_runtime.NativeLibraryTest) ... ok
+test_startup_failure_is_redacted_and_not_retried (tests.unit.test_runtime.NativeLibraryTest) ... ok
+test_windows_emulation_uses_interpreter_pe_architecture (tests.unit.test_runtime.NativeLibraryTest) ... ok
+test_retired_process_options_fail_instead_of_silently_losing_timeouts (tests.unit.test_runtime.RetiredRuntimeOptionTest) ... ok
+
+======================================================================
+FAIL: test_all_original_subprocess_binary_and_text_snapshots (tests.integration.test_migration.MigrationTest) (category='configurations', label='PacketCable 1.0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/integration/test_migration.py", line 40, in test_all_original_subprocess_binary_and_text_snapshots
+    self.assertEqual(row["decoded_sha256"], hashlib.sha256(text.encode()).hexdigest())
+AssertionError: 'c14f2e669fee3540d2990dcd272da49eea6524943e55dd4216e8858ceaa72069' != 'f2e891ce45b9ea7c232f33117e28f26f518f1578fd02e43c981cd1499913aa13'
+- c14f2e669fee3540d2990dcd272da49eea6524943e55dd4216e8858ceaa72069
++ f2e891ce45b9ea7c232f33117e28f26f518f1578fd02e43c981cd1499913aa13
+
+
+======================================================================
+FAIL: test_all_original_subprocess_binary_and_text_snapshots (tests.integration.test_migration.MigrationTest) (category='configurations', label='PacketCable 1.5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/integration/test_migration.py", line 40, in test_all_original_subprocess_binary_and_text_snapshots
+    self.assertEqual(row["decoded_sha256"], hashlib.sha256(text.encode()).hexdigest())
+AssertionError: 'd1a60721ade1cc672b2414e1bee7bb3a16ff790a35ee5e837efc664c64dead95' != '2878b528231a7a18e41ec84da1c1f33ee2ec32dfffe146b737c0cfe35c4a9a6f'
+- d1a60721ade1cc672b2414e1bee7bb3a16ff790a35ee5e837efc664c64dead95
++ 2878b528231a7a18e41ec84da1c1f33ee2ec32dfffe146b737c0cfe35c4a9a6f
+
+
+======================================================================
+FAIL: test_all_original_subprocess_binary_and_text_snapshots (tests.integration.test_migration.MigrationTest) (category='configurations', label='PacketCable 2.0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/integration/test_migration.py", line 40, in test_all_original_subprocess_binary_and_text_snapshots
+    self.assertEqual(row["decoded_sha256"], hashlib.sha256(text.encode()).hexdigest())
+AssertionError: '9ee44d311911e46d105bc187bfda27295d32ab24e328b607b9bfcbdcea94a1cd' != '187d1b4635aed03336328f4bd51bf1352f3542e12c2f0a5c33073d07d0c9c012'
+- 9ee44d311911e46d105bc187bfda27295d32ab24e328b607b9bfcbdcea94a1cd
++ 187d1b4635aed03336328f4bd51bf1352f3542e12c2f0a5c33073d07d0c9c012
+
+
+======================================================================
+FAIL: test_all_original_subprocess_binary_and_text_snapshots (tests.integration.test_migration.MigrationTest) (category='packetcable', label='PACKETCABLE_1_5 packetcable_digitmap.bin')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/integration/test_migration.py", line 40, in test_all_original_subprocess_binary_and_text_snapshots
+    self.assertEqual(row["decoded_sha256"], hashlib.sha256(text.encode()).hexdigest())
+AssertionError: 'bb7b5b4a7b51de54e929361244b9c161f3230ef6d8647249c7b6d9a09f55a8e7' != 'b0901bf7130f6789ca9d9207ec41ed5ca98ef4cd6f90b2a8997500bc28119432'
+- bb7b5b4a7b51de54e929361244b9c161f3230ef6d8647249c7b6d9a09f55a8e7
++ b0901bf7130f6789ca9d9207ec41ed5ca98ef4cd6f90b2a8997500bc28119432
+
+
+======================================================================
+FAIL: test_all_original_subprocess_binary_and_text_snapshots (tests.integration.test_migration.MigrationTest) (category='packetcable', label='PACKETCABLE_2_0 packetcable_digitmap.bin')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/integration/test_migration.py", line 40, in test_all_original_subprocess_binary_and_text_snapshots
+    self.assertEqual(row["decoded_sha256"], hashlib.sha256(text.encode()).hexdigest())
+AssertionError: '2928e171d6718096d9a22b625381b3c07b4f9d7ffce9d912983be8fb9c0d6cda' != 'f31c18d9f974b46fd31d36022f2d8d301bb6b3dc04f1c0a3dd3edf87eac65cf7'
+- 2928e171d6718096d9a22b625381b3c07b4f9d7ffce9d912983be8fb9c0d6cda
++ f31c18d9f974b46fd31d36022f2d8d301bb6b3dc04f1c0a3dd3edf87eac65cf7
+
+
+======================================================================
+FAIL: test_configurations_09_PacketCable_1_0 (tests.roundtrip.test_roundtrip.RoundTripTest) (iteration=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/roundtrip/test_roundtrip.py", line 49, in verify
+    self.assertEqual(row["decoded"], text, "Independent direct-Java text parity")
+AssertionError: 'Pack[122 chars].6.1.2.1.1.6.0 OctetString "test-location";  \[211 chars]n}\n' != 'Pack[122 chars].6.1.4.1.4491.2.2.1.1.2.7.0 OctetString "test-[237 chars]n}\n'
+Diff is 662 characters long. Set self.maxDiff to None to see it. : Independent direct-Java text parity
+
+======================================================================
+FAIL: test_configurations_09_PacketCable_1_0 (tests.roundtrip.test_roundtrip.RoundTripTest) (iteration=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/roundtrip/test_roundtrip.py", line 49, in verify
+    self.assertEqual(row["decoded"], text, "Independent direct-Java text parity")
+AssertionError: 'Pack[122 chars].6.1.2.1.1.6.0 OctetString "test-location";  \[211 chars]n}\n' != 'Pack[122 chars].6.1.4.1.4491.2.2.1.1.2.7.0 OctetString "test-[237 chars]n}\n'
+Diff is 662 characters long. Set self.maxDiff to None to see it. : Independent direct-Java text parity
+
+======================================================================
+FAIL: test_configurations_10_PacketCable_1_5 (tests.roundtrip.test_roundtrip.RoundTripTest) (iteration=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/roundtrip/test_roundtrip.py", line 49, in verify
+    self.assertEqual(row["decoded"], text, "Independent direct-Java text parity")
+AssertionError: 'Pack[122 chars].6.1.2.1.1.6.0 OctetString "test-location";  \[211 chars]n}\n' != 'Pack[122 chars].6.1.4.1.4491.2.2.1.1.2.7.0 OctetString "test-[237 chars]n}\n'
+Diff is 662 characters long. Set self.maxDiff to None to see it. : Independent direct-Java text parity
+
+======================================================================
+FAIL: test_configurations_10_PacketCable_1_5 (tests.roundtrip.test_roundtrip.RoundTripTest) (iteration=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/roundtrip/test_roundtrip.py", line 49, in verify
+    self.assertEqual(row["decoded"], text, "Independent direct-Java text parity")
+AssertionError: 'Pack[122 chars].6.1.2.1.1.6.0 OctetString "test-location";  \[211 chars]n}\n' != 'Pack[122 chars].6.1.4.1.4491.2.2.1.1.2.7.0 OctetString "test-[237 chars]n}\n'
+Diff is 662 characters long. Set self.maxDiff to None to see it. : Independent direct-Java text parity
+
+======================================================================
+FAIL: test_configurations_11_PacketCable_2_0 (tests.roundtrip.test_roundtrip.RoundTripTest) (iteration=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/roundtrip/test_roundtrip.py", line 49, in verify
+    self.assertEqual(row["decoded"], text, "Independent direct-Java text parity")
+AssertionError: 'Pack[127 chars]2.1.1.6.0 OctetString "test-location";  \n\tSn[200 chars]n}\n' != 'Pack[127 chars]2.1.140.1.2.11.0 OctetString "test-location"; [214 chars]n}\n'
+  PacketCable-2.0 {
+  	TelephonyConfigFileBeginEnd 1;  
+  	Snmp11 1.3.6.1.2.1.1.5.0 OctetString "synthetic-lab";  
+- 	Snmp11 1.3.6.1.2.1.1.6.0 OctetString "test-location";  
+? 	                     ^
++ 	Snmp11 1.3.6.1.2.1.140.1.2.11.0 OctetString "test-location";  
+? 	                    ++ ^^^^^^
+- 	Snmp64 1.3.6.1.2.1.1.4.0 OctetString "lab-contact";  
+? 	                     ^
++ 	Snmp64 1.3.6.1.2.1.140.1.2.11.0 OctetString "lab-contact";  
+? 	                    ++ ^^^^^^
+  	Snmp11 1.3.6.1.2.1.140.1.2.11.0 HexString "8a:3f:ce:8a:5b:eb:b6:c9:32:c0:9b:d2:96:e4:26:28:c8:64:6f:14";  
+  	TelephonyConfigFileBeginEnd 255;  
+  }
+ : Independent direct-Java text parity
+
+======================================================================
+FAIL: test_configurations_11_PacketCable_2_0 (tests.roundtrip.test_roundtrip.RoundTripTest) (iteration=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/roundtrip/test_roundtrip.py", line 49, in verify
+    self.assertEqual(row["decoded"], text, "Independent direct-Java text parity")
+AssertionError: 'Pack[127 chars]2.1.1.6.0 OctetString "test-location";  \n\tSn[200 chars]n}\n' != 'Pack[127 chars]2.1.140.1.2.11.0 OctetString "test-location"; [214 chars]n}\n'
+  PacketCable-2.0 {
+  	TelephonyConfigFileBeginEnd 1;  
+  	Snmp11 1.3.6.1.2.1.1.5.0 OctetString "synthetic-lab";  
+- 	Snmp11 1.3.6.1.2.1.1.6.0 OctetString "test-location";  
+? 	                     ^
++ 	Snmp11 1.3.6.1.2.1.140.1.2.11.0 OctetString "test-location";  
+? 	                    ++ ^^^^^^
+- 	Snmp64 1.3.6.1.2.1.1.4.0 OctetString "lab-contact";  
+? 	                     ^
++ 	Snmp64 1.3.6.1.2.1.140.1.2.11.0 OctetString "lab-contact";  
+? 	                    ++ ^^^^^^
+  	Snmp11 1.3.6.1.2.1.140.1.2.11.0 HexString "8a:3f:ce:8a:5b:eb:b6:c9:32:c0:9b:d2:96:e4:26:28:c8:64:6f:14";  
+  	TelephonyConfigFileBeginEnd 255;  
+  }
+ : Independent direct-Java text parity
+
+======================================================================
+FAIL: test_packetcable_00_PACKETCABLE_1_5_packetcable_digitmap_bin (tests.roundtrip.test_roundtrip.RoundTripTest) (iteration=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/roundtrip/test_roundtrip.py", line 51, in verify
+    self.assertEqual(row["text"], text)
+AssertionError: 'Pack[63 chars].6.1.2.1.140.1.1.6.0 Integer32 "1";  \n\tSnmp1[11868 chars]n}\n' != 'Pack[63 chars].6.1.4.1.4491.2.2.8.2.1.2.1.2.1.14.1 Integer32[11928 chars]n}\n'
+Diff is 25783 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_packetcable_00_PACKETCABLE_1_5_packetcable_digitmap_bin (tests.roundtrip.test_roundtrip.RoundTripTest) (iteration=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/roundtrip/test_roundtrip.py", line 51, in verify
+    self.assertEqual(row["text"], text)
+AssertionError: 'Pack[63 chars].6.1.2.1.140.1.1.6.0 Integer32 "1";  \n\tSnmp1[11868 chars]n}\n' != 'Pack[63 chars].6.1.4.1.4491.2.2.8.2.1.2.1.2.1.14.1 Integer32[11928 chars]n}\n'
+Diff is 25783 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_packetcable_02_PACKETCABLE_2_0_packetcable_digitmap_bin (tests.roundtrip.test_roundtrip.RoundTripTest) (iteration=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/roundtrip/test_roundtrip.py", line 51, in verify
+    self.assertEqual(row["text"], text)
+AssertionError: 'Pack[63 chars].6.1.2.1.140.1.1.6.0 Integer32 "1";  \n\tSnmp1[11868 chars]n}\n' != 'Pack[63 chars].6.1.4.1.4491.2.2.8.2.1.2.1.2.1.14.1 Integer32[11928 chars]n}\n'
+Diff is 25783 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_packetcable_02_PACKETCABLE_2_0_packetcable_digitmap_bin (tests.roundtrip.test_roundtrip.RoundTripTest) (iteration=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/python/tests/roundtrip/test_roundtrip.py", line 51, in verify
+    self.assertEqual(row["text"], text)
+AssertionError: 'Pack[63 chars].6.1.2.1.140.1.1.6.0 Integer32 "1";  \n\tSnmp1[11868 chars]n}\n' != 'Pack[63 chars].6.1.4.1.4491.2.2.8.2.1.2.1.2.1.14.1 Integer32[11928 chars]n}\n'
+Diff is 25783 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 149 tests in 38.545s
+
+FAILED (failures=15)
+Traceback (most recent call last):
+  File "/home/dev01/Projects/Oscar/tools/python/validate.py", line 178, in <module>
+    raise SystemExit(main())
+  File "/home/dev01/Projects/Oscar/tools/python/validate.py", line 167, in main
+    validate(
+  File "/home/dev01/Projects/Oscar/tools/python/validate.py", line 124, in validate
+    subprocess.run(
+  File "/usr/lib/python3.10/subprocess.py", line 526, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/dev01/Projects/Oscar/local/python-validation/installed ü-613ot5ma/venv/bin/python', '-m', 'unittest', 'discover', '-s', '/home/dev01/Projects/Oscar/python/tests', '-t', '/home/dev01/Projects/Oscar/python', '-v']' returned non-zero exit status 1.

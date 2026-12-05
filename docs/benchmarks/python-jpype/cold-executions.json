@@ -1,0 +1,176 @@
+[
+  {
+    "name": "jpype-measure-jpype-1",
+    "command": [
+      "/home/dev01/Projects/Oscar/.venv-python-build/bin/python",
+      "/home/dev01/Projects/Oscar/python/benchmarks/compare.py",
+      "--backend",
+      "jpype",
+      "--workers",
+      "4",
+      "--vectors",
+      "/home/dev01/Projects/Oscar/target/python-reference/vectors.json",
+      "--output",
+      "/home/dev01/Projects/Oscar/local/jpype-measure-jpype-1.json"
+    ],
+    "started_utc": "2026-12-05T00:22:44.937198+00:00",
+    "finished_utc": "2026-12-05T00:23:12.730921+00:00",
+    "process_wall_seconds": 27.793726579999202
+  },
+  {
+    "name": "jpype-measure-jpype-2",
+    "command": [
+      "/home/dev01/Projects/Oscar/.venv-python-build/bin/python",
+      "/home/dev01/Projects/Oscar/python/benchmarks/compare.py",
+      "--backend",
+      "jpype",
+      "--workers",
+      "4",
+      "--vectors",
+      "/home/dev01/Projects/Oscar/target/python-reference/vectors.json",
+      "--output",
+      "/home/dev01/Projects/Oscar/local/jpype-measure-jpype-2.json"
+    ],
+    "started_utc": "2026-12-05T00:23:12.733703+00:00",
+    "finished_utc": "2026-12-05T00:23:41.089240+00:00",
+    "process_wall_seconds": 28.355545308004366
+  },
+  {
+    "name": "jpype-measure-jpype-3",
+    "command": [
+      "/home/dev01/Projects/Oscar/.venv-python-build/bin/python",
+      "/home/dev01/Projects/Oscar/python/benchmarks/compare.py",
+      "--backend",
+      "jpype",
+      "--workers",
+      "4",
+      "--vectors",
+      "/home/dev01/Projects/Oscar/target/python-reference/vectors.json",
+      "--output",
+      "/home/dev01/Projects/Oscar/local/jpype-measure-jpype-3.json"
+    ],
+    "started_utc": "2026-12-05T00:23:41.089955+00:00",
+    "finished_utc": "2026-12-05T00:24:06.134367+00:00",
+    "process_wall_seconds": 25.044434077004553
+  },
+  {
+    "name": "jpype-measure-subprocess-cold-1",
+    "command": [
+      "/home/dev01/Projects/Oscar/.venv-python-build/bin/python",
+      "/home/dev01/Projects/Oscar/python/benchmarks/compare.py",
+      "--backend",
+      "subprocess",
+      "--workers",
+      "4",
+      "--vectors",
+      "/home/dev01/Projects/Oscar/target/python-reference/vectors.json",
+      "--output",
+      "/home/dev01/Projects/Oscar/local/jpype-measure-subprocess-cold-1.json",
+      "--legacy-wheel",
+      "/home/dev01/Projects/Oscar/dist/python-accepted/oscar-3.7.9-py3-none-any.whl",
+      "--cold-only"
+    ],
+    "started_utc": "2026-12-05T00:24:06.141356+00:00",
+    "finished_utc": "2026-12-05T00:24:08.827879+00:00",
+    "process_wall_seconds": 2.6864393319992814
+  },
+  {
+    "name": "jpype-measure-subprocess-cold-2",
+    "command": [
+      "/home/dev01/Projects/Oscar/.venv-python-build/bin/python",
+      "/home/dev01/Projects/Oscar/python/benchmarks/compare.py",
+      "--backend",
+      "subprocess",
+      "--workers",
+      "4",
+      "--vectors",
+      "/home/dev01/Projects/Oscar/target/python-reference/vectors.json",
+      "--output",
+      "/home/dev01/Projects/Oscar/local/jpype-measure-subprocess-cold-2.json",
+      "--legacy-wheel",
+      "/home/dev01/Projects/Oscar/dist/python-accepted/oscar-3.7.9-py3-none-any.whl",
+      "--cold-only"
+    ],
+    "started_utc": "2026-12-05T00:24:08.828716+00:00",
+    "finished_utc": "2026-12-05T00:24:11.415520+00:00",
+    "process_wall_seconds": 2.586838153991266
+  },
+  {
+    "name": "jpype-measure-subprocess-cold-3",
+    "command": [
+      "/home/dev01/Projects/Oscar/.venv-python-build/bin/python",
+      "/home/dev01/Projects/Oscar/python/benchmarks/compare.py",
+      "--backend",
+      "subprocess",
+      "--workers",
+      "4",
+      "--vectors",
+      "/home/dev01/Projects/Oscar/target/python-reference/vectors.json",
+      "--output",
+      "/home/dev01/Projects/Oscar/local/jpype-measure-subprocess-cold-3.json",
+      "--legacy-wheel",
+      "/home/dev01/Projects/Oscar/dist/python-accepted/oscar-3.7.9-py3-none-any.whl",
+      "--cold-only"
+    ],
+    "started_utc": "2026-12-05T00:24:11.421064+00:00",
+    "finished_utc": "2026-12-05T00:24:14.300063+00:00",
+    "process_wall_seconds": 2.879015737998998
+  },
+  {
+    "name": "jpype-measure-jpype-cold-1",
+    "command": [
+      "/home/dev01/Projects/Oscar/.venv-python-build/bin/python",
+      "/home/dev01/Projects/Oscar/python/benchmarks/compare.py",
+      "--backend",
+      "jpype",
+      "--workers",
+      "4",
+      "--vectors",
+      "/home/dev01/Projects/Oscar/target/python-reference/vectors.json",
+      "--output",
+      "/home/dev01/Projects/Oscar/local/jpype-measure-jpype-cold-1.json",
+      "--cold-only"
+    ],
+    "started_utc": "2026-12-05T00:24:14.302573+00:00",
+    "finished_utc": "2026-12-05T00:24:15.800652+00:00",
+    "process_wall_seconds": 1.4980884139949922
+  },
+  {
+    "name": "jpype-measure-jpype-cold-2",
+    "command": [
+      "/home/dev01/Projects/Oscar/.venv-python-build/bin/python",
+      "/home/dev01/Projects/Oscar/python/benchmarks/compare.py",
+      "--backend",
+      "jpype",
+      "--workers",
+      "4",
+      "--vectors",
+      "/home/dev01/Projects/Oscar/target/python-reference/vectors.json",
+      "--output",
+      "/home/dev01/Projects/Oscar/local/jpype-measure-jpype-cold-2.json",
+      "--cold-only"
+    ],
+    "started_utc": "2026-12-05T00:24:15.801376+00:00",
+    "finished_utc": "2026-12-05T00:24:17.617788+00:00",
+    "process_wall_seconds": 1.8164216029981617
+  },
+  {
+    "name": "jpype-measure-jpype-cold-3",
+    "command": [
+      "/home/dev01/Projects/Oscar/.venv-python-build/bin/python",
+      "/home/dev01/Projects/Oscar/python/benchmarks/compare.py",
+      "--backend",
+      "jpype",
+      "--workers",
+      "4",
+      "--vectors",
+      "/home/dev01/Projects/Oscar/target/python-reference/vectors.json",
+      "--output",
+      "/home/dev01/Projects/Oscar/local/jpype-measure-jpype-cold-3.json",
+      "--cold-only"
+    ],
+    "started_utc": "2026-12-05T00:24:17.618628+00:00",
+    "finished_utc": "2026-12-05T00:24:19.203522+00:00",
+    "process_wall_seconds": 1.584930124998209
+  }
+]

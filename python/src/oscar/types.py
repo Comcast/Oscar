@@ -1,6 +1,6 @@
 # Copyright 2026 Comcast Cable Communications Management, LLC
 # SPDX-License-Identifier: Apache-2.0
-"""Strong finite domains for the Python API and versioned process boundary."""
+"""Strong finite domains for the Python API and embedded Java boundary."""
 from enum import Enum
 
 
@@ -25,25 +25,10 @@ class ConfigType(Enum):
     PACKETCABLE_2_0 = "packetcable-2.0"
 
 
-class Operation(Enum):
-    """Internal request tags; never infer operations from filenames or payload contents."""
-
-    ENCODE = "encode"
-    DECODE = "decode"
-    TYPES = "types"
-
-
 class ErrorCategory(Enum):
-    """Stable redacted Java failure categories, not exception-message matching."""
+    """Closed redacted Java failure categories; never match raw diagnostic text."""
 
     CONFIGURATION = "configuration"
     ENCODE = "encode"
     DECODE = "decode"
-    PROTOCOL = "protocol"
-
-
-class ResponseStatus(Enum):
-    """Closed protocol outcomes; unknown outcomes fail instead of implying success."""
-
-    OK = "ok"
-    ERROR = "error"
+    RUNTIME = "runtime"

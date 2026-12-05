@@ -124,73 +124,82 @@ exercise common SNMP and delimiter encodings, not device provisioning validity,
 
 ## Python public API parity
 
-The Python wrapper uses the same existing Java owners; Python never parses TLVs.
-`PythonReferenceTest` calls the Java APIs directly and shares the existing
-ConfigurationApiRoundTripTest/CvcApiRoundTripTest case providers. It writes only
-synthetic reference JSON under ignored `target/python-reference/`. It never
-invokes Python or the headless adapter, so expected results are independent of
-the new communication boundary. Existing Java regressions remain intact.
+`OscarCodec` calls existing Java import/export/compiler owners through JPype1.
+`PythonReferenceTest` independently calls those Java APIs and shares the original
+ConfigurationApiRoundTripTest/CvcApiRoundTripTest providers. It writes synthetic
+reference JSON under ignored target/python-reference/ and never invokes Python
+or EmbeddedCodec. Expected bytes/text do not come from the wrapper under test.
 
-| Existing Java authority | Python coverage |
+| Independent authority | Class-based Python coverage |
 | --- | --- |
-| ConfigurationApiRoundTripTest | 12 named edition cases; full independent binary and exact text parity; two unchanged decode/encode iterations |
-| CvcApiRoundTripTest | All 56 payload-size/certificate-order cases, two complete byte-identical iterations |
-| PublicPacketCableRoundTripTest | Four original fixture/edition combinations; pinned SHA-256 and two unchanged import-only iterations |
-| VendorExtensionRoundTripTest | 26 supported opaque/unknown/nested cases; byte/order preservation and malformed-input errors |
-| SnmpExportTest, NetSNMPResourceTest | Dotted OIDs, representative SNMP values, ephemeral writable cache and unchanged tracked resource |
-| ExportText, DEBUG, MIC, I25, CVC-chain, DPoG, PacketCable tests | Original Java suite retained; Python public boundary, error and deterministic-byte checks complement those internal authorities |
+| ConfigurationApiRoundTripTest | All 12 editions; exact Java binary/text parity; two successive unchanged full-byte iterations |
+| CvcApiRoundTripTest | All 56 sizes/certificate-order cases; two complete byte-identical iterations |
+| PublicPacketCableRoundTripTest | Four original fixture/edition combinations; pinned SHA-256 and two import-only iterations |
+| VendorExtensionRoundTripTest | 26 opaque/unknown/nested cases; bytes/order and malformed-input checks |
+| Original subprocess wheel | Immutable binary/text digests for all 98 vectors, plus two Unicode input/key references |
+| Existing SNMP/resource/export/MIC/DPoG/PacketCable Java tests | Original authorities retained; all-byte conversion, Unicode, isolated cache, sensitive logging and typed errors complement them |
 
-The round-trip suite uses memory APIs only. Each named case compares Python
-encoding with independently generated Java bytes, then verifies two decoded-text
-and complete-binary iterations. No fields are normalized, stripped or ignored to
-make assertions pass. Signed reference cases include generated MICs, PacketCable
-hashes, EOF markers and padding. Synthetic certificate preservation is not trust,
-DER or signature validation. The public PacketCable inputs retain their original
-[provenance and GPLv2 fixture license](../src/test/resources/packetcable-public/README.md)
-and are never included in the wheel. Raw fixture/vendor cases use import-only
-encoding; this matches their existing Java `ConfigurationFileImport.toByteArray()`
-authority, rather than silently adding new compiler finalization.
+Every named round-trip case constructs OscarCodec with an explicit ConfigType,
+compares its first encode against independent Java bytes, then performs two
+memory-only decode/encode iterations without text repair, intermediate files or
+normalization. Comparisons include ordering, nested/repeated TLVs, type/length
+widths, SNMP, MICs/PacketCable hashes, EOF and padding. Python returns native
+bytes/str and keeps Java objects internal. None requests unfinalized import-only
+encoding; supplied strings select existing Java commit/finalization. Source
+fixtures remain unchanged and are excluded from the wheel; their
+[GPLv2 provenance](../src/test/resources/packetcable-public/README.md) remains intact.
+Synthetic certificate preservation is not trust, DER or signature validation.
 
-Generate direct Java references and run focused source tests:
+JPype tests use fresh Python worker processes where JVM state must be isolated.
+They cover lazy/single/concurrent startup, instance/type/secret isolation,
+compatible/incompatible pre-existing JVMs, classpath/dependency identity,
+Unicode classpaths, native header/architecture checks, old/missing Java,
+startup failures, no restart, fork rejection, spawn, cache lifetime and logging.
+Test subprocesses isolate JVM lifecycles; production never launches Java processes.
+Non-ASCII SNMP data follows the existing Java hex-text export policy and retains
+complete UTF-8 binary bytes. The original subprocess wheel verifies that behavior.
+
+Set up the optional development environment and generate independent references:
 
 ```bash
-./mvnw -B -Dtest=PythonReferenceTest,BridgeTest test
-PYTHONPATH=python/src python3 -m unittest discover -s python/tests/unit -v
+./install.sh --python --development
+./mvnw -B -Dtest=PythonReferenceTest,EmbeddedCodecTest test
+PYTHONPATH=python/src .venv-python-build/bin/python -m unittest discover -s python/tests/unit -v
 ```
 
-Build the shaded JAR and wheel using [the optional build environment](python.md#examples-and-development).
-For integration/roundtrip/package tests, validate an installed wheel from a fresh
-virtual environment and unrelated working directory:
+Build and validate the actual installed wheel outside the checkout:
 
 ```bash
-python3 tools/python/validate.py --wheel dist/python/oscar-<version>-py3-none-any.whl
+.venv-python-build/bin/python tools/python/build_wheel.py
+.venv-python-build/bin/python tools/python/validate.py --wheel dist/python/oscar-<version>-py3-none-any.whl
 ```
 
-For bounded local receipts, repeat `--name-pattern` with unittest -k substrings
-(for example certificates, configurations, packetcable or vendor); the filters
-combine with OR and select the same named cases without weakening assertions.
-The default run retains the complete suite.
+Validation first resolves prebuilt JPype/packaging wheels into a local wheelhouse,
+then installs the OSCAR wheel **offline** with --no-index, --find-links and
+--only-binary=:all: into a fresh environment under a Unicode/spaced path. It
+removes source PYTHONPATH/OSCAR_JAR overrides, runs installed unit/integration/
+roundtrip/packaging tests, pip check, all four examples and a mocked getpass
+example path. Missing reference vectors fail instead of skipping coverage.
 
-Use `--category unit`, `--category integration`, `--category roundtrip` or
-`--category packaging` to select one category. The default `all` also executes
-all four examples with the installed wheel and runs pip check. It removes source
-PYTHONPATH and OSCAR_JAR overrides, uses the bundled Java artifact, installs with
-`--no-index --no-deps`, and cleans the temporary environment on failure or success.
-Missing Java vectors fail rather than skip the parity gate. Full-suite test logs
-include individual edition, certificate, fixture and iteration failure identities.
+Use --offline --wheelhouse DIRECTORY to prohibit dependency downloads entirely.
+--category selects unit/integration/roundtrip/packaging; default all includes
+examples. Repeat --name-pattern for OR-combined unittest filters when bounded
+receipt capture is needed. Discovery explicitly imports tests.packaging under
+the tests namespace so it cannot shadow JPype's real packaging dependency.
 
-The source-style gate uses the copied local Python standards, Black and strict
-mypy from `python/build-requirements.txt`; these are development dependencies only:
+Style/type/governance checks:
 
 ```bash
-.venv-python-build/bin/python -m black --config python/pyproject.toml --check python/src/oscar python/tests python/examples
+.venv-python-build/bin/python -m black --config python/pyproject.toml --check python/src/oscar python/tests python/examples python/benchmarks
 .venv-python-build/bin/python -m black --check tools/python
 .venv-python-build/bin/python -m mypy --config-file python/pyproject.toml python/src/oscar
 python3 tools/quality/check_governance.py
 ```
 
-The full Java gate remains `tools/run-all.sh`; Java Maven builds never depend on
-Python installation or wheel tooling. Hosted jobs test the same candidate wheel
-across the existing OS matrix before release attachment. Workflow source is not
-platform execution evidence. See [actual scoped validation](development/python/validation.md)
-and the [canonical task status](development/checklist.md#py-t2).
+The repository gate is tools/run-all.sh; ordinary ./mvnw verify remains Java-only.
+CI builds one wheel and consumes that same candidate across matching Python/JVM
+architectures on Ubuntu, Windows and macOS before release attachment. Prepared
+workflow files do not prove hosted execution. See the
+[delivery checklist](development/checklist.md#current-jpype-migration),
+[actual migration evidence](development/python/jpype-review.md) and
+[benchmark method/results](benchmarks/python-jpype/README.md).

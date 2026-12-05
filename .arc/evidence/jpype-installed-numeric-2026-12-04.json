@@ -1,0 +1,57 @@
+{
+  "executed": true,
+  "exit_code": 0,
+  "tasks": [
+    "JP-T3"
+  ],
+  "command": [
+    "bash",
+    "-c",
+    "set -e\n.venv-python-build/bin/python tools/python/build_wheel.py --skip-java-build --output dist/python-jpype-numeric\n.venv-python-build/bin/python tools/python/validate.py --wheel dist/python-jpype-numeric/oscar-3.7.9-py3-none-any.whl --offline --wheelhouse local/python-wheelhouse"
+  ],
+  "environment": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "revision": "b3d5283d6b62f7262c7d86c3f7019081f575833c",
+  "started": "2026-12-05T00:33:27.912605+00:00",
+  "finished": "2026-12-05T00:34:10.295941+00:00",
+  "source": [
+    "python/examples/decode_file.py",
+    "python/examples/encode_file.py",
+    "python/examples/families_memory.py",
+    "python/examples/roundtrip_memory.py",
+    "python/pyproject.toml",
+    "tools/python/build_wheel.py",
+    "tools/python/validate.py"
+  ],
+  "tests": [
+    "python/tests/packaging/test_wheel.py"
+  ],
+  "files": {
+    "python/examples/decode_file.py": "ae2ea101e75862a799f69d477a204fbc5da057d83b9a983fbce07cc2e8bea06c",
+    "python/examples/encode_file.py": "4106e04297f6f25f49fc71cd2d0d73909bd2e0ac1d3f9916802fae708775d0cc",
+    "python/examples/families_memory.py": "3746d53542f4bd937c531a1b6ce1c57c87a4d2e2c5ac0631a96fbd317d22ab8e",
+    "python/examples/roundtrip_memory.py": "92037cd8f2fed53410a226208848aa9fccdc2849f36994a5c89561d6df204e86",
+    "python/pyproject.toml": "1a9facb26447248b0e9e395240a61e6277bffe5a6cf654b470959923a7b7e8a2",
+    "tools/python/build_wheel.py": "4668d71dc41c60b945da701690688f8e3ce839fe14b76317e35b50e8cd55eb1a",
+    "tools/python/validate.py": "40b2163960606e3d9f10c54fa898a25ecc7597f6772aaf250d1e6c0aeb7387bc",
+    "python/tests/packaging/test_wheel.py": "4cda73ab1650df48e170c79782edd5b07b48f84e97df21d3335f4863960bb16f"
+  },
+  "task_scopes": {
+    "JP-T3": {
+      "source": [
+        "tools/python/build_wheel.py",
+        "tools/python/validate.py",
+        "python/pyproject.toml",
+        "python/examples/encode_file.py",
+        "python/examples/decode_file.py",
+        "python/examples/roundtrip_memory.py",
+        "python/examples/families_memory.py"
+      ],
+      "tests": [
+        "python/tests/packaging/test_wheel.py"
+      ],
+      "contract": "1aba0aad24f04054b9f4416d6b71588caa9dcf7812331038df9f6ac9b5b23e45"
+    }
+  },
+  "output": ".arc/evidence/jpype-installed-numeric-2026-12-04.json.log",
+  "output_sha256": "d04c0c709f07f70dac4e1fdd24b675529124a0230d6adeef7bb7e9214bc6eace"
+}

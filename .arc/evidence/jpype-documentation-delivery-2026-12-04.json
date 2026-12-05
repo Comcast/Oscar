@@ -1,0 +1,90 @@
+{
+  "executed": true,
+  "exit_code": 1,
+  "tasks": [
+    "JP-T5"
+  ],
+  "command": [
+    "bash",
+    "-c",
+    "set -e\npython3 tools/quality/check_governance.py\npython3 local/check-final-jpype-evidence.py\n.venv-python-build/bin/python -m black --config python/pyproject.toml --check python/src/oscar python/tests python/examples python/benchmarks\n.venv-python-build/bin/python -m black --check tools/python tools/quality/test_python_workflow.py tools/quality/test_python_setup.py tools/quality/test_governance.py\n.venv-python-build/bin/python -m mypy --config-file python/pyproject.toml python/src/oscar\nbash -n install.sh scripts/ci-verify.sh\njavac -proc:none -Xlint:all -Werror -cp target/oscar-3.7.9-all.jar -d local/jpype-java-lint src/com/comcast/oscar/python/ConfigurationType.java src/com/comcast/oscar/python/EmbeddedCodec.java src/com/comcast/oscar/netsnmp/NetSNMP.java"
+  ],
+  "environment": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "revision": "b3d5283d6b62f7262c7d86c3f7019081f575833c",
+  "started": "2026-12-05T00:39:38.396124+00:00",
+  "finished": "2026-12-05T00:39:41.148164+00:00",
+  "source": [
+    ".arc/evidence/jpype-final-java-summary-2026-12-04.json",
+    ".arc/evidence/jpype-final-regression-2026-12-04.log",
+    ".arc/evidence/jpype-git-helper-regressions-2026-12-04.log",
+    ".github/workflows/ci.yml",
+    "AGENTS.md",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md",
+    "docs/api-roundtrip-tests.md",
+    "docs/development/README.md",
+    "docs/development/python/design.md",
+    "docs/development/python/jpype-review.md",
+    "docs/development/python/report.md",
+    "docs/development/python/validation.md",
+    "docs/python.md",
+    "docs/wiki/development.md",
+    "python/README.md",
+    "scripts/ci-verify.sh",
+    "skills/qa-hygiene/SKILL.md"
+  ],
+  "tests": [
+    "tools/quality/test_python_workflow.py"
+  ],
+  "files": {
+    ".arc/evidence/jpype-final-java-summary-2026-12-04.json": "60cb88093ea7f3e6cb91d54741d2111fa542dd30a048a2c9123ca8e931f66102",
+    ".arc/evidence/jpype-final-regression-2026-12-04.log": "0b79cafed0955793797027c684b3fe32d521a5e741d65a2e3f9c155844f99d8c",
+    ".arc/evidence/jpype-git-helper-regressions-2026-12-04.log": "d0cd9ae512e41682b2cd7b13983eb4baeaed07978cb2ce846cb2ef17f94c1b74",
+    ".github/workflows/ci.yml": "6a6953da8254c1ba97b9b45bb20365e29a9b8ef0998dcef2145457cc83002f05",
+    "AGENTS.md": "d5ea99a73afa6e0c922cc9de9ed963123ceb9c800d0a4fb4a941083937e45bba",
+    "README.md": "e2d37334e456923ae007ff335d4f0f23b1c7e226a0ae64d89e641b87bacb0332",
+    "THIRD_PARTY_NOTICES.md": "6d1e4b8824b784ae0ac988920e4525fc4c06fdceda71d1b42b602f7abd06716f",
+    "docs/api-roundtrip-tests.md": "cbbfaec2c1bed4a8a0e0bddb3007415d4f81bd4b53fff74a9a194c39ac02a68d",
+    "docs/development/README.md": "59bc1ddff534fb0d6c04028cfb9c5d04d5172356242f8dfdc5220653d8cff0a4",
+    "docs/development/python/design.md": "915802afe229fb0614c6da70f3a6802dcc22ea8a40a724c573feb22ac792eb30",
+    "docs/development/python/jpype-review.md": "3ae15e8cc42e6db5ec16947eac8c58fe6a15d656450c699a06689875229f56fe",
+    "docs/development/python/report.md": "7475ed390881584fbaba120b438f3c4185f162a4513b9500a3b3e1e75ad09c64",
+    "docs/development/python/validation.md": "3eadd9c430e30a7187957d7617e8763fd61fdf232274364f7b47c67161f7247f",
+    "docs/python.md": "bf3e53bb69b26b229aa84a275d2d8163a6dd3f07c6eb3cdc06014ba2566932f4",
+    "docs/wiki/development.md": "26713501ac9e3f479dbd2ff6b66a9a12edfc85df1b98f55d13aa82490a399255",
+    "python/README.md": "4fb76a5a8179bd610873fd1fe80cc73a270ce7f2688044f31b4a5bc21030c088",
+    "scripts/ci-verify.sh": "e045f229c262d4652b12dc5c0a738ee82415722f82f8321898e49e53aa0146c6",
+    "skills/qa-hygiene/SKILL.md": "e42973d32e0ab0f48673176e2327e36f617531c0bdb71535e34dd8bb32c84e06",
+    "tools/quality/test_python_workflow.py": "28b87750b33f5a01a924b1b58c4d08239303a572c7862e9192c7d69f51d28d61"
+  },
+  "task_scopes": {
+    "JP-T5": {
+      "source": [
+        ".github/workflows/ci.yml",
+        "scripts/ci-verify.sh",
+        "docs/python.md",
+        "docs/api-roundtrip-tests.md",
+        "AGENTS.md",
+        "skills/qa-hygiene/SKILL.md",
+        "README.md",
+        "THIRD_PARTY_NOTICES.md",
+        "docs/wiki/development.md",
+        "docs/development/README.md",
+        "docs/development/python/design.md",
+        "docs/development/python/report.md",
+        "docs/development/python/validation.md",
+        "docs/development/python/jpype-review.md",
+        "python/README.md",
+        ".arc/evidence/jpype-final-regression-2026-12-04.log",
+        ".arc/evidence/jpype-final-java-summary-2026-12-04.json",
+        ".arc/evidence/jpype-git-helper-regressions-2026-12-04.log"
+      ],
+      "tests": [
+        "tools/quality/test_python_workflow.py"
+      ],
+      "contract": "326b4aedae847b343fa90c827a83c469b67cc6149840f1de685caeae14be8ebd"
+    }
+  },
+  "output": ".arc/evidence/jpype-documentation-delivery-2026-12-04.json.log",
+  "output_sha256": "56b32da3c3bb19e7758b82b4048a2965cf7ed683e6e04c88bd817bac8f1fd6c2"
+}

@@ -20,3 +20,31 @@
 /.arc/** -text
 # Retain command output verbatim rather than trimming evidence to satisfy source style.
 /.arc/evidence/*.log whitespace=-blank-at-eol,-blank-at-eof
+
+# Keep newly governed source hashes stable across native checkouts.
+/.foundation.json text eol=lf
+/AGENTS.md text eol=lf
+/install.sh text eol=lf
+/.github/workflows/*.yml text eol=lf
+/python/**/*.py text eol=lf
+/python/tests/fixtures/*.json text eol=lf
+/python/pyproject.toml text eol=lf
+/python/*.md text eol=lf
+/python/*requirements.txt text eol=lf
+/dev-scripts/arc/*.py text eol=lf
+/skills/python-coding-style/SKILL.md text eol=lf
+/tools/python/*.py text eol=lf
+/tools/quality/*.py text eol=lf
+/scripts/ci-verify.sh text eol=lf
+/docs/*.md text eol=lf
+/src/com/comcast/oscar/python/*.java text eol=lf
+/src/test/java/com/comcast/oscar/python/*.java text eol=lf
+/src/test/java/com/comcast/oscar/configurationfile/PythonReferenceTest.java text eol=lf
+/src/test/java/com/comcast/oscar/configurationfile/ConfigurationApiRoundTripTest.java text eol=lf
+/src/test/java/com/comcast/oscar/configurationfile/CvcApiRoundTripTest.java text eol=lf
+
+# Preserve measured samples and archived harness/output verbatim.
+/docs/benchmarks/python-jpype/* -text
+/docs/benchmarks/python-jpype/*.log whitespace=-blank-at-eol,-blank-at-eof
+/src/com/comcast/oscar/netsnmp/NetSNMP.java text eol=lf
+/skills/qa-hygiene/SKILL.md text eol=lf
