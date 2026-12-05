@@ -5,7 +5,7 @@
 
   <groupId>com.comcast.oscar</groupId>
   <artifactId>oscar</artifactId>
-  <version>3.7.9</version>
+  <version>3.8.0</version>
   <name>OSCAR</name>
 
   <properties>
