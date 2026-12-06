@@ -1,7 +1,10 @@
 # Copyright 2026 Comcast Cable Communications Management, LLC
 # SPDX-License-Identifier: Apache-2.0
 """Strong finite domains for the Python API and embedded Java boundary."""
+from collections.abc import Callable
 from enum import Enum
+from pathlib import Path
+from typing import NamedTuple, NewType, TypeAlias
 
 
 class ConfigType(Enum):
@@ -32,3 +35,73 @@ class ErrorCategory(Enum):
     ENCODE = "encode"
     DECODE = "decode"
     RUNTIME = "runtime"
+
+
+class CpuArchitecture(Enum):
+    """Reviewed native 64-bit JVM architectures; independent of Python's OS host name."""
+
+    X64 = "x86_64"
+    ARM64 = "aarch64"
+
+
+class JvmState(Enum):
+    """Closed process lifecycle; failed/shut-down JVMs are never restarted."""
+
+    NEW = "new"
+    INITIALIZING = "initializing"
+    READY = "ready"
+    FAILED = "failed"
+
+
+# Stable Java configuration-edition wire name; NewType adds static identity only.
+# Membership is established by the synchronized Java/Python manifest validation.
+ConfigurationWireName = NewType("ConfigurationWireName", str)
+# Original Java ConfigurationFileTypeConstants code, never an Enum ordinal.
+# Java owns the values; this static wrapper does not invent numeric bounds.
+JavaConfigurationCode = NewType("JavaConfigurationCode", int)
+# One wire-name/code association as emitted by the existing Java edition enum.
+ConfigurationTypeEntry: TypeAlias = tuple[ConfigurationWireName, JavaConfigurationCode]
+# An owned snapshot of the complete wire-name -> Java-code registry correspondence.
+ConfigurationTypeManifest: TypeAlias = dict[ConfigurationWireName, JavaConfigurationCode]
+
+
+# Immutable bytes produced by the Java importer/compiler, with original wire encoding.
+EncodedConfiguration = NewType("EncodedConfiguration", bytes)
+# Importable Unicode text produced by the Java exporter, with original formatting.
+ConfigurationText = NewType("ConfigurationText", str)
+# Owned bytes read from a configuration input file; they may be UTF-8 text or binary.
+ConfigurationFileContent = NewType("ConfigurationFileContent", bytes)
+# Resolved existing input file; source bytes remain owned by the caller.
+SourceConfigurationPath = NewType("SourceConfigurationPath", Path)
+# Absolute output destination with a validated parent and overwrite/alias policy.
+DestinationConfigurationPath = NewType("DestinationConfigurationPath", Path)
+# Destination successfully published atomically; the caller owns the resulting file.
+PublishedConfigurationPath = NewType("PublishedConfigurationPath", Path)
+# Supported native CPU identities discovered in one JVM library's container header.
+CpuArchitectures: TypeAlias = set[CpuArchitecture]
+# Resolved source JAR proving a Java class's complete engine/dependency provenance.
+EngineJarPath = NewType("EngineJarPath", Path)
+# Owned set of defining source JARs; an empty set is rejected by provenance validation.
+EngineJarOrigins: TypeAlias = set[EngineJarPath]
+# An opaque generated Java class; class resolution owns validation and JVM linkage.
+JavaClassHandle = NewType("JavaClassHandle", object)
+# Readiness of the process-local accepted JVM; false never initiates startup.
+JvmReadiness: TypeAlias = bool
+# Probe existing Python-thread attachment without attaching it as a side effect.
+JvmAttachmentProbe: TypeAlias = Callable[[], JvmReadiness]
+# Release this Python thread's JNI attachment; the operation returns no value.
+JvmDetachOperation: TypeAlias = Callable[[], None]
+# Frozen callback ordering: attachment probe followed by detach, both Python-owned.
+JvmAttachmentMethods: TypeAlias = tuple[JvmAttachmentProbe, JvmDetachOperation]
+
+
+class ValidatedConfigurationPaths(NamedTuple):
+    """Immutable source/destination roles after _paths validates filesystem policy.
+
+    source is the existing resolved input and destination is the absolute output
+    location. Construction alone does not validate paths; the codec path owner does.
+    Members remain ordinary Path objects and tuple unpacking remains supported.
+    """
+
+    source: SourceConfigurationPath
+    destination: DestinationConfigurationPath

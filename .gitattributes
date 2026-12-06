@@ -69,3 +69,16 @@
 # Preserve relocated historical checkpoint text on native checkouts.
 /docs/development/docsis40-implementation.md text eol=lf
 /docs/development/snmp-map-refresh/README.md text eol=lf
+
+# Copied Python standards/QA and their source hashes are stable on native checkouts.
+/tools/dev-scripts/qa/*.py text eol=lf
+/tools/dev-scripts/qa/pyproject.toml text eol=lf
+/tools/sw-qa.sh text eol=lf
+/tools/git/git-save.sh text eol=lf
+/tools/git/git-push.sh text eol=lf
+/skills/coding-style/SKILL.md text eol=lf
+/skills/coding-style/references/python.md text eol=lf
+/skills/build-validation/SKILL.md text eol=lf
+/skills/build-validation/references/python-qa.md text eol=lf
+/skills/coding-style/references/contracts-and-domain-types.md text eol=lf
+/skills/coding-style/references/common-engineering.md text eol=lf

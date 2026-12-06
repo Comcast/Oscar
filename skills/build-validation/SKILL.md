@@ -26,3 +26,9 @@ PDE; no other repository is required or referenced by the procedure.
 When this task relies on external APIs, tooling, platform support or other changing
 contracts, apply [knowledge-freshness](../knowledge-freshness/SKILL.md) and update
 affected local guidance from verified official evidence as part of the task.
+
+## Python quality gate
+
+Use the copied [Python SW-QA procedure](references/python-qa.md) for configured
+native tools, strict typing, exact source evidence and local/CI execution.
+Missing enabled tools block acceptance; failed checks fail it; SKIPPED is not PASS.

@@ -47,3 +47,13 @@ when origin already has the current commit. This option never passes Git's
 force flag, overwrites tags, bypasses checks, or permits uncommitted changes.
 The no-change message suggests this option; dirty checkouts still require
 committing or stashing first.
+
+### Python candidate QA
+
+Save and branch push use the copied tools/dev-scripts/qa/git_candidate.py adapter
+to validate the exact staged/HEAD tree through the .foundation.json Python policy.
+The original managed interpreter supplies native tools to the disposable checkout.
+Source QA evidence includes its candidate tree and is retained under .git/python-qa/.
+Enabled tools must run and pass; a missing tool blocks. HEAD/index/tree changes
+stop the operation. No QA bypass is configured. Existing helper syntax, reviewed
+staging behavior and other validation remain authoritative.

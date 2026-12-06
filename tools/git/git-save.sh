@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright 2026 Comcast Cable Communications Management, LLC
+# SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -52,6 +54,16 @@ git -C "${PROJECT_DIR}" add --all
 if git -C "${PROJECT_DIR}" diff --cached --quiet; then
   die "No staged changes to commit"
 fi
+
+git -C "${PROJECT_DIR}" diff --cached --check
+SAVE_HEAD="$(git -C "${PROJECT_DIR}" rev-parse HEAD)"
+SAVE_REF="$(git -C "${PROJECT_DIR}" symbolic-ref --quiet HEAD || true)"
+CANDIDATE_TREE="$(git -C "${PROJECT_DIR}" write-tree)"
+if [[ -f "${PROJECT_DIR}/.foundation.json" ]]; then
+  VALIDATED_TREE="$(cd "${PROJECT_DIR}" && python3 -B tools/dev-scripts/qa/git_candidate.py save)"
+  [[ "$VALIDATED_TREE" == "$CANDIDATE_TREE" ]] || die 'QA candidate tree changed.'
+fi
+[[ "$(git -C "${PROJECT_DIR}" symbolic-ref --quiet HEAD || true)" == "$SAVE_REF" && "$(git -C "${PROJECT_DIR}" rev-parse HEAD)" == "$SAVE_HEAD" && "$(git -C "${PROJECT_DIR}" write-tree)" == "$CANDIDATE_TREE" ]] || die 'HEAD or index changed during QA.'
 
 echo "Staged changes:"
 git -C "${PROJECT_DIR}" diff --cached --stat

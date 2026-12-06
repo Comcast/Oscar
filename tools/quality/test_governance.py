@@ -16,6 +16,7 @@ class LocalEvidencePolicyTest(unittest.TestCase):
     """Validate an exported checkout with no generated ARC files or Git history."""
 
     def setUp(self) -> None:
+        """Export source independently of local evidence and active task progress."""
         import os
         import shutil
         import subprocess
@@ -23,7 +24,7 @@ class LocalEvidencePolicyTest(unittest.TestCase):
 
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        self.project = Path(directory.name)
+        self.project: Path = Path(directory.name)
         names = (
             subprocess.check_output(
                 ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
@@ -46,10 +47,34 @@ class LocalEvidencePolicyTest(unittest.TestCase):
                 )
             else:
                 shutil.copy2(source, destination)
-        self.config = self.project / ".foundation.json"
+        self.config: Path = self.project / ".foundation.json"
         config = json.loads(self.config.read_text())
         config["arc"]["evidence_storage"] = "local"
         self.config.write_text(json.dumps(config))
+
+        # Receipt-policy probes need a finished fixture task independently of
+        # whether the real checkout has reopened delivery for another change.
+        import re
+
+        checklist = self.project / "docs/development/checklist.md"
+
+        def finish_probe_task(match: re.Match[str]) -> str:
+            """Select a finished fixture task without asserting product acceptance."""
+            entries = json.loads(match[1])
+            for entry in entries:
+                if entry["id"] == "JP-T1":
+                    entry["state"] = "Complete"
+                    entry["evidence"] = [".arc/fixture-required-receipt.json"]
+            return "```arc\n" + json.dumps(entries, indent=2) + "\n```"
+
+        checklist.write_text(
+            re.sub(
+                r"```arc\n(.*?)\n```",
+                finish_probe_task,
+                checklist.read_text(),
+                flags=re.S,
+            )
+        )
 
     def _check(self, *arguments: str) -> subprocess.CompletedProcess[str]:
         import subprocess
@@ -309,17 +334,22 @@ class GovernanceTest(unittest.TestCase):
         self.assertEqual([], check_governance.problems(root))
 
     def test_python_skill_contains_operative_standards(self) -> None:
+        """Resolve complete copied Python rules without requiring another checkout."""
         root = Path(__file__).resolve().parents[2]
         text = (root / "skills/python-coding-style/SKILL.md").read_text()
+        self.assertIn("../coding-style/references/python.md", text)
+        standards = (root / "skills/coding-style/references/python.md").read_text()
+        for number in range(1, 14):
+            self.assertIn(f"PY-STYLE-{number:02}", standards)
         for required in (
-            "Python conventions",
-            "Python public contracts",
-            "Python finite choices",
+            "ClassVar",
+            "NewType",
+            "TypeAlias",
             "Enum",
-            "Raises:",
+            "private helpers",
         ):
-            self.assertIn(required, text)
-        self.assertNotIn("/home/dev01", text)
+            self.assertIn(required, standards)
+        self.assertNotIn("/home/dev01", text + standards)
 
     def test_execution_evidence_bytes_are_not_rewritten_by_git(self) -> None:
         import subprocess

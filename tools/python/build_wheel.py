@@ -5,24 +5,25 @@
 from __future__ import annotations
 
 import argparse
-from email.parser import Parser
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
+from email.parser import Parser
+from pathlib import Path
 
 from packaging.requirements import Requirement
+from tool_types import BuiltWheelPath
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def build(output: Path, skip_java_build: bool = False) -> Path:
+def build(output: Path, skip_java_build: bool = False) -> BuiltWheelPath:
     """Build a wheel with pinned build tools and dependency notices in isolated staging.
 
     Args:
@@ -202,7 +203,7 @@ def build(output: Path, skip_java_build: bool = False) -> Path:
         encoding="utf-8",
     )
     print(f"Built {destination.name} ({destination.stat().st_size} bytes)")
-    return destination
+    return BuiltWheelPath(destination)
 
 
 def main() -> int:

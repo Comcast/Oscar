@@ -182,3 +182,24 @@ class CompatibilityTest(unittest.TestCase):
             [call.args[2] for call in invocation.call_args_list],
         )
         self.assertEqual(("_config_type",), OscarCodec.__slots__)
+
+
+class ValidatedPathContractTest(unittest.TestCase):
+    """Keep validated filesystem roles readable while preserving tuple compatibility."""
+
+    def test_source_and_destination_roles_are_named_and_unpackable(self) -> None:
+        """Validate actual file locations before exposing the named source/output pair."""
+        from oscar.codec import _paths
+        from oscar.types import ValidatedConfigurationPaths
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.txt"
+            destination = Path(directory) / "output.cm"
+            source.write_text("Docsis { NetworkAccess 1; }")
+            paths = _paths(source, destination, False)
+            self.assertIsInstance(paths, ValidatedConfigurationPaths)
+            self.assertEqual(source.resolve(), paths.source)
+            self.assertEqual(destination.absolute(), paths.destination)
+            unpacked_source, unpacked_destination = paths
+            self.assertEqual(paths.source, unpacked_source)
+            self.assertEqual(paths.destination, unpacked_destination)

@@ -229,6 +229,7 @@ an argv secret. Follow [development setup](../wiki/development.md#optional-pytho
 
 ```bash
 ./install.sh --python --development
+bash tools/sw-qa.sh
 .venv-python-build/bin/python tools/python/build_wheel.py
 .venv-python-build/bin/python tools/python/validate.py --wheel dist/python/oscar-<version>-py3-none-any.whl
 ```
@@ -237,6 +238,9 @@ The full `./install.sh --development` includes this environment plus its existin
 Linux host tools and the Python venv prerequisite. Inspection uses --check or
 --dry-run with --python. Windows uses .venv-python-build\Scripts\python.exe and
 manual environment setup as the Linux host installer is separate.
+
+The development profile includes pinned Ruff, Black and mypy; see the
+[standards and QA scope](../development/python/standards.md).
 
 The wheel builder uses the POM version, shaded JAR and dependency notices without
 changing Java build procedures. Validation downloads compatible dependency wheels

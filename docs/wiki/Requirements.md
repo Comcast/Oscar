@@ -476,3 +476,47 @@ User steering requires install.sh --development to install JPype1, packaging and
 the optional wheel/style tools in a checkout-local virtual environment. A focused
 --python mode and read-only --check/--dry-run reuse the same setup owner.
 Task: [JP-T7](../development/checklist.md#jp-t7).
+
+## PYS-R1
+
+Maintained Python API, examples and selected tooling SHALL follow copied
+PY-STYLE-01..13 with strict configured QA, compatible exports and an isolated
+documented JPype boundary. The single types.py owner SHALL retain equivalent
+domain identities and existing re-exports. All selected functions/classes/modules
+SHALL have meaningful documentation and precise annotations; shared state SHALL
+use ClassVar. Existing Enum comparison behavior and wire values SHALL remain stable.
+
+Native header signatures, record byte widths and adapter limits SHALL have
+meaningful constant names with separate format facts and application policy.
+Python dependency commands SHALL isolate inherited Python import paths.
+
+The central runner SHALL execute every enabled configured check and distinguish
+PASS, FAIL, BLOCKED and SKIPPED; missing tools and failures MUST stop acceptance.
+Save/push SHALL validate the exact candidate tree. Existing tests, installed-wheel
+checks and scientific hashes SHALL remain required. Tools are development-only.
+Unchanged legacy modules, imported history and unsupported native acceptance
+SHALL remain explicitly outside the initial style certification.
+
+Architecture: [PYS-A1](../architecture.md#pys-a1).
+Tasks: [PYS-T1](../development/checklist.md#pys-t1).
+
+```arc
+[
+  {
+    "id": "PYS-R1",
+    "kind": "requirements",
+    "anchor": "pys-r1",
+    "title": "Maintained Python API, examples and selected tooling SHALL follow copied PY-STYLE-01..13 with strict configured QA, compatible exports and an isolated documented JPype boundary.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "PYS-A1"
+    ],
+    "tasks": [
+      "PYS-T1"
+    ],
+    "acceptance": "Copied standards/discovery/provenance are self-contained; declared native QA checks execute and pass; meaningful regression and installed-wheel tests preserve API/engine behavior; historical scientific assets remain unchanged; adoption debt and native gaps stay explicit."
+  }
+]
+```

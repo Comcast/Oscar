@@ -51,3 +51,20 @@ Apply [enumerations and JSON](references/enumerations.md) for explicit wire stri
 parameterized values, approved defaults, unknown handling, exhaustive operations
 and API/UI adapters. Preserve open domains and existing compatibility contracts;
 apply incrementally to changed interfaces.
+
+## Python standards and QA
+
+Apply the copied [Python specialization](references/python.md), PY-STYLE-01..13,
+to new and materially changed Python code. Run the
+[central QA procedure](../build-validation/references/python-qa.md) before
+acceptance. Review semantics, type ownership and every private helper's
+documentation manually as well as running configured native tools.
+
+## Mandatory semantic return types
+
+Domain function/method return signatures MUST use meaningful named semantic types,
+not generic primitive-based or inline collection declarations. Apply the existing
+[domain return and composite contract](references/contracts-and-domain-types.md#semantic-return-types-and-typed-collections):
+compose existing semantic constituents, keep one authoritative domain owner, document
+units/constraints and verify strict language typing. A named local variable alone
+is insufficient. Preserve ordinary unambiguous local variables and compatibility.

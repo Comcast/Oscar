@@ -141,3 +141,76 @@ class RetiredRuntimeOptionTest(unittest.TestCase):
             with self.subTest(name=name), patch.dict(os.environ, {name: value}, clear=True):
                 with self.assertRaises(JavaRuntimeError):
                     RuntimeOptions.discover()
+
+
+class DomainOwnershipTest(unittest.TestCase):
+    """Preserve canonical enum identity and compatibility imports after ownership moves."""
+
+    def test_runtime_reexports_share_the_canonical_domain_classes(self) -> None:
+        """Both import paths must select identical classes and stable existing wire values."""
+        from oscar.types import CpuArchitecture as CanonicalCpu
+        from oscar.types import JvmState as CanonicalState
+
+        self.assertIs(CpuArchitecture, CanonicalCpu)
+        self.assertIs(JvmState, CanonicalState)
+        self.assertEqual("x86_64", CanonicalCpu.X64.value)
+        self.assertEqual("new", CanonicalState.NEW.value)
+        self.assertNotEqual(CanonicalState.NEW, "new")
+
+    def test_compatibility_resolver_overrides_remain_effective(self) -> None:
+        """Private reflection must retain an existing inspector's resolver override."""
+        from oscar.types import JavaClassHandle
+
+        marker = object()
+
+        class InspectorRuntime(JavaRuntime):
+            """Supply a controlled compatibility resolver without starting a JVM."""
+
+            @classmethod
+            def resolve_class(cls, name: str) -> JavaClassHandle:
+                """Return the inspector handle for the requested Java class name."""
+                return JavaClassHandle(marker)
+
+        self.assertIs(marker, InspectorRuntime._resolve_class("example.InspectedClass"))
+
+    def test_all_universal_macho_record_layouts_decode_independent_headers(self) -> None:
+        """Read both byte orders and record widths using Apple's independent fat.h layout."""
+        for signature, byte_order, record_bytes in (
+            (b"\xca\xfe\xba\xbe", ">", 20),
+            (b"\xbe\xba\xfe\xca", "<", 20),
+            (b"\xca\xfe\xba\xbf", ">", 32),
+            (b"\xbf\xba\xfe\xca", "<", 32),
+        ):
+            with self.subTest(signature=signature.hex()):
+                header = bytearray(8 + 2 * record_bytes)
+                header[:4] = signature
+                struct.pack_into(byte_order + "I", header, 4, 2)
+                struct.pack_into(byte_order + "I", header, 8, 0x01000007)
+                struct.pack_into(byte_order + "I", header, 8 + record_bytes, 0x0100000C)
+                with tempfile.TemporaryDirectory() as directory:
+                    library = Path(directory) / "universal.dylib"
+                    library.write_bytes(header)
+                    self.assertEqual(
+                        {CpuArchitecture.X64, CpuArchitecture.ARM64},
+                        _library_architectures(library),
+                    )
+
+    def test_manifest_aliases_keep_owned_scalar_runtime_shapes(self) -> None:
+        """Named entry/manifest types preserve tuple/dict behavior and Java scalar values."""
+        from oscar.types import (
+            ConfigurationTypeEntry,
+            ConfigurationTypeManifest,
+            ConfigurationWireName,
+            JavaConfigurationCode,
+        )
+
+        entry: ConfigurationTypeEntry = (
+            ConfigurationWireName("docsis-3.1"),
+            JavaConfigurationCode(4),
+        )
+        manifest: ConfigurationTypeManifest = ConfigurationTypeManifest([entry])
+        self.assertIsInstance(entry, tuple)
+        self.assertIsInstance(manifest, dict)
+        self.assertEqual({"docsis-3.1": 4}, manifest)
+        manifest.clear()
+        self.assertEqual(("docsis-3.1", 4), entry)

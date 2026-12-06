@@ -229,7 +229,7 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
     ],
     "acceptance": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
     "evidence": [
-      ".arc/evidence/native-ci-portability-2026-12-04.json"
+      ".arc/evidence/python-standards-ci-2026-12-05.json"
     ],
     "historical_evidence": [
       ".arc/evidence/governance-2026-12-04.json",
@@ -242,7 +242,8 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
       ".arc/evidence/tools-relocation-validation-2026-12-04.json",
       ".arc/evidence/local-records-cleanup-2026-12-04.json",
       ".arc/evidence/local-records-publish-check-2026-12-04.json",
-      ".arc/evidence/documentation-layout-schema-2026-12-04.json"
+      ".arc/evidence/documentation-layout-schema-2026-12-04.json",
+      ".arc/evidence/native-ci-portability-2026-12-04.json"
     ],
     "revisions": [
       {
@@ -252,9 +253,10 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
         "reference": "2026-12-04 final raw-evidence integrity review"
       }
     ],
-    "reason": "Focused local portability fixes passed the full repository gate, reproduced macOS setup scenarios, three path-policy regressions and offline installed integration/packaging checks. Production runtime/dependencies unchanged. JP-T6 retains native rerun and non-ASCII Windows dependency-install acceptance gaps.",
+    "reason": "Accepted local Python standards scope after all six native QA checks, full repository gate, 154 installed-wheel tests and examples, semantic return/path/manifest regressions, exact-tree save/push guards and unchanged benchmark integrity. Historical performance evidence is preserved; no new timing or native platform acceptance is claimed. JP-T6 remains deferred.",
     "failed_attempts": [
-      ".arc/evidence/documentation-layout-2026-12-04.json"
+      ".arc/evidence/documentation-layout-2026-12-04.json",
+      ".arc/evidence/python-standards-2026-12-05.json"
     ]
   },
   {
@@ -615,7 +617,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     ],
     "acceptance": "Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.",
     "evidence": [
-      ".arc/evidence/jpype-numeric-isolation-2026-12-04.json"
+      ".arc/evidence/python-standards-ci-2026-12-05.json"
     ],
     "predecessors": [
       "PY-T1"
@@ -625,7 +627,12 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       ".arc/evidence/jpype-core-accepted-2026-12-04.json",
       ".arc/evidence/jpype-core-final-2026-12-04.json",
       ".arc/evidence/jpype-core-delivery-2026-12-04.json",
-      ".arc/evidence/jpype-origin-parity-2026-12-04.json"
+      ".arc/evidence/jpype-origin-parity-2026-12-04.json",
+      ".arc/evidence/jpype-numeric-isolation-2026-12-04.json"
+    ],
+    "reason": "Accepted local Python standards scope after all six native QA checks, full repository gate, 154 installed-wheel tests and examples, semantic return/path/manifest regressions, exact-tree save/push guards and unchanged benchmark integrity. Historical performance evidence is preserved; no new timing or native platform acceptance is claimed. JP-T6 remains deferred.",
+    "failed_attempts": [
+      ".arc/evidence/python-standards-2026-12-05.json"
     ]
   },
   {
@@ -665,14 +672,19 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     ],
     "acceptance": "Validate JPype lifecycles, concurrent isolation and all preserved independent/migration reference round trips.",
     "evidence": [
-      ".arc/evidence/jpype-numeric-isolation-2026-12-04.json"
+      ".arc/evidence/python-standards-ci-2026-12-05.json"
     ],
     "predecessors": [
       "PY-T2"
     ],
     "historical_evidence": [
       ".arc/evidence/jpype-parity-runtime-2026-12-04.json",
-      ".arc/evidence/jpype-origin-parity-2026-12-04.json"
+      ".arc/evidence/jpype-origin-parity-2026-12-04.json",
+      ".arc/evidence/jpype-numeric-isolation-2026-12-04.json"
+    ],
+    "reason": "Accepted local Python standards scope after all six native QA checks, full repository gate, 154 installed-wheel tests and examples, semantic return/path/manifest regressions, exact-tree save/push guards and unchanged benchmark integrity. Historical performance evidence is preserved; no new timing or native platform acceptance is claimed. JP-T6 remains deferred.",
+    "failed_attempts": [
+      ".arc/evidence/python-standards-2026-12-05.json"
     ]
   },
   {
@@ -714,7 +726,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     ],
     "acceptance": "Build, inspect and binary-only offline-install complete wheel; validate all installed tests and examples.",
     "evidence": [
-      ".arc/evidence/native-ci-portability-2026-12-04.json"
+      ".arc/evidence/python-standards-ci-2026-12-05.json"
     ],
     "predecessors": [
       "PY-T3"
@@ -722,13 +734,15 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     "failed_attempts": [
       ".arc/evidence/jpype-wheel-installed-2026-12-04.json",
       ".arc/evidence/jpype-installed-accepted-2026-12-04.json",
-      ".arc/evidence/documentation-layout-2026-12-04.json"
+      ".arc/evidence/documentation-layout-2026-12-04.json",
+      ".arc/evidence/python-standards-2026-12-05.json"
     ],
     "historical_evidence": [
       ".arc/evidence/jpype-installed-numeric-2026-12-04.json",
-      ".arc/evidence/documentation-layout-schema-2026-12-04.json"
+      ".arc/evidence/documentation-layout-schema-2026-12-04.json",
+      ".arc/evidence/native-ci-portability-2026-12-04.json"
     ],
-    "reason": "Focused local portability fixes passed the full repository gate, reproduced macOS setup scenarios, three path-policy regressions and offline installed integration/packaging checks. Production runtime/dependencies unchanged. JP-T6 retains native rerun and non-ASCII Windows dependency-install acceptance gaps."
+    "reason": "Accepted local Python standards scope after all six native QA checks, full repository gate, 154 installed-wheel tests and examples, semantic return/path/manifest regressions, exact-tree save/push guards and unchanged benchmark integrity. Historical performance evidence is preserved; no new timing or native platform acceptance is claimed. JP-T6 remains deferred."
   },
   {
     "id": "JP-T4",
@@ -770,7 +784,14 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     ],
     "acceptance": "Capture JPype measurements at all four operation counts with parity and comparative environment/latency/throughput report.",
     "evidence": [
+      ".arc/evidence/python-standards-ci-2026-12-05.json"
+    ],
+    "historical_evidence": [
       ".arc/evidence/jpype-performance-archive-2026-12-04.json"
+    ],
+    "reason": "Accepted local Python standards scope after all six native QA checks, full repository gate, 154 installed-wheel tests and examples, semantic return/path/manifest regressions, exact-tree save/push guards and unchanged benchmark integrity. Historical performance evidence is preserved; no new timing or native platform acceptance is claimed. JP-T6 remains deferred.",
+    "failed_attempts": [
+      ".arc/evidence/python-standards-2026-12-05.json"
     ]
   },
   {
@@ -830,14 +851,15 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     ],
     "acceptance": "Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.",
     "evidence": [
-      ".arc/evidence/native-ci-portability-2026-12-04.json"
+      ".arc/evidence/python-standards-ci-2026-12-05.json"
     ],
     "predecessors": [
       "PY-T4"
     ],
     "failed_attempts": [
       ".arc/evidence/jpype-documentation-delivery-2026-12-04.json",
-      ".arc/evidence/documentation-layout-2026-12-04.json"
+      ".arc/evidence/documentation-layout-2026-12-04.json",
+      ".arc/evidence/python-standards-2026-12-05.json"
     ],
     "historical_evidence": [
       ".arc/evidence/jpype-final-governance-2026-12-04.json",
@@ -845,9 +867,10 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       ".arc/evidence/tools-relocation-validation-2026-12-04.json",
       ".arc/evidence/local-records-cleanup-2026-12-04.json",
       ".arc/evidence/local-records-publish-check-2026-12-04.json",
-      ".arc/evidence/documentation-layout-schema-2026-12-04.json"
+      ".arc/evidence/documentation-layout-schema-2026-12-04.json",
+      ".arc/evidence/native-ci-portability-2026-12-04.json"
     ],
-    "reason": "Focused local portability fixes passed the full repository gate, reproduced macOS setup scenarios, three path-policy regressions and offline installed integration/packaging checks. Production runtime/dependencies unchanged. JP-T6 retains native rerun and non-ASCII Windows dependency-install acceptance gaps."
+    "reason": "Accepted local Python standards scope after all six native QA checks, full repository gate, 154 installed-wheel tests and examples, semantic return/path/manifest regressions, exact-tree save/push guards and unchanged benchmark integrity. Historical performance evidence is preserved; no new timing or native platform acceptance is claimed. JP-T6 remains deferred."
   },
   {
     "id": "JP-T6",
@@ -914,14 +937,147 @@ Requirements: [JP-R6](../wiki/Requirements.md#jp-r6). Dependencies: none.
     ],
     "acceptance": "Development setup includes JPype and packaging plus wheel/style tools; binary-only pip, isolation, missing/read-only/offline/error paths pass without system provisioning.",
     "evidence": [
-      ".arc/evidence/native-ci-portability-2026-12-04.json"
+      ".arc/evidence/python-standards-ci-2026-12-05.json"
     ],
     "historical_evidence": [
       ".arc/evidence/jpype-setup-2026-12-04.json",
       ".arc/evidence/jpype-setup-reviewed-2026-12-04.json",
-      ".arc/evidence/jpype-development-setup-2026-12-04.json"
+      ".arc/evidence/jpype-development-setup-2026-12-04.json",
+      ".arc/evidence/native-ci-portability-2026-12-04.json"
     ],
-    "reason": "Focused local portability fixes passed the full repository gate, reproduced macOS setup scenarios, three path-policy regressions and offline installed integration/packaging checks. Production runtime/dependencies unchanged. JP-T6 retains native rerun and non-ASCII Windows dependency-install acceptance gaps."
+    "reason": "Accepted local Python standards scope after all six native QA checks, full repository gate, 154 installed-wheel tests and examples, semantic return/path/manifest regressions, exact-tree save/push guards and unchanged benchmark integrity. Historical performance evidence is preserved; no new timing or native platform acceptance is claimed. JP-T6 remains deferred.",
+    "failed_attempts": [
+      ".arc/evidence/python-standards-2026-12-05.json"
+    ]
+  }
+]
+```
+
+## PYS-T1
+
+Complete: Adopt copied Python standards and explicit incremental QA.
+Requirements: [PYS-R1](../wiki/Requirements.md#pys-r1). Dependencies: none.
+
+```arc
+[
+  {
+    "id": "PYS-T1",
+    "kind": "checklist",
+    "anchor": "pys-t1",
+    "title": "Adopt copied Python standards, central native QA and compatible runtime type/documentation changes.",
+    "owner": "integration-lead",
+    "state": "Complete",
+    "requirements": [
+      "PYS-R1"
+    ],
+    "dependencies": [],
+    "source": [
+      ".foundation.json",
+      ".gitattributes",
+      ".github/workflows/ci.yml",
+      ".gitignore",
+      "AGENTS.md",
+      "THIRD_PARTY_NOTICES.md",
+      "docs/development/README.md",
+      "docs/development/python/standards.md",
+      "docs/user/python.md",
+      "docs/wiki/development.md",
+      "python/build-requirements.txt",
+      "python/pyproject.toml",
+      "python/src/oscar/__init__.py",
+      "python/src/oscar/codec.py",
+      "python/src/oscar/runtime.py",
+      "python/src/oscar/types.py",
+      "python/tests/unit/test_api.py",
+      "python/tests/unit/test_runtime.py",
+      "scripts/ci-verify.sh",
+      "skills/build-validation/SKILL.md",
+      "skills/build-validation/references/python-qa.md",
+      "skills/coding-style/SKILL.md",
+      "skills/coding-style/references/common-engineering.md",
+      "skills/coding-style/references/contracts-and-domain-types.md",
+      "skills/coding-style/references/python.md",
+      "skills/pde-reference/provenance.json",
+      "skills/python-coding-style/SKILL.md",
+      "tools/dev-scripts/qa/components.py",
+      "tools/dev-scripts/qa/contracts.py",
+      "tools/dev-scripts/qa/git_candidate.py",
+      "tools/dev-scripts/qa/pyproject.toml",
+      "tools/dev-scripts/qa/runner.py",
+      "tools/git/README.md",
+      "tools/git/git-push.sh",
+      "tools/git/git-save.sh",
+      "tools/python/build_wheel.py",
+      "tools/python/check_benchmarks.py",
+      "tools/python/setup_environment.py",
+      "tools/python/tool_types.py",
+      "tools/python/validate.py",
+      "tools/quality/test_governance.py",
+      "tools/quality/test_python_setup.py",
+      "tools/quality/test_python_standards.py",
+      "tools/sw-qa.sh"
+    ],
+    "tests": [
+      "tools/quality/test_python_standards.py",
+      "python/tests/unit/test_api.py",
+      "python/tests/unit/test_runtime.py",
+      "python/tests/integration/test_lifecycle.py",
+      "tools/git/test_git_push.py"
+    ],
+    "planned": [
+      ".foundation.json",
+      ".gitattributes",
+      ".github/workflows/ci.yml",
+      ".gitignore",
+      "AGENTS.md",
+      "THIRD_PARTY_NOTICES.md",
+      "docs/development/README.md",
+      "docs/development/python/standards.md",
+      "docs/user/python.md",
+      "docs/wiki/development.md",
+      "python/build-requirements.txt",
+      "python/pyproject.toml",
+      "python/src/oscar/__init__.py",
+      "python/src/oscar/codec.py",
+      "python/src/oscar/runtime.py",
+      "python/src/oscar/types.py",
+      "python/tests/unit/test_api.py",
+      "python/tests/unit/test_runtime.py",
+      "scripts/ci-verify.sh",
+      "skills/build-validation/SKILL.md",
+      "skills/build-validation/references/python-qa.md",
+      "skills/coding-style/SKILL.md",
+      "skills/coding-style/references/common-engineering.md",
+      "skills/coding-style/references/contracts-and-domain-types.md",
+      "skills/coding-style/references/python.md",
+      "skills/pde-reference/provenance.json",
+      "skills/python-coding-style/SKILL.md",
+      "tools/dev-scripts/qa/components.py",
+      "tools/dev-scripts/qa/contracts.py",
+      "tools/dev-scripts/qa/git_candidate.py",
+      "tools/dev-scripts/qa/pyproject.toml",
+      "tools/dev-scripts/qa/runner.py",
+      "tools/git/README.md",
+      "tools/git/git-push.sh",
+      "tools/git/git-save.sh",
+      "tools/python/build_wheel.py",
+      "tools/python/check_benchmarks.py",
+      "tools/python/setup_environment.py",
+      "tools/python/tool_types.py",
+      "tools/python/validate.py",
+      "tools/quality/test_governance.py",
+      "tools/quality/test_python_setup.py",
+      "tools/quality/test_python_standards.py",
+      "tools/sw-qa.sh"
+    ],
+    "acceptance": "Copied standards/discovery/provenance are self-contained; declared native QA checks execute and pass; meaningful regression and installed-wheel tests preserve API/engine behavior; historical scientific assets remain unchanged; adoption debt and native gaps stay explicit.",
+    "evidence": [
+      ".arc/evidence/python-standards-ci-2026-12-05.json"
+    ],
+    "failed_attempts": [
+      ".arc/evidence/python-standards-2026-12-05.json"
+    ],
+    "reason": "Accepted local Python standards scope after all six native QA checks, full repository gate, 154 installed-wheel tests and examples, semantic return/path/manifest regressions, exact-tree save/push guards and unchanged benchmark integrity. Historical performance evidence is preserved; no new timing or native platform acceptance is claimed. JP-T6 remains deferred."
   }
 ]
 ```

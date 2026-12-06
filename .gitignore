@@ -83,3 +83,6 @@ lib/*
 # Generated ARC validation data stays local; retain only its explanatory README.
 /.arc/*
 !/.arc/README.md
+
+# Source-bound native QA receipts are generated local evidence.
+/build/python-qa/

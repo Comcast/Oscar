@@ -4,12 +4,21 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import tempfile
+from pathlib import Path
 
 from .exceptions import ConfigurationError, DecodeError, EncodeError, FileOperationError
 from .runtime import MAX_PAYLOAD_BYTES, MAX_SECRET_CHARACTERS, JavaRuntime
-from .types import ConfigType
+from .types import (
+    ConfigType,
+    ConfigurationFileContent,
+    ConfigurationText,
+    DestinationConfigurationPath,
+    EncodedConfiguration,
+    PublishedConfigurationPath,
+    SourceConfigurationPath,
+    ValidatedConfigurationPaths,
+)
 
 
 class OscarCodec:
@@ -35,9 +44,9 @@ class OscarCodec:
         No resources or shared secrets are acquired. Construction uses O(1) space/time.
         """
         _edition(config_type)
-        self._config_type = config_type
+        self._config_type: ConfigType | None = config_type
 
-    def encode(self, config_text: str, *, shared_secret: str | None = None) -> bytes:
+    def encode(self, config_text: str, *, shared_secret: str | None = None) -> EncodedConfiguration:
         """Encode text in memory using the existing Java importer/compiler.
 
         Args:
@@ -79,7 +88,7 @@ class OscarCodec:
             raise EncodeError("Unexpected engine result")
         return result
 
-    def decode(self, config_data: bytes) -> str:
+    def decode(self, config_data: bytes) -> ConfigurationText:
         """Decode immutable binary bytes to importable, numeric-OID OSCAR text.
 
         Args:
@@ -111,7 +120,7 @@ class OscarCodec:
         *,
         shared_secret: str | None = None,
         overwrite: bool = False,
-    ) -> Path:
+    ) -> PublishedConfigurationPath:
         """Read UTF-8 text, reuse self.encode(), and atomically publish encoded bytes.
 
         Args:
@@ -125,16 +134,18 @@ class OscarCodec:
             FileOperationError: Path/overwrite/read/write failure. Existing output is retained.
             EncodeError, ConfigurationError, JavaRuntimeError: The memory API's errors.
         """
-        source, target = _paths(input_file, output_file, overwrite)
+        paths = _paths(input_file, output_file, overwrite)
         try:
-            text = _read(source).decode("utf-8")
+            text = _read(paths.source).decode("utf-8")
         except UnicodeError:
             raise EncodeError("Input text must be UTF-8") from None
-        return _publish(target, self.encode(text, shared_secret=shared_secret), overwrite)
+        return _publish(
+            paths.destination, self.encode(text, shared_secret=shared_secret), overwrite
+        )
 
     def decode_file(
         self, input_file: str | Path, output_file: str | Path, *, overwrite: bool = False
-    ) -> Path:
+    ) -> PublishedConfigurationPath:
         """Read binary input, reuse self.decode(), and atomically publish UTF-8 text.
 
         Args:
@@ -147,20 +158,24 @@ class OscarCodec:
             FileOperationError: Path/overwrite/read/write failure, preserving existing output.
             DecodeError, ConfigurationError, JavaRuntimeError: The memory API's errors.
         """
-        source, target = _paths(input_file, output_file, overwrite)
-        text = self.decode(_read(source))
-        return _publish(target, text.encode("utf-8"), overwrite)
+        paths = _paths(input_file, output_file, overwrite)
+        text = self.decode(_read(paths.source))
+        return _publish(paths.destination, text.encode("utf-8"), overwrite)
 
 
 def _edition(config_type: ConfigType | None) -> None:
+    """Reject primitive edition selectors before acquiring any Java resources."""
     if config_type is not None and not isinstance(config_type, ConfigType):
         raise ConfigurationError("config_type must be a ConfigType member or None")
 
 
-def _paths(input_file: str | Path, output_file: str | Path, overwrite: bool) -> tuple[Path, Path]:
+def _paths(
+    input_file: str | Path, output_file: str | Path, overwrite: bool
+) -> ValidatedConfigurationPaths:
+    """Validate input/destination identity and explicit overwrite authorization."""
     if (
-        not isinstance(input_file, (str, Path))
-        or not isinstance(output_file, (str, Path))
+        not isinstance(input_file, str | Path)
+        or not isinstance(output_file, str | Path)
         or type(overwrite) is not bool
     ):
         raise FileOperationError("File paths and an explicit Boolean overwrite policy are required")
@@ -173,12 +188,16 @@ def _paths(input_file: str | Path, output_file: str | Path, overwrite: bool) -> 
             )
         if target.exists() and (source.samefile(target) or not overwrite):
             raise FileOperationError("Conflicting source/destination or overwrite not authorized")
-        return source, target
+        return ValidatedConfigurationPaths(
+            source=SourceConfigurationPath(source),
+            destination=DestinationConfigurationPath(target),
+        )
     except (OSError, RuntimeError):
         raise FileOperationError("Cannot resolve input and output files") from None
 
 
-def _read(source: Path) -> bytes:
+def _read(source: SourceConfigurationPath) -> ConfigurationFileContent:
+    """Read at most the bounded payload limit without modifying the source."""
     try:
         with source.open("rb") as stream:
             data = stream.read(MAX_PAYLOAD_BYTES + 1)
@@ -186,10 +205,13 @@ def _read(source: Path) -> bytes:
         raise FileOperationError("Cannot read input file") from None
     if len(data) > MAX_PAYLOAD_BYTES:
         raise FileOperationError("Input file exceeds the adapter allocation limit")
-    return data
+    return ConfigurationFileContent(data)
 
 
-def _publish(target: Path, data: bytes, overwrite: bool) -> Path:
+def _publish(
+    target: DestinationConfigurationPath, data: bytes, overwrite: bool
+) -> PublishedConfigurationPath:
+    """Atomically publish owned bytes and clean temporary output on every failure."""
     temporary: Path | None = None
     try:
         descriptor, name = tempfile.mkstemp(prefix=".oscar-", dir=target.parent)
@@ -203,7 +225,7 @@ def _publish(target: Path, data: bytes, overwrite: bool) -> Path:
         else:
             # Same-directory hard-link publication is atomic and fails if target now exists.
             os.link(temporary, target)
-        return target
+        return PublishedConfigurationPath(target)
     except OSError:
         raise FileOperationError("Cannot atomically publish output file") from None
     finally:
@@ -213,7 +235,7 @@ def _publish(target: Path, data: bytes, overwrite: bool) -> Path:
 
 def encode(
     config_text: str, *, config_type: ConfigType | None = None, shared_secret: str | None = None
-) -> bytes:
+) -> EncodedConfiguration:
     """Compatibility delegate to OscarCodec.
 
     Args:
@@ -233,7 +255,7 @@ def encode(
     return OscarCodec(config_type).encode(config_text, shared_secret=shared_secret)
 
 
-def decode(config_data: bytes, *, config_type: ConfigType | None = None) -> str:
+def decode(config_data: bytes, *, config_type: ConfigType | None = None) -> ConfigurationText:
     """Compatibility delegate to OscarCodec.
 
     Args:
@@ -257,7 +279,7 @@ def encode_file(
     config_type: ConfigType | None = None,
     shared_secret: str | None = None,
     overwrite: bool = False,
-) -> Path:
+) -> PublishedConfigurationPath:
     """Compatibility delegate to OscarCodec.
 
     Args:
@@ -283,7 +305,7 @@ def decode_file(
     *,
     config_type: ConfigType | None = None,
     overwrite: bool = False,
-) -> Path:
+) -> PublishedConfigurationPath:
     """Compatibility delegate to OscarCodec.
 
     Args:

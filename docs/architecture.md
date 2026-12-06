@@ -1068,3 +1068,59 @@ acceptance under JP-R3. Keep that limitation and the native rerun/release gate
 explicitly pending under JP-T6; do not drop a matrix target or suppress failures.
 Requirements: [JP-R3](wiki/Requirements.md#jp-r3),
 [JP-R6](wiki/Requirements.md#jp-r6), [JP-R7](wiki/Requirements.md#jp-r7).
+
+## PYS-A1
+
+Adopt PDE revision 2c3c056a4bc2300681e9f5c5a13f98489e1bf036 and reviewed local
+semantic-return additions read-only, retaining exact source hashes. Copy its
+Python specialization into skills/coding-style/references/python.md and retain the
+separate python-coding-style discovery entrypoint with OSCAR overrides. Copy the
+central QA engine closure (runner, contracts, components and Git candidate adapter)
+under tools/dev-scripts/qa/ with original notices and recorded upstream/local hashes.
+The tools/sw-qa.sh entrypoint uses .foundation.json python_qa; native tool settings
+remain in python/pyproject.toml and focused tooling configuration. Extend the
+existing install.sh Python development pin closure with Ruff. No runtime dependency
+or new documentation generator is introduced.
+
+Initial enforcement covers python/src/oscar, python/examples, tools/python, the
+imported QA engine and new QA regressions. Keep legacy support tooling/tests and
+archived benchmark harnesses as explicit adoption debt; do not reformat evidence.
+Run the entire existing behavioral suite regardless of incremental lint scope.
+Define ConfigurationWireName/JavaConfigurationCode, ConfigurationTypeEntry and
+ConfigurationTypeManifest in types.py; all manifest producers reuse the typed entry
+conversion and return the named manifest instead of primitive dict signatures.
+ValidatedConfigurationPaths names source/destination roles; codec/file outputs,
+CPU sets, engine origins and JNI callbacks reuse shared semantic result types.
+Standalone wheel tooling owns BuiltWheelPath without importing the runtime.
+Move shared CPU/JVM finite domains to the existing types.py owner, retaining runtime
+re-exports and existing Enum identities/values. Add explicit instance/ClassVar
+contracts, meaningful private documentation and readable compatible __all__.
+JPype's generated classes/Java reflection remain the only narrowly documented
+dynamic boundary; public inspection returns a named opaque JavaClassHandle and typed callers
+receive validated scalar/domain results. Do not introduce unchecked casts or widen
+public API types. Keep the existing Java engine and lifecycle rules unchanged.
+
+Save and push reuse exact-tree QA through the copied Git adapter, retaining OSCAR
+helper syntax and all existing checks. Source validation and CI invoke the same
+policy rather than duplicating linter lists. Missing enabled tools block acceptance.
+No bypass is authorized. The policy remains separate from scientific and native
+platform acceptance. Validate the installed wheel, API parity, type re-exports,
+strict typing failures, missing-tool/failed-check behavior and candidate-tree guards.
+
+Requirements: [PYS-R1](wiki/Requirements.md#pys-r1).
+
+```arc
+[
+  {
+    "id": "PYS-A1",
+    "kind": "architecture",
+    "anchor": "pys-a1",
+    "title": "Python standards and central QA ownership",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "PYS-R1"
+    ]
+  }
+]
+```

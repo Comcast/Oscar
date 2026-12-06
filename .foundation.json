@@ -211,8 +211,224 @@
         "previous": "e568e6e25a2f0779850ff9ae5ee689db8d4627ede1993ea501d057eda02f7180",
         "reason": "Correct host-dependent setup fixtures and installed-wheel validation after the v3.8.1 native CI failures; preserve existing requirements and record the Windows non-ASCII native-dependency acceptance gap.",
         "reference": "User supplied GitHub Actions run 47464234617 for investigation, 2026-12-04"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "8f4e0be09a3bfdd0875658a3b8400c441900a58f8f71151625faec335e608a3e",
+        "reason": "Adopt the updated local PDE Python standards and centralized QA with an explicit incremental scope; preserve API behavior, domain identity and historical scientific evidence.",
+        "reference": "2026-12-05 user request to copy updated PDE Python coding standards and implement them"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "cb4c27211d52bf397201e42cea8f2c16e803f51f593f69ea5773ee6d060f16c6",
+        "reason": "Adopt the updated local PDE Python standards and centralized QA with an explicit incremental scope; preserve API behavior, domain identity and historical scientific evidence.",
+        "reference": "2026-12-05 user request to copy updated PDE Python coding standards and implement them"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "e603e7bf6995ec69649d4bebeca194fe46ca77e013775c951ed25b9d14e86f44",
+        "reason": "Adopt the updated local PDE Python standards and centralized QA with an explicit incremental scope; preserve API behavior, domain identity and historical scientific evidence.",
+        "reference": "2026-12-05 user request to copy updated PDE Python coding standards and implement them"
       }
     ],
     "evidence_storage": "local"
+  },
+  "python_qa": {
+    "version": 1,
+    "python": ".venv-python-build/bin/python",
+    "tools": [
+      {
+        "name": "ruff",
+        "enabled": true,
+        "reason": "PYS-R1 reviewed incremental Python standards adoption",
+        "command": [
+          "{python}",
+          "-I",
+          "-m",
+          "ruff",
+          "check",
+          "--no-cache",
+          "--config",
+          "python/pyproject.toml",
+          "python/src/oscar",
+          "python/examples",
+          "tools/python"
+        ],
+        "version": [
+          "{python}",
+          "-I",
+          "-m",
+          "ruff",
+          "--version"
+        ],
+        "scope": [
+          "python/src/oscar",
+          "python/examples",
+          "tools/python"
+        ],
+        "configs": [
+          "python/pyproject.toml"
+        ],
+        "timeout": 180
+      },
+      {
+        "name": "mypy",
+        "enabled": true,
+        "reason": "PYS-R1 reviewed incremental Python standards adoption",
+        "command": [
+          "{python}",
+          "-I",
+          "-m",
+          "mypy",
+          "--config-file",
+          "python/pyproject.toml",
+          "--cache-dir=/dev/null",
+          "python/src/oscar",
+          "python/examples",
+          "tools/python"
+        ],
+        "version": [
+          "{python}",
+          "-I",
+          "-m",
+          "mypy",
+          "--version"
+        ],
+        "scope": [
+          "python/src/oscar",
+          "python/examples",
+          "tools/python"
+        ],
+        "configs": [
+          "python/pyproject.toml"
+        ],
+        "timeout": 180
+      },
+      {
+        "name": "black",
+        "enabled": true,
+        "reason": "PYS-R1 reviewed incremental Python standards adoption",
+        "command": [
+          "{python}",
+          "-I",
+          "-m",
+          "black",
+          "--config",
+          "python/pyproject.toml",
+          "--check",
+          "python/src/oscar",
+          "python/tests",
+          "python/examples",
+          "python/benchmarks"
+        ],
+        "version": [
+          "{python}",
+          "-I",
+          "-m",
+          "black",
+          "--version"
+        ],
+        "scope": [
+          "python/src/oscar",
+          "python/tests",
+          "python/examples",
+          "python/benchmarks"
+        ],
+        "configs": [
+          "python/pyproject.toml"
+        ],
+        "timeout": 180
+      },
+      {
+        "name": "black-tools",
+        "enabled": true,
+        "reason": "PYS-R1 reviewed incremental Python standards adoption",
+        "command": [
+          "{python}",
+          "-I",
+          "-m",
+          "black",
+          "--check",
+          "tools/python",
+          "tools/quality/test_python_standards.py"
+        ],
+        "version": [
+          "{python}",
+          "-I",
+          "-m",
+          "black",
+          "--version"
+        ],
+        "scope": [
+          "tools/python",
+          "tools/quality/test_python_standards.py"
+        ],
+        "configs": [],
+        "timeout": 180
+      },
+      {
+        "name": "ruff-engine",
+        "enabled": true,
+        "reason": "PYS-R1 reviewed incremental Python standards adoption",
+        "command": [
+          "{python}",
+          "-I",
+          "-m",
+          "ruff",
+          "check",
+          "--no-cache",
+          "--config",
+          "tools/dev-scripts/qa/pyproject.toml",
+          "tools/dev-scripts/qa",
+          "tools/quality/test_python_standards.py"
+        ],
+        "version": [
+          "{python}",
+          "-I",
+          "-m",
+          "ruff",
+          "--version"
+        ],
+        "scope": [
+          "tools/dev-scripts/qa",
+          "tools/quality/test_python_standards.py"
+        ],
+        "configs": [
+          "tools/dev-scripts/qa/pyproject.toml"
+        ],
+        "timeout": 180
+      },
+      {
+        "name": "mypy-engine",
+        "enabled": true,
+        "reason": "PYS-R1 reviewed incremental Python standards adoption",
+        "command": [
+          "{python}",
+          "-I",
+          "-m",
+          "mypy",
+          "--config-file",
+          "tools/dev-scripts/qa/pyproject.toml",
+          "--cache-dir=/dev/null",
+          "tools/dev-scripts/qa",
+          "tools/quality/test_python_standards.py"
+        ],
+        "version": [
+          "{python}",
+          "-I",
+          "-m",
+          "mypy",
+          "--version"
+        ],
+        "scope": [
+          "tools/dev-scripts/qa",
+          "tools/quality/test_python_standards.py"
+        ],
+        "configs": [
+          "tools/dev-scripts/qa/pyproject.toml"
+        ],
+        "timeout": 180
+      }
+    ]
   }
 }

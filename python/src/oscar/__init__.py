@@ -7,24 +7,21 @@ from .exceptions import (
     DecodeError,
     EncodeError,
     FileOperationError,
+    JavaRuntimeError,
     OscarError,
     OscarRuntimeError,
-    JavaRuntimeError,
 )
 from .types import ConfigType
 
+# Public ordering and compatibility exports are deliberate; retain paired layout.
+# fmt: off
 __all__ = [
-    "OscarCodec",
-    "ConfigType",
-    "encode",
-    "decode",
-    "encode_file",
-    "decode_file",
-    "OscarError",
-    "ConfigurationError",
-    "EncodeError",
-    "DecodeError",
-    "JavaRuntimeError",
-    "OscarRuntimeError",
+    "OscarCodec", "ConfigType",
+    "encode", "decode",
+    "encode_file", "decode_file",
+    "OscarError", "ConfigurationError",
+    "EncodeError", "DecodeError",
+    "JavaRuntimeError", "OscarRuntimeError",
     "FileOperationError",
 ]
+# fmt: on

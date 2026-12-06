@@ -5,13 +5,13 @@
 from __future__ import annotations
 
 import argparse
-from enum import Enum
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import venv
+from enum import Enum
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -67,6 +67,7 @@ def validate(
         subprocess.run(
             [
                 sys.executable,
+                "-I",
                 "-m",
                 "pip",
                 "download",
@@ -92,6 +93,7 @@ def validate(
         subprocess.run(
             [
                 str(python),
+                "-I",
                 "-m",
                 "pip",
                 "install",
@@ -138,7 +140,10 @@ def validate(
             env=environment,
         )
         subprocess.run(
-            [str(python), "-m", "pip", "check"], check=True, cwd=work, env=environment
+            [str(python), "-I", "-m", "pip", "check"],
+            check=True,
+            cwd=work,
+            env=environment,
         )
         if category is TestCategory.ALL:
             examples = ROOT / "python/examples"

@@ -174,3 +174,14 @@ serialize shared engine operations and preserve JVM ownership. Never shut down o
 restart a host JVM. Use install.sh --python --development for local binary-only
 dependencies; the full --development profile includes those tools. Ordinary Maven
 builds remain Python-independent.
+
+## Python standards and software QA
+
+Apply the copied skills/coding-style/references/python.md (PY-STYLE-01..13) and
+skills/build-validation/references/python-qa.md. Run bash tools/sw-qa.sh before
+accepting Python changes. Missing enabled tools block; failures fail; SKIPPED is
+not PASS. Extend reviewed scope for materially changed owners. Use the existing
+strong domain owner and precise class/instance types, meaningful private/test
+documentation and ClassVar state. Preserve runtime and installed API contracts.
+The declared incremental scope and private JPype exception are documented in
+docs/development/python/standards.md. No bypass is authorized.

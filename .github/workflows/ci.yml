@@ -58,9 +58,7 @@ jobs:
           ./install.sh --python --development
       - name: Check Python style and strong types
         run: |
-          .venv-python-build/bin/python -m black --config python/pyproject.toml --check python/src/oscar python/tests python/examples python/benchmarks
-          .venv-python-build/bin/python -m black --check tools/python
-          .venv-python-build/bin/python -m mypy --config-file python/pyproject.toml python/src/oscar
+          bash tools/sw-qa.sh
       - name: Build complete wheel candidate once
         run: .venv-python-build/bin/python tools/python/build_wheel.py
       - uses: actions/upload-artifact@v6
@@ -124,6 +122,7 @@ jobs:
         if: runner.os != 'Windows'
         shell: bash
         run: |
+          ./install.sh --python --development
           tools/setup-formatter.sh
           tools/run-all.sh
           python3 -m unittest discover -s tools/git -p 'test_*.py'

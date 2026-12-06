@@ -7,8 +7,8 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python/benchmarks"))
@@ -46,10 +46,10 @@ def check(directory: Path) -> None:
                 samples = batch["samples_seconds"]
                 assert len(samples) == count
                 assert all(math.isfinite(value) and value > 0 for value in samples)
-                for metric, expected in summary(
+                for metric, expected_metric in summary(
                     samples, batch["total_seconds"]
                 ).items():
-                    assert math.isclose(batch[metric], expected, rel_tol=1e-12)
+                    assert math.isclose(batch[metric], expected_metric, rel_tol=1e-12)
     for index in range(1, 4):
         cold = json.loads((directory / f"subprocess-cold-{index}.json").read_text())
         assert cold["fixture"] == fixture

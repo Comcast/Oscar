@@ -32,9 +32,39 @@ target-version = ["py310"]
 [tool.mypy]
 python_version = "3.10"
 strict = true
+disallow_any_explicit = true
+mypy_path = ["$MYPY_CONFIG_FILE_DIR/src", "$MYPY_CONFIG_FILE_DIR/examples", "$MYPY_CONFIG_FILE_DIR/benchmarks"]
 files = ["src/oscar"]
 
 # JPype exposes dynamic Java classes. Keep that untyped boundary inside runtime.py.
 [[tool.mypy.overrides]]
 module = ["jpype", "jpype.*"]
 ignore_missing_imports = true
+
+# Only private generated Java handles/reflection use Any. Public signatures and
+# all other modules retain strict checking and reject explicit Any.
+[[tool.mypy.overrides]]
+module = ["oscar.runtime"]
+disallow_any_explicit = false
+
+# The unchanged comparison harness intentionally supports the historical subprocess
+# API as well as JPype. Preserve that historical source and its typed summary
+# interface; its legacy implementation diagnostics remain outside PYS-R1 scope.
+[[tool.mypy.overrides]]
+module = ["compare"]
+follow_imports = "silent"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "ANN", "D100", "D101", "D102", "D103", "D105", "D107"]
+
+[tool.ruff.lint.per-file-ignores]
+# Runtime-generated Java classes cannot express their reflection API statically.
+# This exception covers only private bridge handles; public returns use object.
+"**/oscar/runtime.py" = ["ANN401"]
+# The maintained verifier intentionally imports the unchanged archived harness
+# after adding its repository-local directory to sys.path.
+"**/tools/python/check_benchmarks.py" = ["E402"]

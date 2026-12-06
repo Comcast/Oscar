@@ -55,12 +55,12 @@
   },
   "scope": "Generic standards only; OSCAR overrides and protocol skills remain owners. ARC tools retain original NOASSERTION notices; excluded from Python wheels.",
   "local_files": {
-    "skills/coding-style/SKILL.md": "cad3b99e21408ccd67242c6a7c7bf42283d4572442358d606e87941b53d7be0f",
+    "skills/coding-style/SKILL.md": "d988dc2cbd282a8d0c2a89eeb1d78ca642b529142634673861569d95011e41c2",
     "skills/coding-style/references/enumerations.md": "798eb929201d9c65b9d84f95af69a03487c385273547eca1f333958eac0e17cb",
     "skills/coding-style/references/procedure.md": "cf39472a17cf696df27351d1bb8a3805e4c9b9d109bcee7abac57c9db4862a66",
     "skills/coding-style/references/language-examples.md": "8b83dbdf819c630e952dee3920fa06836b39dce358cb70f09744949e38d5892d",
     "skills/coding-style/references/domain-limits.md": "fc4a3711dd373f782fda79599a294e8227a6eb74cd4711f938eaa7bb000e638d",
-    "skills/coding-style/references/contracts-and-domain-types.md": "a70dde7745756c55396e0bef5f2a6de902f28ebfedb81c331a090cc0be597605",
+    "skills/coding-style/references/contracts-and-domain-types.md": "3fcdd69f561804b4e9b159b94d98d664d5b31701f277146adfbf87e631e85865",
     "skills/development-workflow/SKILL.md": "8acae5b3522b5ffb5c4fbd9caa9c83df60aa9e18b47f711bb75891490d1b87c4",
     "skills/development-workflow/references/procedure.md": "a46397fa3651a40b2172321ed809bddcffca5c5b7c9bad8e03caae50d8993318",
     "skills/development-workflow/references/checklist-traceability.md": "093ccd9e115587122ba2abfad4051e5eff73806bc8188c4e6815907c7e89c646",
@@ -71,7 +71,7 @@
     "skills/api-contracts/SKILL.md": "e7b6499c87d3a74ab27d76b8c214eea0a057147488519b4391b06ddd44566817",
     "skills/api-contracts/references/procedure.md": "a0b45b368ad75684caa2c13a648fbdc5eecdb98c81b913be905065000b2a086d",
     "skills/api-contracts/references/saved-data-and-bindings.md": "637c20265ebefb61b061e2bc4292c9ba4844a286bbc7a5dc6e66f3d923a59298",
-    "skills/build-validation/SKILL.md": "2e7493f828a8f8c6d65e34e0c1f6961c0d8f9922e40c534064e3115d379aca94",
+    "skills/build-validation/SKILL.md": "5da795758af9714541e34cd5c32ccfaac6eb71fc715132de9993d8a145d6b8c0",
     "skills/build-validation/references/procedure.md": "b034d85b9389078c51f954fc9114feaa4a640128b532e5a267d3d7c114c208ff",
     "skills/build-validation/references/parallelism-and-cache-evidence.md": "26e9552b5e6d3cfb2170769d41fdd6d92d6f4e6f0107484ea62cacfb8a0be48e",
     "skills/git-workflow/SKILL.md": "7bad3aeb37b6b07b325d684ed05b512c6d8cde7e91e7967eb181c8696e4e121f",
@@ -112,7 +112,16 @@
     "tools/dev-scripts/arc/model.py": "60e76b75ddd4c5d55ec5a6ea0edd4999f5f4c33c9534ab0c95f8fc305b71e4bb",
     "tools/dev-scripts/arc/validation.py": "2e2ef9c762e3747d3173249a5ad1e1d1e2dfdc403339adb5b3f12a36a70efb3d",
     "tools/dev-scripts/arc/arc.py": "7570ede46767cfb15d4cae0ad231a21f7c43be2e12b9fb07587e4d9a8058bff6",
-    "tools/dev-scripts/environment/project_environment.py": "031fc650d18b2705254fa607663196d1508a96ae8feed5526f39277eacfce8ae"
+    "tools/dev-scripts/environment/project_environment.py": "031fc650d18b2705254fa607663196d1508a96ae8feed5526f39277eacfce8ae",
+    "skills/coding-style/references/python.md": "652ee78c7bcda18318147f09a841280705dc5c216f0278381294a3ab7efb934e",
+    "skills/build-validation/references/python-qa.md": "65fc195d0a941ef644526d6b8000b3c68122e02f3a7bf0d7aadd09a203ddb098",
+    "tools/dev-scripts/qa/runner.py": "b6e37a00458f3c3cbfb24cb85c1c55d2ab929c82912a14a9b6bcc8d822eed4eb",
+    "tools/dev-scripts/qa/contracts.py": "1fd5b90a62323979c9fe5a1765bd5209f2666b8170c5e26bc3793f555c6b7286",
+    "tools/dev-scripts/qa/components.py": "a2beede4bbb15affdf94ce6134fb862818cc364351b2c7cb6bef6b94645cd22e",
+    "tools/dev-scripts/qa/git_candidate.py": "a511de719fd2a64d32d611992d7e9b92a1e2d29506cdcc970519028553ddf0b2",
+    "skills/python-coding-style/SKILL.md": "620a07d58dbb5900813c75bc2941b9e1042373931dd6ae1a6da35c0fa370cb08",
+    "skills/coding-style/references/common-engineering.md": "9d406f545c1a9cc7e762b392f9913e0752805c918580564c644009323cb0e9a9",
+    "tools/dev-scripts/qa/pyproject.toml": "fef9d3e5136e8fa28cc7cc49d66763dee97a733fa1d637bd59c3ace3872a4698"
   },
   "adaptations": "Copied contents; only repository-local navigation/helper references adapted. Python-specific sections copied into separate python-coding-style skill. Original source hashes retained.",
   "permission": "User explicitly instructed local copying of required PDE standards on 2026-12-04; original notices retained; no publication authorized.",
@@ -134,5 +143,32 @@
   "evidence_policy": {
     "storage": "local",
     "reason": "2026-12-04 explicit user direction: ignore generated .arc state, retain a short README and tracked skills/canonical documents, and remove generated records from the remote branch."
-  }
+  },
+  "updates": [
+    {
+      "revision": "2c3c056a4bc2300681e9f5c5a13f98489e1bf036",
+      "scope": "2026-12-05 copied Python standards/QA and complete execution/Git-adapter closure; OSCAR local paths and policies retained",
+      "files": {
+        "skills/coding-style/references/python.md": "e297874e202e7657f6e63bad4ea0df1214fd4ab89483fdcc64602073c5a4075b",
+        "skills/build-validation/references/python-qa.md": "19740ddf9a6a666f2e63cdeadbd56f07b57b45a02970c0345a35004074c82d21",
+        "dev-scripts/qa/runner.py": "b6e37a00458f3c3cbfb24cb85c1c55d2ab929c82912a14a9b6bcc8d822eed4eb",
+        "dev-scripts/qa/contracts.py": "1fd5b90a62323979c9fe5a1765bd5209f2666b8170c5e26bc3793f555c6b7286",
+        "dev-scripts/qa/components.py": "a2beede4bbb15affdf94ce6134fb862818cc364351b2c7cb6bef6b94645cd22e",
+        "dev-scripts/qa/git_candidate.py": "a511de719fd2a64d32d611992d7e9b92a1e2d29506cdcc970519028553ddf0b2",
+        "skills/coding-style/SKILL.md": "a31006aee471b002c44c0d1436b20bb5b9d3c7235884995687812ed0dec7ad1e",
+        "skills/build-validation/SKILL.md": "7dcd81178c0c4aec0c04243733e1f35cd195b4eeabe0eaece9ef966519bf7f09"
+      }
+    },
+    {
+      "revision": "2c3c056a4bc2300681e9f5c5a13f98489e1bf036",
+      "worktree": true,
+      "scope": "2026-12-05 reviewed local semantic-return additions matching user clarifications; source bytes identified independently of committed HEAD",
+      "files": {
+        "skills/coding-style/references/python.md": "9135f9dbdf042e4be6f11da4f8b2228de08e0040ee57a8d9d1449da958633407",
+        "skills/coding-style/references/contracts-and-domain-types.md": "4f38eecc0f051c98bfb3992e33fca42375b969380a9433689169a6319c080fa1",
+        "skills/coding-style/references/common-engineering.md": "ee2ca76d244802a6aa9df9b04611d57b4fd43dcf2cbcf1a81ec1a4e6b395e228",
+        "skills/coding-style/SKILL.md": "a77008a0b73a67707379870ed4f6c100b4577d8618dfd321e4c394c7e847901c"
+      }
+    }
+  ]
 }

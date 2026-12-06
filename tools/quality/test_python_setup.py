@@ -22,6 +22,7 @@ SPEC.loader.exec_module(MODULE)
 
 class PythonSetupTest(unittest.TestCase):
     def _root(self, temporary: str) -> Path:
+        """Create an isolated physical checkout containing the owned dependency pins."""
         root = Path(temporary).resolve()
         (root / "python").mkdir()
         for name in ("runtime-requirements.txt", "build-requirements.txt"):
@@ -52,6 +53,7 @@ class PythonSetupTest(unittest.TestCase):
     def test_development_installs_runtime_and_build_pins_using_only_wheels(
         self,
     ) -> None:
+        """Provision only owned binary pins, isolating pip from inherited Python paths."""
         with tempfile.TemporaryDirectory() as temporary:
             root = self._root(temporary)
             with patch.object(MODULE.venv, "EnvBuilder") as builder, patch.object(
@@ -63,6 +65,8 @@ class PythonSetupTest(unittest.TestCase):
             builder.return_value.create.assert_called_once_with(
                 root / ".venv-python-build"
             )
+            for process_call in run.call_args_list:
+                self.assertIn("-I", process_call.args[0])
             command = run.call_args_list[0].args[0]
             self.assertIn("--only-binary=:all:", command)
             self.assertIn(str(root / "python/runtime-requirements.txt"), command)

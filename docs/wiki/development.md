@@ -319,7 +319,9 @@ PDE skills and explicit staged-adoption limits before each functional change.
 ## Optional Python development dependencies
 
 `./install.sh --development` includes JPype1, its packaging dependency and the
-pinned wheel/style tools in `.venv-python-build`. Python dependencies use prebuilt
+pinned wheel/style tools in `.venv-python-build`, including Ruff, Black and strict
+mypy. Run `bash tools/sw-qa.sh` for the shared local/CI Python policy; see the
+[standards and adoption scope](../development/python/standards.md). Python dependencies use prebuilt
 wheels (`--only-binary=:all:`); incompatible hosts fail instead of compiling native
 code. Existing Java/Maven builds remain independent of Python. The full development
 installer retains its existing Linux host-tool setup and associated privileges,

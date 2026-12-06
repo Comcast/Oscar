@@ -58,6 +58,12 @@ python3 -m unittest discover -s tools/git -p 'test_*.py'
 python3 -m unittest discover -s tools/release -p 'test_*.py'
 [[ -z "$(git status --porcelain)" ]] || die 'Checks changed files; review and commit before retrying.'
 [[ "$(git symbolic-ref --quiet --short HEAD)" == "$BRANCH" && "$(git rev-parse HEAD)" == "$LOCAL_OID" ]] || die 'Checkout changed during checks; retry.'
+if [[ -f .foundation.json ]]; then
+  VALIDATED_TREE="$(python3 -B tools/dev-scripts/qa/git_candidate.py push)"
+  [[ "$VALIDATED_TREE" == "$(git rev-parse HEAD^{tree})" && "$(git rev-parse HEAD)" == "$LOCAL_OID" ]] || die 'Outgoing tree changed during QA.'
+fi
+[[ -z "$(git status --porcelain)" ]] || die 'Checkout changed during QA.'
+[[ "$(git symbolic-ref --quiet --short HEAD)" == "$BRANCH" && "$(git rev-parse HEAD)" == "$LOCAL_OID" ]] || die 'Branch changed during QA.'
 echo "[git-push] Checks passed; pushing only $BRANCH..."
 git push --no-follow-tags --recurse-submodules=no origin "$REF:$REF"
 echo '[git-push] Complete.'

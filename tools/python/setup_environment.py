@@ -5,14 +5,14 @@
 from __future__ import annotations
 
 import argparse
-from enum import Enum
 import json
 import os
-from pathlib import Path
 import platform
 import subprocess
 import sys
 import venv
+from enum import Enum
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -117,6 +117,7 @@ def setup(
     if missing:
         command = [
             str(python),
+            "-I",
             "-m",
             "pip",
             "install",
@@ -131,7 +132,7 @@ def setup(
             command.extend(["--requirement", str(requirement)])
         subprocess.run(command, check=True, cwd=root)
     subprocess.run(
-        [str(python), "-m", "pip", "check", "--disable-pip-version-check"],
+        [str(python), "-I", "-m", "pip", "check", "--disable-pip-version-check"],
         check=True,
         cwd=root,
     )

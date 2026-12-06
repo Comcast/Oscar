@@ -26,3 +26,10 @@ retroactive whole-repository licensing audit.
   dependency carries Apache-2.0/BSD-2-Clause licensing. They are installed as
   separate binary wheels with their own notices, not copied into OSCAR's wheel.
   Acceptance pins and binary-only installation are documented in docs/user/python.md.
+
+- PDE Python standards/QA refresh, revision
+  2c3c056a4bc2300681e9f5c5a13f98489e1bf036, copied at the user's direction on
+  2026-12-05. QA engine files under tools/dev-scripts/qa retain SPDX NOASSERTION
+  and are excluded from wheels. Provenance records exact source and adapted hashes.
+  Ruff 0.11.13 is a separate development-only tool with its upstream MIT notice;
+  it is not bundled into the OSCAR runtime wheel.

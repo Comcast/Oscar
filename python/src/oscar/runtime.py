@@ -4,27 +4,44 @@
 from __future__ import annotations
 
 import atexit
-from contextlib import contextmanager
-from dataclasses import dataclass
-from enum import Enum
 import hashlib
 import importlib.metadata
 import importlib.resources
 import os
-from pathlib import Path
 import platform
 import shutil
 import struct
 import sys
 import tempfile
-from threading import RLock, current_thread, main_thread
-from typing import Any, Callable, Iterator
 import zipfile
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+from threading import RLock, current_thread, main_thread
+from typing import Any, ClassVar, Final
 
 import jpype
 
 from .exceptions import ConfigurationError, DecodeError, EncodeError, JavaRuntimeError, OscarError
-from .types import ConfigType, ErrorCategory
+from .types import (
+    ConfigType,
+    ConfigurationText,
+    ConfigurationTypeEntry,
+    ConfigurationTypeManifest,
+    ConfigurationWireName,
+    CpuArchitectures,
+    EncodedConfiguration,
+    EngineJarOrigins,
+    EngineJarPath,
+    ErrorCategory,
+    JavaClassHandle,
+    JavaConfigurationCode,
+    JvmAttachmentMethods,
+    JvmReadiness,
+)
+from .types import CpuArchitecture as CpuArchitecture
+from .types import JvmState as JvmState
 
 # Adapter allocation policies, preserved from the accepted subprocess implementation.
 MAX_PAYLOAD_BYTES = 4 * 1024 * 1024
@@ -38,16 +55,51 @@ _FACADE = "com.comcast.oscar.python.EmbeddedCodec"
 _TYPE_CLASS = "com.comcast.oscar.python.ConfigurationType"
 
 
-class CpuArchitecture(Enum):
-    """Reviewed native 64-bit JVM architectures; independent of Python's OS host name."""
+# Supported process ABI: matching 64-bit Python and JVM pointers.
+_SUPPORTED_POINTER_BYTES: Final = 8
+# Existing adapter inspection budgets; these are not format maxima.
+_NATIVE_HEADER_READ_BYTES: Final = 4096
+_MAX_PE_HEADER_OFFSET_BYTES: Final = 1024 * 1024
+# Native container signatures and field dimensions, measured in bytes.
+_ELF_MAGIC: Final = b"\x7fELF"
+_ELF_CLASS_INDEX: Final = 4
+_ELF_CLASS_64: Final = 2
+_ELF_DATA_ENCODING_INDEX: Final = 5
+_ELF_DATA_LITTLE_ENDIAN: Final = 1
+_ELF_DATA_BIG_ENDIAN: Final = 2
+_ELF_MACHINE_OFFSET_BYTES: Final = 18
+_PE_DOS_MAGIC: Final = b"MZ"
+_PE_SIGNATURE: Final = b"PE\x00\x00"
+_PE_HEADER_POINTER_OFFSET_BYTES: Final = 0x3C
+_PE_SIGNATURE_AND_MACHINE_BYTES: Final = 6
+_PE_MACHINE_OFFSET_BYTES: Final = 4
+_MACHO_64_MAGIC_LITTLE_ENDIAN: Final = b"\xcf\xfa\xed\xfe"
+_MACHO_64_MAGIC_BIG_ENDIAN: Final = b"\xfe\xed\xfa\xcf"
 
-    X64 = "x86_64"
-    ARM64 = "aarch64"
+# Apple's mach-o/fat.h defines FAT_MAGIC/FAT_CIGAM and their 64-bit variants:
+# https://github.com/apple-oss-distributions/cctools/blob/main/include/mach-o/fat.h
+# FAT_CIGAM is the byte-swapped spelling; the entry layout width is independent
+# of the CPU bit width stored in each architecture record.
+_MACHO_FAT_MAGIC: Final = b"\xca\xfe\xba\xbe"
+_MACHO_FAT_CIGAM: Final = b"\xbe\xba\xfe\xca"
+_MACHO_FAT_MAGIC_64: Final = b"\xca\xfe\xba\xbf"
+_MACHO_FAT_CIGAM_64: Final = b"\xbf\xba\xfe\xca"
+_MACHO_FAT_ARCH_BYTES: Final = 20  # fat_arch: five 32-bit fields.
+_MACHO_FAT_ARCH_64_BYTES: Final = 32  # fat_arch_64: two 64-bit and four 32-bit fields.
+_MACHO_FAT_HEADER_BYTES: Final = 8  # magic and nfat_arch, each 32 bits.
+_MACHO_THIN_CPU_TYPE_OFFSET_BYTES: Final = 4  # cpu_type in mach_header_64.
+_MACHO_FAT_COUNT_OFFSET_BYTES: Final = 4  # nfat_arch in fat_header.
+# Existing adapter admission cap, not a Mach-O specification maximum.
+_MAX_MACHO_ARCHITECTURES: Final = 32
+_ELF_ARCHITECTURES: Final = {62: CpuArchitecture.X64, 183: CpuArchitecture.ARM64}
+_PE_ARCHITECTURES: Final = {0x8664: CpuArchitecture.X64, 0xAA64: CpuArchitecture.ARM64}
+_MACHO_ARCHITECTURES: Final = {0x01000007: CpuArchitecture.X64, 0x0100000C: CpuArchitecture.ARM64}
 
 
 def _python_architecture() -> CpuArchitecture:
+    """Identify the current 64-bit interpreter ABI, including Windows emulation."""
     machine = platform.machine().lower()
-    if struct.calcsize("P") != 8:
+    if struct.calcsize("P") != _SUPPORTED_POINTER_BYTES:
         raise JavaRuntimeError("OSCAR requires matching 64-bit Python and Java")
     if sys.platform == "win32":
         # Windows ARM hosts can report the host CPU for an emulated x64 Python.
@@ -63,50 +115,77 @@ def _python_architecture() -> CpuArchitecture:
     raise JavaRuntimeError("Python architecture is outside the reviewed x64/ARM64 targets")
 
 
-def _library_architectures(path: Path) -> set[CpuArchitecture]:
-    # Inspect native container headers before loading code. CPU IDs come from ELF e_machine,
-    # PE COFF Machine and Mach-O cpu_type; this is JVM discovery, not configuration parsing.
+def _library_architectures(path: Path) -> CpuArchitectures:
+    """Read bounded ELF, PE or Mach-O headers without loading native code."""
+    # CPU IDs come from ELF e_machine, PE COFF Machine and Mach-O cpu_type.
+    # This is JVM discovery, not configuration parsing.
     try:
         with path.open("rb") as stream:
-            header = stream.read(4096)
-            codes = []
-            cpu_ids = {}
-            if header[:4] == b"\x7fELF" and header[4] == 2:
-                endian = "<" if header[5] == 1 else ">" if header[5] == 2 else ""
-                if not endian:
+            header = stream.read(_NATIVE_HEADER_READ_BYTES)
+            cpu_codes: list[int] = []
+            architecture_by_cpu_id: dict[int, CpuArchitecture] = {}
+            if (
+                header[: len(_ELF_MAGIC)] == _ELF_MAGIC
+                and header[_ELF_CLASS_INDEX] == _ELF_CLASS_64
+            ):
+                if header[_ELF_DATA_ENCODING_INDEX] == _ELF_DATA_LITTLE_ENDIAN:
+                    endian = "<"
+                elif header[_ELF_DATA_ENCODING_INDEX] == _ELF_DATA_BIG_ENDIAN:
+                    endian = ">"
+                else:
                     raise ValueError()
-                cpu_ids = {62: CpuArchitecture.X64, 183: CpuArchitecture.ARM64}
-                codes.append(struct.unpack_from(endian + "H", header, 18)[0])
-            elif header[:2] == b"MZ":
-                offset = struct.unpack_from("<I", header, 0x3C)[0]
-                if not 0 < offset <= 1024 * 1024:
+                architecture_by_cpu_id = _ELF_ARCHITECTURES
+                cpu_codes.append(
+                    struct.unpack_from(endian + "H", header, _ELF_MACHINE_OFFSET_BYTES)[0]
+                )
+            elif header[: len(_PE_DOS_MAGIC)] == _PE_DOS_MAGIC:
+                offset = struct.unpack_from("<I", header, _PE_HEADER_POINTER_OFFSET_BYTES)[0]
+                if not 0 < offset <= _MAX_PE_HEADER_OFFSET_BYTES:
                     raise ValueError()
                 stream.seek(offset)
-                coff = stream.read(6)
-                if coff[:4] != b"PE\x00\x00":
+                coff = stream.read(_PE_SIGNATURE_AND_MACHINE_BYTES)
+                if coff[: len(_PE_SIGNATURE)] != _PE_SIGNATURE:
                     raise ValueError()
-                cpu_ids = {0x8664: CpuArchitecture.X64, 0xAA64: CpuArchitecture.ARM64}
-                codes.append(struct.unpack_from("<H", coff, 4)[0])
+                architecture_by_cpu_id = _PE_ARCHITECTURES
+                cpu_codes.append(struct.unpack_from("<H", coff, _PE_MACHINE_OFFSET_BYTES)[0])
             else:
-                cpu_ids = {0x01000007: CpuArchitecture.X64, 0x0100000C: CpuArchitecture.ARM64}
-                magic = header[:4]
-                if magic in (b"\xcf\xfa\xed\xfe", b"\xfe\xed\xfa\xcf"):
-                    endian = "<" if magic[0] == 0xCF else ">"
-                    codes.append(struct.unpack_from(endian + "I", header, 4)[0])
+                architecture_by_cpu_id = _MACHO_ARCHITECTURES
+                magic = header[: len(_MACHO_FAT_MAGIC)]
+                if magic in (_MACHO_64_MAGIC_LITTLE_ENDIAN, _MACHO_64_MAGIC_BIG_ENDIAN):
+                    endian = "<" if magic == _MACHO_64_MAGIC_LITTLE_ENDIAN else ">"
+                    cpu_codes.append(
+                        struct.unpack_from(endian + "I", header, _MACHO_THIN_CPU_TYPE_OFFSET_BYTES)[
+                            0
+                        ]
+                    )
                 elif magic in (
-                    b"\xca\xfe\xba\xbe",
-                    b"\xbe\xba\xfe\xca",
-                    b"\xca\xfe\xba\xbf",
-                    b"\xbf\xba\xfe\xca",
+                    _MACHO_FAT_MAGIC,
+                    _MACHO_FAT_CIGAM,
+                    _MACHO_FAT_MAGIC_64,
+                    _MACHO_FAT_CIGAM_64,
                 ):
-                    endian = ">" if magic[0] == 0xCA else "<"
-                    count = struct.unpack_from(endian + "I", header, 4)[0]
-                    if not 1 <= count <= 32:
+                    endian = ">" if magic in (_MACHO_FAT_MAGIC, _MACHO_FAT_MAGIC_64) else "<"
+                    count = struct.unpack_from(endian + "I", header, _MACHO_FAT_COUNT_OFFSET_BYTES)[
+                        0
+                    ]
+                    if not 1 <= count <= _MAX_MACHO_ARCHITECTURES:
                         raise ValueError()
-                    width = 32 if magic in (b"\xca\xfe\xba\xbf", b"\xbf\xba\xfe\xca") else 20
+                    architecture_entry_bytes = (
+                        _MACHO_FAT_ARCH_64_BYTES
+                        if magic in (_MACHO_FAT_MAGIC_64, _MACHO_FAT_CIGAM_64)
+                        else _MACHO_FAT_ARCH_BYTES
+                    )
                     for index in range(count):
-                        codes.append(struct.unpack_from(endian + "I", header, 8 + index * width)[0])
-            architectures = {cpu_ids[code] for code in codes if code in cpu_ids}
+                        cpu_codes.append(
+                            struct.unpack_from(
+                                endian + "I",
+                                header,
+                                _MACHO_FAT_HEADER_BYTES + index * architecture_entry_bytes,
+                            )[0]
+                        )
+            architectures = {
+                architecture_by_cpu_id[code] for code in cpu_codes if code in architecture_by_cpu_id
+            }
             if not architectures:
                 raise ValueError()
             return architectures
@@ -185,17 +264,9 @@ class RuntimeOptions:
 
 
 def _cleanup_cache(owner_pid: int, directory: Path) -> None:
+    """Remove the process-owned cache only in its creating interpreter."""
     if os.getpid() == owner_pid:
         shutil.rmtree(directory, ignore_errors=True)
-
-
-class JvmState(Enum):
-    """Closed process lifecycle; failed/shut-down JVMs are never restarted."""
-
-    NEW = "new"
-    INITIALIZING = "initializing"
-    READY = "ready"
-    FAILED = "failed"
 
 
 class JavaRuntime:
@@ -205,20 +276,25 @@ class JavaRuntime:
     inherited lock or entering JNI. Use multiprocessing spawn for independent JVMs.
     Required Java classes and identity are checked once; host reconfiguration while
     operations run is unsupported. No hard timeout or cancellation is available.
+    Private Java handles are present but None before startup. READY requires all
+    bridge/type/thread handles; FAILED forbids operations even after partial setup.
     """
 
-    _lock = RLock()
-    _pid: int | None = None
-    _state = JvmState.NEW
-    _bridge: Any = None
-    _failure_class: Any = None
-    _types: Any = None
-    _thread: Any = None
-    _attachment_methods: tuple[Callable[[], bool], Callable[[], None]] | None = None
-    _cache_directory: Path | None = None
+    _lock: ClassVar[RLock] = RLock()
+    _pid: ClassVar[int | None] = None
+    _state: ClassVar[JvmState] = JvmState.NEW
+    # JPype synthesizes Java classes and reflection objects at runtime. Any is
+    # confined to these private handles and private reflection helpers; public
+    # operations return checked Python scalars/domain types, never Java handles.
+    _bridge: ClassVar[Any] = None
+    _failure_class: ClassVar[Any] = None
+    _types: ClassVar[Any] = None
+    _thread: ClassVar[Any] = None
+    _attachment_methods: ClassVar[JvmAttachmentMethods | None] = None
+    _cache_directory: ClassVar[Path | None] = None
 
     @classmethod
-    def is_started(cls) -> bool:
+    def is_started(cls) -> JvmReadiness:
         """Report whether this process has a compatible accepted running JVM.
 
         Returns:
@@ -298,26 +374,36 @@ class JavaRuntime:
             raise JavaRuntimeError("Python and running Java architectures do not match")
 
     @classmethod
-    def resolve_class(cls, name: str) -> Any:
-        """Resolve a required Java class through JPype without exposing it publicly.
+    def resolve_class(cls, name: str) -> JavaClassHandle:
+        """Return an opaque Java class for compatibility with internal inspectors.
 
         Args:
-            name: Internal fully qualified class name, never configuration content.
+            name: Fully qualified Java class name; never a configuration value.
         Returns:
-            Internal JPype class handle; not part of OSCAR's exported Python API.
+            An opaque JPype handle. Codec callers use typed encode/decode methods.
         Raises:
-            JavaRuntimeError: Missing Java class/dependency or incompatible linkage.
-        Call only after JVM startup; class initialization is deferred.
+            JavaRuntimeError: The Java class or its linkage is unavailable.
+        This method does not start a JVM or publish a dynamic Python contract.
         """
         try:
-            return jpype.JClass(name, initialize=False)
+            return JavaClassHandle(jpype.JClass(name, initialize=False))
         except Exception:
             raise JavaRuntimeError(
                 "Required OSCAR Java classes/dependencies are missing or incompatible"
             ) from None
 
     @classmethod
+    def _resolve_class(cls, name: str) -> Any:
+        """Use the compatibility resolver inside the private generated-Java boundary.
+
+        Keeping this delegate preserves inspection/subclass overrides while Any
+        remains confined to private bridge code; public resolution is opaque.
+        """
+        return cls.resolve_class(name)
+
+    @classmethod
     def _initialize(cls, options: RuntimeOptions) -> None:
+        """Connect the engine and release a worker-created JNI thread attachment."""
         existing = bool(jpype.isJVMStarted())
         try:
             cls._connect(options, existing)
@@ -329,6 +415,12 @@ class JavaRuntime:
 
     @classmethod
     def _connect(cls, options: RuntimeOptions, existing: bool) -> None:
+        """Validate startup properties, engine provenance and typed engine manifests.
+
+        For K required classes and B total distinct JAR bytes, hashing is O(B + K)
+        with O(M + K) temporary memory for largest JAR size M. Java owns its class
+        loader buffers; Python retains only verified handles and scalar manifests.
+        """
         if not existing:
             if any(
                 os.environ.get(name)
@@ -406,7 +498,7 @@ class JavaRuntime:
             "org.apache.logging.log4j.core.LoggerContext",
         )
         for name in required:
-            handle = cls.resolve_class(name)
+            handle = cls._resolve_class(name)
             try:
                 for location in cls._origin_jars(handle, name):
                     if location not in checked:
@@ -433,27 +525,28 @@ class JavaRuntime:
         )
         if package_version is not None and jar_version != package_version:
             raise JavaRuntimeError("OSCAR Python and Java engine versions differ")
-        facade = cls.resolve_class(_FACADE)
+        facade = cls._resolve_class(_FACADE)
         if int(facade.contractVersion()) != EMBEDDED_CONTRACT_VERSION:
             raise JavaRuntimeError("OSCAR embedded engine contract is incompatible")
-        cls._failure_class = cls.resolve_class(_FACADE + "$Failure")
+        cls._failure_class = cls._resolve_class(_FACADE + "$Failure")
         cls._bridge = facade()
-        cls._types = cls.resolve_class(_TYPE_CLASS)
+        cls._types = cls._resolve_class(_TYPE_CLASS)
         cls._thread = jpype.JClass("java.lang.Thread")
         # Cache the Python customizer functions: looking up a method on a Java
         # class can itself attach a thread, which would invalidate a later probe.
         cls._attachment_methods = (cls._thread.isAttached, cls._thread.detach)
-        manifest = {str(item.wireName()): int(item.code()) for item in cls._types.values()}
+        manifest = cls._configuration_manifest()
         if set(manifest) != {item.value for item in ConfigType}:
             raise JavaRuntimeError("Python and Java configuration editions differ")
 
     @classmethod
-    def _origin_jars(cls, handle: Any, name: str) -> set[Path]:
+    def _origin_jars(cls, handle: Any, name: str) -> EngineJarOrigins:
+        """Resolve every defining JAR through the required JPype reflection boundary."""
         source = handle.class_.getProtectionDomain().getCodeSource()
         location = source.getLocation() if source is not None else None
         paths = jpype.JClass("java.nio.file.Paths")
         if location is not None:
-            return {Path(str(paths.get(location.toURI()))).resolve()}
+            return {EngineJarPath(Path(str(paths.get(location.toURI()))).resolve())}
 
         # JPype uses its system class loader for non-ASCII classpaths and omits
         # CodeSource locations. Verify every defining-loader resource's complete
@@ -462,13 +555,15 @@ class JavaRuntime:
         if loader is None or str(loader.getClass().getName()) != "org.jpype.JPypeClassLoader":
             raise JavaRuntimeError("Cannot establish engine identity for this JVM class loader")
         resources = loader.getResources(name.replace(".", "/") + ".class")
-        origins: set[Path] = set()
+        origins: EngineJarOrigins = set()
         connection_type = jpype.JClass("java.net.JarURLConnection")
         while resources.hasMoreElements():
             connection = resources.nextElement().openConnection()
             if not isinstance(connection, connection_type):
                 raise JavaRuntimeError("OSCAR classes must come from the complete engine JAR")
-            origins.add(Path(str(paths.get(connection.getJarFileURL().toURI()))).resolve())
+            origins.add(
+                EngineJarPath(Path(str(paths.get(connection.getJarFileURL().toURI()))).resolve())
+            )
         if not origins:
             raise JavaRuntimeError("OSCAR engine class provenance is unavailable")
         return origins
@@ -476,6 +571,7 @@ class JavaRuntime:
     @classmethod
     @contextmanager
     def _operation(cls) -> Iterator[None]:
+        """Serialize engine calls and release only attachments acquired by this call."""
         cls.ensure_started()
         with cls._lock:
             methods = cls._attachment_methods
@@ -490,8 +586,23 @@ class JavaRuntime:
                 if not attached:
                     methods[1]()
 
+    @staticmethod
+    def _configuration_type_entry(java_constant: Any) -> ConfigurationTypeEntry:
+        """Convert one generated Java enum constant to a typed scalar association."""
+        return (
+            ConfigurationWireName(str(java_constant.wireName())),
+            JavaConfigurationCode(int(java_constant.code())),
+        )
+
     @classmethod
-    def configuration_types(cls) -> dict[str, int]:
+    def _configuration_manifest(cls) -> ConfigurationTypeManifest:
+        """Copy N Java associations into an owned manifest in O(N) time and space."""
+        return ConfigurationTypeManifest(
+            cls._configuration_type_entry(java_constant) for java_constant in cls._types.values()
+        )
+
+    @classmethod
+    def configuration_types(cls) -> ConfigurationTypeManifest:
         """Return an owned scalar manifest for integration checks against Java constants.
 
         Returns:
@@ -500,10 +611,12 @@ class JavaRuntime:
             JavaRuntimeError: The shared JVM cannot be initialized or validated.
         """
         with cls._operation():
-            return {str(item.wireName()): int(item.code()) for item in cls._types.values()}
+            return cls._configuration_manifest()
 
     @classmethod
-    def encode(cls, text: str, config_type: ConfigType | None, secret: str | None) -> bytes:
+    def encode(
+        cls, text: str, config_type: ConfigType | None, secret: str | None
+    ) -> EncodedConfiguration:
         """Call Java encoding through JPype and return independent immutable Python bytes.
 
         Args:
@@ -519,7 +632,7 @@ class JavaRuntime:
         with cls._operation():
             try:
                 selected = cls._types.valueOf(config_type.name) if config_type is not None else None
-                result = bytes(cls._bridge.encode(text, selected, secret))
+                result = EncodedConfiguration(bytes(cls._bridge.encode(text, selected, secret)))
                 del selected
                 return result
             except jpype.JException as error:
@@ -527,7 +640,7 @@ class JavaRuntime:
         raise failure from None
 
     @classmethod
-    def decode(cls, data: bytes, config_type: ConfigType) -> str:
+    def decode(cls, data: bytes, config_type: ConfigType) -> ConfigurationText:
         """Convert signed byte[] through JPype, invoke Java export and return native text.
 
         Args:
@@ -541,9 +654,11 @@ class JavaRuntime:
         """
         with cls._operation():
             try:
-                return str(
-                    cls._bridge.decode(
-                        jpype.JArray(jpype.JByte)(data), cls._types.valueOf(config_type.name)
+                return ConfigurationText(
+                    str(
+                        cls._bridge.decode(
+                            jpype.JArray(jpype.JByte)(data), cls._types.valueOf(config_type.name)
+                        )
                     )
                 )
             except jpype.JException as error:
@@ -552,6 +667,7 @@ class JavaRuntime:
 
     @classmethod
     def _translated_failure(cls, error: Any) -> OscarError:
+        """Map dynamic Java exceptions to fixed Python errors without retaining input."""
         if isinstance(error, cls._failure_class):
             try:
                 category = ErrorCategory(str(error.category().name()).lower())
