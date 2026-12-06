@@ -520,3 +520,38 @@ Tasks: [PYS-T1](../development/checklist.md#pys-t1).
   }
 ]
 ```
+
+## CIP-R1
+
+The push QA regression SHALL execute actual nonempty prerequisite suites before
+asserting that failed candidate QA prevents mutation of its disposable local remote.
+JVM cache startup transport SHALL accept an ASCII file URI preserving the exact
+Unicode filesystem path, alongside the existing native-path form. Both forms SHALL
+retain startup identity, private-directory checks, classpath provenance and cache
+isolation before engine class initialization. No startup properties SHALL be repaired
+after startup to hide incompatible configuration. All eight hosted platform checks
+SHALL pass before release assets publish; preserve failed tags and original evidence.
+
+Architecture: [CIP-A1](../architecture.md#cip-a1).
+Task: [CIP-T1](../development/checklist.md#cip-t1).
+
+```arc
+[
+  {
+    "id": "CIP-R1",
+    "kind": "requirements",
+    "anchor": "cip-r1",
+    "title": "Preserve startup cache identity and nonempty QA fixtures across hosted platforms",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "CIP-A1"
+    ],
+    "tasks": [
+      "CIP-T1"
+    ],
+    "acceptance": "Execute nonempty prerequisite fixtures, reject deliberately failing QA before local-remote mutation, preserve legacy path and ASCII URI startup cache transport with Unicode filesystem identity, and pass local plus all eight hosted platforms before release publication."
+  }
+]
+```

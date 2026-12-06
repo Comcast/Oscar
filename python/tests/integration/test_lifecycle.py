@@ -28,6 +28,10 @@ class LifecycleTest(unittest.TestCase):
     def test_compatible_application_owned_jvm_is_reused(self) -> None:
         self._worker("compatible")
 
+    def test_native_path_startup_remains_compatible(self) -> None:
+        """Retain the original filesystem-path startup form alongside file URIs."""
+        self._worker("compatible_native")
+
     def test_incompatible_application_owned_jvm_is_rejected(self) -> None:
         self._worker("incompatible")
 

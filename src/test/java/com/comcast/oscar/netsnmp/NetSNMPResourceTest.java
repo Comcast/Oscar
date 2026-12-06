@@ -13,6 +13,48 @@ import org.junit.jupiter.api.io.TempDir;
 
 class NetSNMPResourceTest {
   @Test
+  void startupCacheFileUriPreservesUnicodeAndLiteralPercent(@TempDir Path directory)
+      throws Exception {
+    Path cache = directory.resolve("cache ü space %25 #").resolve("oids.json");
+    String previous = System.getProperty("oscar.snmp.cache.path");
+    try {
+      String location = cache.toUri().toASCIIString();
+      assertTrue(location.chars().allMatch(character -> character < 128));
+      System.setProperty("oscar.snmp.cache.path", location);
+      assertEquals(cache, NetSNMP.DirectoryStructureNetSNMP.fNetSNMPJSON().toPath());
+      NetSNMP.initializeCache(NetSNMP.DirectoryStructureNetSNMP.fNetSNMPJSON());
+      assertTrue(Files.isRegularFile(cache));
+      System.setProperty("oscar.snmp.cache.path", cache.toString());
+      assertEquals(cache, NetSNMP.DirectoryStructureNetSNMP.fNetSNMPJSON().toPath());
+    } finally {
+      if (previous == null) {
+        System.clearProperty("oscar.snmp.cache.path");
+      } else {
+        System.setProperty("oscar.snmp.cache.path", previous);
+      }
+    }
+  }
+
+  @Test
+  void malformedCacheFileUrisCannotBecomeRelativePaths() {
+    String previous = System.getProperty("oscar.snmp.cache.path");
+    try {
+      for (String location :
+          new String[] {"file:relative", "file:///tmp/cache%XX", "file:///tmp/cache#fragment"}) {
+        System.setProperty("oscar.snmp.cache.path", location);
+        assertThrows(
+            IllegalArgumentException.class, NetSNMP.DirectoryStructureNetSNMP::fNetSNMPJSON);
+      }
+    } finally {
+      if (previous == null) {
+        System.clearProperty("oscar.snmp.cache.path");
+      } else {
+        System.setProperty("oscar.snmp.cache.path", previous);
+      }
+    }
+  }
+
+  @Test
   void trackedMapIsReadableAndContainsOnlyOidNamePairs() throws Exception {
     Path source = Path.of("res", Constants.DOTTED_TEXTUAL_NetSNMP_MAP_FILE);
     String json = Files.readString(source);

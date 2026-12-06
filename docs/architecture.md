@@ -1124,3 +1124,47 @@ Requirements: [PYS-R1](wiki/Requirements.md#pys-r1).
   }
 ]
 ```
+
+## CIP-A1
+
+The v3.8.2 tag run [47674722132](https://github.com/Comcast/Oscar/actions/runs/47674722132)
+failed Unix quality fixtures and Windows installed lifecycle validation. Reuse and
+extend the following existing owners; do not bypass tests or alter protocol code.
+
+| Owner | Disposition and responsibility |
+| --- | --- |
+| tools/quality/test_python_standards.py | Extend the disposable push fixture with real prerequisite suites; retain intentional failing QA and an untouched local remote. |
+| python/src/oscar/runtime.py | Extend cache startup transport using an ASCII percent-encoded file URI in oscar.snmp.cache.path; compare the exact startup property and decode through Java File/URI before filesystem policy checks. |
+| src/com/comcast/oscar/netsnmp/NetSNMP.java | Extend the existing cache file owner to accept file URIs alongside unchanged native-path overrides; use java.io.File(java.net.URI), without a second path parser. |
+| src/test/java/com/comcast/oscar/netsnmp/NetSNMPResourceTest.java | Extend independent Unicode/space/percent URI, invalid URI and legacy path assertions. |
+| python/tests/integration/lifecycle_worker.py | Extend fresh-process probes for both startup representations, unchanged cache bytes, classpath rejection and cleanup. |
+| python/tests/integration/test_lifecycle.py | Extend installed/source probe registration, retaining every previous mode. |
+| docs/user/python.md | Explain both compatible startup representations and lifetime/validation requirements. |
+
+JNI startup options use the platform encoding; JPype 1.7.1 forwards UTF-8 strings.
+Use ASCII URI transport to avoid Windows code-page reinterpretation, while retaining
+the caller's actual Unicode directory. Java File(URI) remains the filesystem decoder
+on both sides. Exact startup identity, private-directory checks and pre-class-load
+cache configuration remain mandatory. Legacy native paths remain accepted. The
+non-ASCII Windows native dependency-install limitation remains separate.
+
+Pinned evidence: [JPype startup](https://github.com/jpype-project/jpype/blob/v1.7.1/native/python/pyjp_module.cpp),
+[JNI options](https://docs.oracle.com/en/java/javase/21/docs/specs/jni/invocation.html).
+Requirements: [CIP-R1](wiki/Requirements.md#cip-r1).
+Task: [CIP-T1](development/checklist.md#cip-t1).
+
+```arc
+[
+  {
+    "id": "CIP-A1",
+    "kind": "architecture",
+    "anchor": "cip-a1",
+    "title": "Hosted QA fixture and Unicode JVM cache recovery",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "CIP-R1"
+    ]
+  }
+]
+```

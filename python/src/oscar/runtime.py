@@ -436,7 +436,9 @@ class JavaRuntime:
                 JAVA_MAXIMUM_HEAP,
                 "-Dfile.encoding=UTF-8",
                 "-D" + _EMBEDDED_PROPERTY + "=true",
-                "-D" + _CACHE_PROPERTY + "=" + str(directory / "oid-cache.json"),
+                # JNI options use the platform encoding. A file URI is ASCII
+                # even when the actual private directory contains Unicode.
+                "-D" + _CACHE_PROPERTY + "=" + (directory / "oid-cache.json").as_uri(),
                 jvmpath=str(options.jvm_path),
                 classpath=[str(options.jar_path)],
                 convertStrings=False,
@@ -452,16 +454,23 @@ class JavaRuntime:
             .getInputArguments()
         }
         cache_value = system.getProperty(_CACHE_PROPERTY)
-        cache = Path(str(cache_value)) if cache_value is not None else None
+        cache_location = str(cache_value) if cache_value is not None else None
         if (
             str(system.getProperty(_EMBEDDED_PROPERTY)) != "true"
-            or cache is None
+            or cache_location is None
             or "-D" + _EMBEDDED_PROPERTY + "=true" not in arguments
-            or "-D" + _CACHE_PROPERTY + "=" + str(cache) not in arguments
+            or "-D" + _CACHE_PROPERTY + "=" + cache_location not in arguments
         ):
             raise JavaRuntimeError(
                 "Existing JVM must opt in at startup: oscar.python.embedded=true and a private oscar.snmp.cache.path"
             )
+        if cache_location.startswith("file:"):
+            # Reuse the engine's java.io.File(URI) interpretation. Decode only
+            # after checking exact startup identity; never repair JVM properties.
+            cache_uri = jpype.JClass("java.net.URI")(cache_location)
+            cache = Path(str(jpype.JClass("java.io.File")(cache_uri).getPath()))
+        else:
+            cache = Path(cache_location)
         if (
             not cache.is_absolute()
             or cache.is_symlink()

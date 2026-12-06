@@ -214,6 +214,17 @@ JAR and dependencies from this wheel, and these JVM **startup arguments**:
 -Doscar.snmp.cache.path=/absolute/private-directory/oid-cache.json
 ```
 
+The cache property also accepts an ASCII file URI. Prefer this form for Unicode
+paths, especially on Windows, where JNI startup arguments use the native code
+page. Build the value with `Path(...).absolute().as_uri()` and pass it unchanged:
+
+```text
+-Doscar.snmp.cache.path=file:///C:/private/cache%20%C3%BC/oid-cache.json
+```
+
+Both forms refer to the actual filesystem location. The wrapper uses URI
+transport for JVMs it starts; it never rewrites a running host's properties.
+
 The directory must exist and be private (0700 on POSIX); keep it alive for the
 JVM lifetime. Set the properties before engine initialization. Setting them only
 after startup does not establish compatibility. Conflicting classpath JARs,

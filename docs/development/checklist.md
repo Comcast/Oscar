@@ -53,7 +53,7 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
     "anchor": "gov-t1",
     "title": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
     "owner": "integration-lead",
-    "state": "Complete",
+    "state": "Implemented \u2014 Pending Validation",
     "requirements": [
       "GOV-R1"
     ],
@@ -228,9 +228,7 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
       "tools/release/release.py"
     ],
     "acceptance": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
-    "evidence": [
-      ".arc/evidence/python-standards-ci-2026-12-05.json"
-    ],
+    "evidence": [],
     "historical_evidence": [
       ".arc/evidence/governance-2026-12-04.json",
       ".arc/evidence/governance-final-2026-12-04.json",
@@ -243,7 +241,8 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
       ".arc/evidence/local-records-cleanup-2026-12-04.json",
       ".arc/evidence/local-records-publish-check-2026-12-04.json",
       ".arc/evidence/documentation-layout-schema-2026-12-04.json",
-      ".arc/evidence/native-ci-portability-2026-12-04.json"
+      ".arc/evidence/native-ci-portability-2026-12-04.json",
+      ".arc/evidence/python-standards-ci-2026-12-05.json"
     ],
     "revisions": [
       {
@@ -253,7 +252,7 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
         "reference": "2026-12-04 final raw-evidence integrity review"
       }
     ],
-    "reason": "Accepted local Python standards scope after all six native QA checks, full repository gate, 154 installed-wheel tests and examples, semantic return/path/manifest regressions, exact-tree save/push guards and unchanged benchmark integrity. Historical performance evidence is preserved; no new timing or native platform acceptance is claimed. JP-T6 remains deferred.",
+    "reason": "Revalidate affected owners after CIP-T1 cache transport and hosted QA fixture fixes; preserve previous executed acceptance and failed release evidence.",
     "failed_attempts": [
       ".arc/evidence/documentation-layout-2026-12-04.json",
       ".arc/evidence/python-standards-2026-12-05.json"
@@ -578,7 +577,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     "anchor": "jp-t1",
     "title": "Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.",
     "owner": "integration-lead",
-    "state": "Complete",
+    "state": "Implemented \u2014 Pending Validation",
     "requirements": [
       "JP-R1",
       "JP-R2",
@@ -616,9 +615,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       "src/test/java/com/comcast/oscar/python/EmbeddedCodecTest.java"
     ],
     "acceptance": "Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.",
-    "evidence": [
-      ".arc/evidence/python-standards-ci-2026-12-05.json"
-    ],
+    "evidence": [],
     "predecessors": [
       "PY-T1"
     ],
@@ -628,9 +625,10 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       ".arc/evidence/jpype-core-final-2026-12-04.json",
       ".arc/evidence/jpype-core-delivery-2026-12-04.json",
       ".arc/evidence/jpype-origin-parity-2026-12-04.json",
-      ".arc/evidence/jpype-numeric-isolation-2026-12-04.json"
+      ".arc/evidence/jpype-numeric-isolation-2026-12-04.json",
+      ".arc/evidence/python-standards-ci-2026-12-05.json"
     ],
-    "reason": "Accepted local Python standards scope after all six native QA checks, full repository gate, 154 installed-wheel tests and examples, semantic return/path/manifest regressions, exact-tree save/push guards and unchanged benchmark integrity. Historical performance evidence is preserved; no new timing or native platform acceptance is claimed. JP-T6 remains deferred.",
+    "reason": "Revalidate affected owners after CIP-T1 cache transport and hosted QA fixture fixes; preserve previous executed acceptance and failed release evidence.",
     "failed_attempts": [
       ".arc/evidence/python-standards-2026-12-05.json"
     ]
@@ -641,7 +639,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     "anchor": "jp-t2",
     "title": "Validate JPype lifecycles, concurrent isolation and all preserved independent/migration reference round trips.",
     "owner": "integration-lead",
-    "state": "Complete",
+    "state": "Implemented \u2014 Pending Validation",
     "requirements": [
       "JP-R3",
       "JP-R4",
@@ -671,18 +669,17 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       "python/tests/integration/test_migration.py"
     ],
     "acceptance": "Validate JPype lifecycles, concurrent isolation and all preserved independent/migration reference round trips.",
-    "evidence": [
-      ".arc/evidence/python-standards-ci-2026-12-05.json"
-    ],
+    "evidence": [],
     "predecessors": [
       "PY-T2"
     ],
     "historical_evidence": [
       ".arc/evidence/jpype-parity-runtime-2026-12-04.json",
       ".arc/evidence/jpype-origin-parity-2026-12-04.json",
-      ".arc/evidence/jpype-numeric-isolation-2026-12-04.json"
+      ".arc/evidence/jpype-numeric-isolation-2026-12-04.json",
+      ".arc/evidence/python-standards-ci-2026-12-05.json"
     ],
-    "reason": "Accepted local Python standards scope after all six native QA checks, full repository gate, 154 installed-wheel tests and examples, semantic return/path/manifest regressions, exact-tree save/push guards and unchanged benchmark integrity. Historical performance evidence is preserved; no new timing or native platform acceptance is claimed. JP-T6 remains deferred.",
+    "reason": "Revalidate affected owners after CIP-T1 cache transport and hosted QA fixture fixes; preserve previous executed acceptance and failed release evidence.",
     "failed_attempts": [
       ".arc/evidence/python-standards-2026-12-05.json"
     ]
@@ -800,7 +797,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     "anchor": "jp-t5",
     "title": "Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.",
     "owner": "integration-lead",
-    "state": "Complete",
+    "state": "Implemented \u2014 Pending Validation",
     "requirements": [
       "JP-R1",
       "JP-R7"
@@ -850,9 +847,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       "tools/quality/test_python_workflow.py"
     ],
     "acceptance": "Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.",
-    "evidence": [
-      ".arc/evidence/python-standards-ci-2026-12-05.json"
-    ],
+    "evidence": [],
     "predecessors": [
       "PY-T4"
     ],
@@ -868,9 +863,10 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       ".arc/evidence/local-records-cleanup-2026-12-04.json",
       ".arc/evidence/local-records-publish-check-2026-12-04.json",
       ".arc/evidence/documentation-layout-schema-2026-12-04.json",
-      ".arc/evidence/native-ci-portability-2026-12-04.json"
+      ".arc/evidence/native-ci-portability-2026-12-04.json",
+      ".arc/evidence/python-standards-ci-2026-12-05.json"
     ],
-    "reason": "Accepted local Python standards scope after all six native QA checks, full repository gate, 154 installed-wheel tests and examples, semantic return/path/manifest regressions, exact-tree save/push guards and unchanged benchmark integrity. Historical performance evidence is preserved; no new timing or native platform acceptance is claimed. JP-T6 remains deferred."
+    "reason": "Revalidate affected owners after CIP-T1 cache transport and hosted QA fixture fixes; preserve previous executed acceptance and failed release evidence."
   },
   {
     "id": "JP-T6",
@@ -966,7 +962,7 @@ Requirements: [PYS-R1](../wiki/Requirements.md#pys-r1). Dependencies: none.
     "anchor": "pys-t1",
     "title": "Adopt copied Python standards, central native QA and compatible runtime type/documentation changes.",
     "owner": "integration-lead",
-    "state": "Complete",
+    "state": "Implemented \u2014 Pending Validation",
     "requirements": [
       "PYS-R1"
     ],
@@ -1071,13 +1067,59 @@ Requirements: [PYS-R1](../wiki/Requirements.md#pys-r1). Dependencies: none.
       "tools/sw-qa.sh"
     ],
     "acceptance": "Copied standards/discovery/provenance are self-contained; declared native QA checks execute and pass; meaningful regression and installed-wheel tests preserve API/engine behavior; historical scientific assets remain unchanged; adoption debt and native gaps stay explicit.",
-    "evidence": [
-      ".arc/evidence/python-standards-ci-2026-12-05.json"
-    ],
+    "evidence": [],
     "failed_attempts": [
       ".arc/evidence/python-standards-2026-12-05.json"
     ],
-    "reason": "Accepted local Python standards scope after all six native QA checks, full repository gate, 154 installed-wheel tests and examples, semantic return/path/manifest regressions, exact-tree save/push guards and unchanged benchmark integrity. Historical performance evidence is preserved; no new timing or native platform acceptance is claimed. JP-T6 remains deferred."
+    "reason": "Revalidate affected owners after CIP-T1 cache transport and hosted QA fixture fixes; preserve previous executed acceptance and failed release evidence.",
+    "historical_evidence": [
+      ".arc/evidence/python-standards-ci-2026-12-05.json"
+    ]
+  }
+]
+```
+
+## CIP-T1
+
+Implemented — Pending Validation: Fix v3.8.2 hosted QA and Windows cache startup failures, validate
+locally, then push a new immutable patch and monitor every required hosted gate.
+Requirement: [CIP-R1](../wiki/Requirements.md#cip-r1). Dependencies: none.
+Architecture: [CIP-A1](../architecture.md#cip-a1).
+Historical failed run: [v3.8.2](https://github.com/Comcast/Oscar/actions/runs/47674722132).
+Local recovery: full repository gate, 155 installed-wheel tests and all examples
+passed; the empty-suite regression failed before the fixture fix and passed after.
+Both new Java URI regressions failed before implementation and passed after.
+Hosted platform and publication acceptance remains pending.
+
+```arc
+[
+  {
+    "id": "CIP-T1",
+    "kind": "checklist",
+    "anchor": "cip-t1",
+    "title": "Repair and validate hosted QA and Unicode JVM cache startup",
+    "owner": "integration-lead",
+    "state": "Implemented \u2014 Pending Validation",
+    "requirements": [
+      "CIP-R1"
+    ],
+    "dependencies": [],
+    "source": [
+      "python/src/oscar/runtime.py",
+      "src/com/comcast/oscar/netsnmp/NetSNMP.java",
+      "tools/quality/test_python_standards.py",
+      "python/tests/integration/lifecycle_worker.py",
+      "docs/user/python.md"
+    ],
+    "tests": [
+      "src/test/java/com/comcast/oscar/netsnmp/NetSNMPResourceTest.java",
+      "tools/quality/test_python_standards.py",
+      "python/tests/integration/test_lifecycle.py"
+    ],
+    "acceptance": "Execute nonempty prerequisite fixtures, reject deliberately failing QA before local-remote mutation, preserve legacy path and ASCII URI startup cache transport with Unicode filesystem identity, and pass local plus all eight hosted platforms before release publication.",
+    "evidence": [
+      ".arc/evidence/ci-recovery-local-2026-12-06.json"
+    ]
   }
 ]
 ```

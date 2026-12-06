@@ -48,7 +48,9 @@ class PythonStandardsTest(unittest.TestCase):
         interpreter = self.root / ".venv-python-build/bin/python"
         interpreter.parent.mkdir(parents=True)
         interpreter.symlink_to(sys.executable)
-        (self.root / ".gitignore").write_text(".venv-python-build/\nbuild/\n")
+        (self.root / ".gitignore").write_text(
+            ".venv-python-build/\nbuild/\n__pycache__/\n"
+        )
         (self.root / "sample.py").write_text('"""Valid fixture source."""\n')
         (self.root / "check.py").write_text(
             "from pathlib import Path\n"
@@ -216,7 +218,18 @@ class PythonStandardsTest(unittest.TestCase):
         wrapper.chmod(0o755)
         release = self.root / "tools/release"
         release.mkdir()
-        (release / ".gitkeep").touch()
+        # Newer unittest versions reject empty suites. Execute a real prerequisite
+        # assertion in each helper stage before reaching deliberately failed QA.
+        for suite in (self.root / "tools/git", release):
+            (suite / "test_prerequisite.py").write_text(
+                '"""Verify the disposable build prerequisite exists."""\n'
+                "from pathlib import Path\n"
+                "import unittest\n"
+                "class PrerequisiteTest(unittest.TestCase):\n"
+                "    def test_build_wrapper_exists(self):\n"
+                '        """Require the fixture build entrypoint before candidate QA."""\n'
+                "        self.assertTrue(Path('mvnw').is_file())\n"
+            )
         (self.root / "sample.py").write_text("BROKEN\n")
         self._git("add", ".")
         self._git("commit", "-m", "Deliberately failing QA candidate")
@@ -226,6 +239,7 @@ class PythonStandardsTest(unittest.TestCase):
             completed = self._run("bash", "tools/git/git-push.sh", "--master")
             self.assertNotEqual(0, completed.returncode)
             self.assertIn("Software QA: FAIL", completed.stdout + completed.stderr)
+            self.assertEqual(2, completed.stderr.count("Ran 1 test"))
             remote_head = self._run("git", "--git-dir", remote, "show-ref", "--heads")
             self.assertEqual(1, remote_head.returncode)
 

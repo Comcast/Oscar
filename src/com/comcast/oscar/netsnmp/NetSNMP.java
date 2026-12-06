@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
@@ -339,13 +340,21 @@ public class NetSNMP {
   public static class DirectoryStructureNetSNMP extends DirectoryStructure {
 
     /**
-     * Locate the mutable OID cache. The oscar.snmp.cache.path property overrides the default.
+     * Locate the mutable OID cache from a native path or an ASCII file URI startup property.
+     *
+     * <p>The oscar.snmp.cache.path override accepts a percent-encoded file URI so embedded JVM
+     * startup options preserve Unicode paths across native code pages. Native paths retain their
+     * existing meaning. No directory or cache is created by this lookup.
      *
      * @return cache file, normally res/DottedTextualNetSNMPMap.json
+     * @throws IllegalArgumentException if a file URI is malformed, relative or contains a fragment
      */
     public static File fNetSNMPJSON() {
       String cachePath = System.getProperty("oscar.snmp.cache.path");
       if (cachePath != null && !cachePath.isBlank()) {
+        if (cachePath.startsWith("file:")) {
+          return new File(URI.create(cachePath));
+        }
         return new File(cachePath);
       }
       return new File(fResourcesDir(), Constants.DOTTED_TEXTUAL_NetSNMP_MAP_FILE);

@@ -229,6 +229,24 @@
         "previous": "e603e7bf6995ec69649d4bebeca194fe46ca77e013775c951ed25b9d14e86f44",
         "reason": "Adopt the updated local PDE Python standards and centralized QA with an explicit incremental scope; preserve API behavior, domain identity and historical scientific evidence.",
         "reference": "2026-12-05 user request to copy updated PDE Python coding standards and implement them"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "702c3608e9c5c13a4d15b37157e500ac97052525d294976562b8a3ce21b93be0",
+        "reason": "Repair v3.8.2 hosted QA fixture and Unicode JVM cache startup transport; retain historical local and hosted failures.",
+        "reference": "2026-12-06 user authorization to keep fixing until CI and release pass"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "3883c7475c95cae4a0939ac97f4d47d1fc11c070cbf1183cd581bc24dcb2e024",
+        "reason": "Repair v3.8.2 hosted QA fixture and Unicode JVM cache startup transport; retain historical local and hosted failures.",
+        "reference": "2026-12-06 user authorization to keep fixing until CI and release pass"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "3efea5bd1fb259090ffd491b50dba4d8fccc11fe29e13e41d838772dd6db26a0",
+        "reason": "Repair v3.8.2 hosted QA fixture and Unicode JVM cache startup transport; retain historical local and hosted failures.",
+        "reference": "2026-12-06 user authorization to keep fixing until CI and release pass"
       }
     ],
     "evidence_storage": "local"
