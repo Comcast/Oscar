@@ -531,6 +531,8 @@ retain startup identity, private-directory checks, classpath provenance and cach
 isolation before engine class initialization. No startup properties SHALL be repaired
 after startup to hide incompatible configuration. All eight hosted platform checks
 SHALL pass before release assets publish; preserve failed tags and original evidence.
+The macOS Intel job SHALL remain bounded at 45 minutes after the measured near-30-minute
+passing run; other targets and individual probe bounds SHALL remain unchanged.
 
 Architecture: [CIP-A1](../architecture.md#cip-a1).
 Task: [CIP-T1](../development/checklist.md#cip-t1).

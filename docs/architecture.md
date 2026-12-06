@@ -1140,6 +1140,7 @@ extend the following existing owners; do not bypass tests or alter protocol code
 | python/tests/integration/lifecycle_worker.py | Extend fresh-process probes for both startup representations, unchanged cache bytes, classpath rejection and cleanup. |
 | python/tests/integration/test_lifecycle.py | Extend installed/source probe registration; the parent owns probe directories and removes copied JARs only after the child process exits, retaining every previous mode. |
 | docs/user/python.md | Explain both compatible startup representations and lifetime/validation requirements. |
+| .github/workflows/ci.yml | Extend only the macOS Intel job budget to 45 minutes; all other matrix jobs retain 30 minutes, with unchanged tests and individual probe bounds. |
 
 JNI startup options use the platform encoding; JPype 1.7.1 forwards UTF-8 strings.
 Use ASCII URI transport to avoid Windows code-page reinterpretation, while retaining
@@ -1174,3 +1175,10 @@ confirmed cache transport on Windows but found a retained copied-JAR lock.
 Fresh-process JVM shutdown does not guarantee DLL/JAR handle release. The parent
 probe runner owns the temporary root through subprocess completion; worker probes
 never delete their own loaded engine. Cleanup failures remain test failures.
+
+Recovery acceptance: [47678895011](https://github.com/Comcast/Oscar/actions/runs/47678895011)
+passed CodeQL, wheel creation and all eight platform jobs at
+893cb0a559843b6aa79f8c0fe7b99b52b5408c9d. Intel completed just below its 30-minute
+job bound. Allow that target 45 minutes for host variation; preserve every test,
+individual 120-second lifecycle probe and publication dependency. The subsequent
+release must rerun this unchanged validation graph on its own tagged revision.

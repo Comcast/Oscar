@@ -259,6 +259,24 @@
         "previous": "db66af0976de1e40a87a5f69df39d7a0aa7c7e01703d7933de91d63d1dedee7e",
         "reason": "Hosted Windows recovery passed cache transport but retained a copied-JAR process lock; move fixture directory cleanup to the parent after child exit.",
         "reference": "User-authorized continuation; run 47677628107, Windows job 146171903298"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "dcc8d08d42f342d55869a6052e49088f2ac2f27f9ad79edfc5dadc749c69dc68",
+        "reason": "Accept all eight hosted recovery targets at 893cb0a; retain failed attempts and allow a measured, bounded macOS Intel job budget without reducing tests.",
+        "reference": "2026-12-06 user-authorized recovery; successful run 47678895011"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "55bffefeae0b45a2d032310650b3d3ce15942b4c47d779fbec60b39dfcdb69af",
+        "reason": "Accept all eight hosted recovery targets at 893cb0a; retain failed attempts and allow a measured, bounded macOS Intel job budget without reducing tests.",
+        "reference": "2026-12-06 user-authorized recovery; successful run 47678895011"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "f7bb7d2ffbf2f5ed6f61db46a37a061fbb57316cd4033f08eafac9edf39b22a2",
+        "reason": "Accept all eight hosted recovery targets at 893cb0a; retain failed attempts and allow a measured, bounded macOS Intel job budget without reducing tests.",
+        "reference": "2026-12-06 user-authorized recovery; successful run 47678895011"
       }
     ],
     "evidence_storage": "local"

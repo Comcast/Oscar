@@ -73,7 +73,7 @@ jobs:
     name: Java 21 / ${{ matrix.os }}
     needs: [codeql, python-wheel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.timeout || 30 }}
     strategy:
       fail-fast: false
       matrix:
@@ -96,6 +96,7 @@ jobs:
           - os: macos-15-intel
             architecture: x64
             python-architecture: x64
+            timeout: 45
           - os: windows-2025
             architecture: x64
             python-architecture: x64
