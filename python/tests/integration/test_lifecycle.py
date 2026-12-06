@@ -12,11 +12,19 @@ import unittest
 
 class LifecycleTest(unittest.TestCase):
     def _worker(self, mode: str) -> subprocess.CompletedProcess[str]:
+        """Retain each probe's files until its process releases all JVM/JAR handles."""
         worker = Path(__file__).with_name("lifecycle_worker.py")
-        result = subprocess.run(
-            [sys.executable, str(worker), mode], capture_output=True, text=True, timeout=120
-        )
-        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        with tempfile.TemporaryDirectory(prefix="oscar-lifecycle-") as directory:
+            environment = dict(os.environ, OSCAR_LIFECYCLE_ROOT=directory)
+            result = subprocess.run(
+                [sys.executable, str(worker), mode],
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertFalse(Path(directory).exists())
         return result
 
     def test_import_and_codec_construction_are_lazy(self) -> None:

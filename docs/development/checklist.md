@@ -1099,7 +1099,7 @@ Hosted platform and publication acceptance remains pending.
     "anchor": "cip-t1",
     "title": "Repair and validate hosted QA and Unicode JVM cache startup",
     "owner": "integration-lead",
-    "state": "Implemented \u2014 Pending Validation",
+    "state": "Implemented — Pending Validation",
     "requirements": [
       "CIP-R1"
     ],
@@ -1117,9 +1117,14 @@ Hosted platform and publication acceptance remains pending.
       "python/tests/integration/test_lifecycle.py"
     ],
     "acceptance": "Execute nonempty prerequisite fixtures, reject deliberately failing QA before local-remote mutation, preserve legacy path and ASCII URI startup cache transport with Unicode filesystem identity, and pass local plus all eight hosted platforms before release publication.",
-    "evidence": [
+    "evidence": [],
+    "historical_evidence": [
       ".arc/evidence/ci-recovery-local-2026-12-06.json"
     ]
   }
 ]
 ```
+
+CIP-T1 recovery iteration: [47677628107](https://github.com/Comcast/Oscar/actions/runs/47677628107)
+passed Windows cache transport but failed copied-JAR cleanup. Parent-owned cleanup
+after worker exit is pending validation; no target or assertion is suppressed.

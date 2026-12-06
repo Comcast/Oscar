@@ -1138,7 +1138,7 @@ extend the following existing owners; do not bypass tests or alter protocol code
 | src/com/comcast/oscar/netsnmp/NetSNMP.java | Extend the existing cache file owner to accept file URIs alongside unchanged native-path overrides; use java.io.File(java.net.URI), without a second path parser. |
 | src/test/java/com/comcast/oscar/netsnmp/NetSNMPResourceTest.java | Extend independent Unicode/space/percent URI, invalid URI and legacy path assertions. |
 | python/tests/integration/lifecycle_worker.py | Extend fresh-process probes for both startup representations, unchanged cache bytes, classpath rejection and cleanup. |
-| python/tests/integration/test_lifecycle.py | Extend installed/source probe registration, retaining every previous mode. |
+| python/tests/integration/test_lifecycle.py | Extend installed/source probe registration; the parent owns probe directories and removes copied JARs only after the child process exits, retaining every previous mode. |
 | docs/user/python.md | Explain both compatible startup representations and lifetime/validation requirements. |
 
 JNI startup options use the platform encoding; JPype 1.7.1 forwards UTF-8 strings.
@@ -1168,3 +1168,9 @@ Task: [CIP-T1](development/checklist.md#cip-t1).
   }
 ]
 ```
+
+The first recovery [branch run](https://github.com/Comcast/Oscar/actions/runs/47677628107)
+confirmed cache transport on Windows but found a retained copied-JAR lock.
+Fresh-process JVM shutdown does not guarantee DLL/JAR handle release. The parent
+probe runner owns the temporary root through subprocess completion; worker probes
+never delete their own loaded engine. Cleanup failures remain test failures.

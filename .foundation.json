@@ -247,6 +247,18 @@
         "previous": "3efea5bd1fb259090ffd491b50dba4d8fccc11fe29e13e41d838772dd6db26a0",
         "reason": "Repair v3.8.2 hosted QA fixture and Unicode JVM cache startup transport; retain historical local and hosted failures.",
         "reference": "2026-12-06 user authorization to keep fixing until CI and release pass"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "f95daa377526fce96fe3e47a586eb80d05da58b79701fa20ccd6586f3935766a",
+        "reason": "Hosted Windows recovery passed cache transport but retained a copied-JAR process lock; move fixture directory cleanup to the parent after child exit.",
+        "reference": "User-authorized continuation; run 47677628107, Windows job 146171903298"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "db66af0976de1e40a87a5f69df39d7a0aa7c7e01703d7933de91d63d1dedee7e",
+        "reason": "Hosted Windows recovery passed cache transport but retained a copied-JAR process lock; move fixture directory cleanup to the parent after child exit.",
+        "reference": "User-authorized continuation; run 47677628107, Windows job 146171903298"
       }
     ],
     "evidence_storage": "local"

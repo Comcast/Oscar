@@ -80,77 +80,71 @@ def run(mode: str) -> None:
         "unicode_engine",
     ):
         prefix = "app-owned-" if mode == "compatible_native" else "app owned ü space %25 #-"
-        with tempfile.TemporaryDirectory(prefix=prefix) as temporary:
-            cache = Path(temporary) / "oid-cache.json"
-            cache_location = str(cache) if mode == "compatible_native" else cache.as_uri()
-            flags = []
-            if mode in (
-                "compatible",
-                "compatible_native",
-                "missing_dependencies",
-                "conflicting_engine",
-                "unsafe_logging",
-                "unicode_engine",
-            ):
-                flags = [
-                    "-Doscar.python.embedded=true",
-                    "-Doscar.snmp.cache.path=" + cache_location,
-                ]
-            engine = jar
-            if mode in ("conflicting_engine", "unicode_engine"):
-                import shutil
+        temporary = Path(os.environ["OSCAR_LIFECYCLE_ROOT"]) / prefix
+        temporary.mkdir(mode=0o700)
+        cache = Path(temporary) / "oid-cache.json"
+        cache_location = str(cache) if mode == "compatible_native" else cache.as_uri()
+        flags = []
+        if mode in (
+            "compatible",
+            "compatible_native",
+            "missing_dependencies",
+            "conflicting_engine",
+            "unsafe_logging",
+            "unicode_engine",
+        ):
+            flags = [
+                "-Doscar.python.embedded=true",
+                "-Doscar.snmp.cache.path=" + cache_location,
+            ]
+        engine = jar
+        if mode in ("conflicting_engine", "unicode_engine"):
+            import shutil
 
-                engine = str(Path(temporary) / "different-engine.jar")
-                shutil.copy2(jar, engine)
-                if mode == "conflicting_engine":
-                    with zipfile.ZipFile(engine, "a") as archive:
-                        archive.writestr(
-                            "different-engine-identity.txt", "conflicting application classpath"
-                        )
-            jpype.startJVM(
-                *flags,
-                classpath=[] if mode == "missing_dependencies" else [engine],
-                convertStrings=False,
+            engine = str(Path(temporary) / "different-engine.jar")
+            shutil.copy2(jar, engine)
+            if mode == "conflicting_engine":
+                with zipfile.ZipFile(engine, "a") as archive:
+                    archive.writestr(
+                        "different-engine-identity.txt", "conflicting application classpath"
+                    )
+        jpype.startJVM(
+            *flags,
+            classpath=[] if mode == "missing_dependencies" else [engine],
+            convertStrings=False,
+        )
+        if mode == "late_cache":
+            system = jpype.JClass("java.lang.System")
+            system.setProperty("oscar.python.embedded", "true")
+            system.setProperty("oscar.snmp.cache.path", str(Path(temporary) / "oids.json"))
+        if mode == "unsafe_logging":
+            configuration = (
+                jpype.JClass("org.apache.logging.log4j.LogManager")
+                .getContext(False)
+                .getConfiguration()
             )
+            threshold = jpype.JClass("org.apache.logging.log4j.core.filter.ThresholdFilter")
+            result = jpype.JClass("org.apache.logging.log4j.core.Filter$Result")
+            level = jpype.JClass("org.apache.logging.log4j.Level")
+            configuration.addFilter(
+                threshold.createFilter(level.ALL, result.ACCEPT, result.NEUTRAL)
+            )
+        if mode in ("compatible", "compatible_native", "unicode_engine"):
+            assert OscarCodec(ConfigType.DOCSIS_3_1).encode(TEXT).startswith(b"\x03\x01\x01")
+            assert jpype.isJVMStarted()
+            system = jpype.JClass("java.lang.System")
+            assert str(system.getProperty("oscar.snmp.cache.path")) == cache_location
+            assert cache.is_file()
+        else:
             try:
-                if mode == "late_cache":
-                    system = jpype.JClass("java.lang.System")
-                    system.setProperty("oscar.python.embedded", "true")
-                    system.setProperty("oscar.snmp.cache.path", str(Path(temporary) / "oids.json"))
-                if mode == "unsafe_logging":
-                    configuration = (
-                        jpype.JClass("org.apache.logging.log4j.LogManager")
-                        .getContext(False)
-                        .getConfiguration()
-                    )
-                    threshold = jpype.JClass("org.apache.logging.log4j.core.filter.ThresholdFilter")
-                    result = jpype.JClass("org.apache.logging.log4j.core.Filter$Result")
-                    level = jpype.JClass("org.apache.logging.log4j.Level")
-                    configuration.addFilter(
-                        threshold.createFilter(level.ALL, result.ACCEPT, result.NEUTRAL)
-                    )
-                if mode in ("compatible", "compatible_native", "unicode_engine"):
-                    assert (
-                        OscarCodec(ConfigType.DOCSIS_3_1).encode(TEXT).startswith(b"\x03\x01\x01")
-                    )
-                    assert jpype.isJVMStarted()
-                    system = jpype.JClass("java.lang.System")
-                    assert str(system.getProperty("oscar.snmp.cache.path")) == cache_location
-                    assert cache.is_file()
-                else:
-                    try:
-                        OscarCodec(ConfigType.DOCSIS_3_1).encode(TEXT)
-                    except JavaRuntimeError as error:
-                        if mode == "missing_dependencies":
-                            assert "classes/dependencies" in str(error)
-                        if mode == "conflicting_engine":
-                            assert "conflicting" in str(error)
-                    else:
-                        raise AssertionError("Incompatible application JVM accepted")
-            finally:
-                # This fresh-process fixture owns the host JVM. Release JAR locks
-                # before TemporaryDirectory removes the copied engine on Windows.
-                jpype.shutdownJVM()
+                OscarCodec(ConfigType.DOCSIS_3_1).encode(TEXT)
+            except JavaRuntimeError as error:
+                if mode == "missing_dependencies":
+                    assert "classes/dependencies" in str(error)
+                if mode == "conflicting_engine":
+                    assert "conflicting" in str(error)
+            else:
+                raise AssertionError("Incompatible application JVM accepted")
     elif mode == "cache":
         parent = Path(os.environ["OSCAR_CACHE_DIR"]).resolve()
         child_codec()
