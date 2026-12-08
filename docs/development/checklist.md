@@ -1158,3 +1158,222 @@ passed Windows cache transport but failed copied-JAR cleanup. Parent-owned clean
 after worker exit passed on all eight targets in run 47678895011. No target or
 assertion was suppressed. The macOS Intel job budget now retains a 45-minute bound
 for the measured runtime; the release reruns its exact tagged candidate.
+
+## N41-T1
+
+Complete: Registry metadata SHALL describe the seven unsigned TLV 41 leaves, verified widths, units, ranges, conditional SC-QAM alignment and repeat limits in both DOCSIS catalogs; preserve existing wire codecs and schema compatibility.
+
+Requirement: [N41-R1](../wiki/Requirements.md#n41-r1). Architecture: [N41-A1](../architecture.md#n41-a1).
+Design and acceptance: [TLV 41](tlv41/design.md).
+
+```arc
+[
+  {
+    "id": "N41-T1",
+    "kind": "checklist",
+    "anchor": "n41-t1",
+    "title": "Registry metadata SHALL describe the seven unsigned TLV 41 leaves, verified widths, units, ranges, conditional SC-QAM alignment and repeat limits in both DOCSIS catalogs; preserve existing wire codecs and schema compatibility.",
+    "owner": "integration-lead",
+    "state": "Complete",
+    "requirements": [
+      "N41-R1"
+    ],
+    "dependencies": [],
+    "source": [
+      "src/com/comcast/oscar/dictionary/NumericFormat.java",
+      "src/com/comcast/oscar/dictionary/TlvMetadata.java",
+      "src/com/comcast/oscar/datatype/NumericRepresentation.java",
+      "src/com/comcast/oscar/dictionary/TlvRegistry.java",
+      "res/tlv-registry/docsis.json",
+      "res/tlv-registry/docsis40.json",
+      "docs/references/tlv-registry.schema.json"
+    ],
+    "tests": [
+      "src/test/java/com/comcast/oscar/dictionary/DownstreamChannelListRegistryTest.java",
+      "src/test/java/com/comcast/oscar/dictionary/NumericMetadataTest.java"
+    ],
+    "acceptance": "Registry metadata SHALL describe the seven unsigned TLV 41 leaves, verified widths, units, ranges, conditional SC-QAM alignment and repeat limits in both DOCSIS catalogs; preserve existing wire codecs and schema compatibility.",
+    "evidence": [
+      ".arc/evidence/tlv41-registry-formatted-2026-12-08.json"
+    ]
+  }
+]
+```
+
+## N41-T2
+
+Active: Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.
+
+Requirement: [N41-R2](../wiki/Requirements.md#n41-r2). Architecture: [N41-A1](../architecture.md#n41-a1).
+Design and acceptance: [TLV 41](tlv41/design.md).
+
+```arc
+[
+  {
+    "id": "N41-T2",
+    "kind": "checklist",
+    "anchor": "n41-t2",
+    "title": "Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "N41-R2"
+    ],
+    "dependencies": [
+      "N41-T1"
+    ],
+    "source": [
+      "src/com/comcast/oscar/datatype/NumericTlvValue.java",
+      "src/com/comcast/oscar/tlv/DownstreamChannelList.java",
+      "src/com/comcast/oscar/tlv/TlvAssembler.java",
+      "src/com/comcast/oscar/parser/TlvConfigurationFileParser.java",
+      "ANTLR/grammar/tlv.g4"
+    ],
+    "tests": [
+      "src/test/java/com/comcast/oscar/tlv/DownstreamChannelListTest.java"
+    ],
+    "planned": [
+      "src/com/comcast/oscar/datatype/NumericTlvValue.java",
+      "src/com/comcast/oscar/tlv/DownstreamChannelList.java",
+      "src/com/comcast/oscar/tlv/TlvAssembler.java",
+      "src/com/comcast/oscar/parser/TlvConfigurationFileParser.java",
+      "ANTLR/grammar/tlv.g4",
+      "src/test/java/com/comcast/oscar/tlv/DownstreamChannelListTest.java"
+    ],
+    "acceptance": "Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.",
+    "evidence": []
+  }
+]
+```
+
+## N41-T3
+
+Active: Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.
+
+Requirement: [N41-R3](../wiki/Requirements.md#n41-r3). Architecture: [N41-A1](../architecture.md#n41-a1).
+Design and acceptance: [TLV 41](tlv41/design.md).
+
+```arc
+[
+  {
+    "id": "N41-T3",
+    "kind": "checklist",
+    "anchor": "n41-t3",
+    "title": "Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "N41-R3"
+    ],
+    "dependencies": [
+      "N41-T2"
+    ],
+    "source": [
+      "src/com/comcast/oscar/configurationfile/ConfigurationFileExport.java",
+      "src/com/comcast/oscar/python/EmbeddedCodec.java",
+      "src/com/comcast/oscar/cli/commands/Decompile.java",
+      "src/com/comcast/oscar/cli/CommandRun.java"
+    ],
+    "tests": [
+      "src/test/java/com/comcast/oscar/api/Tlv41ApiTest.java"
+    ],
+    "planned": [
+      "src/com/comcast/oscar/configurationfile/ConfigurationFileExport.java",
+      "src/com/comcast/oscar/python/EmbeddedCodec.java",
+      "src/com/comcast/oscar/cli/commands/Decompile.java",
+      "src/com/comcast/oscar/cli/CommandRun.java",
+      "src/test/java/com/comcast/oscar/api/Tlv41ApiTest.java"
+    ],
+    "acceptance": "Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.",
+    "evidence": []
+  }
+]
+```
+
+## N41-T4
+
+Active: OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior.
+
+Requirement: [N41-R4](../wiki/Requirements.md#n41-r4). Architecture: [N41-A1](../architecture.md#n41-a1).
+Design and acceptance: [TLV 41](tlv41/design.md).
+
+```arc
+[
+  {
+    "id": "N41-T4",
+    "kind": "checklist",
+    "anchor": "n41-t4",
+    "title": "OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "N41-R4"
+    ],
+    "dependencies": [
+      "N41-T3"
+    ],
+    "source": [
+      "python/src/oscar/types.py",
+      "python/src/oscar/codec.py",
+      "python/src/oscar/runtime.py",
+      "python/src/oscar/__init__.py"
+    ],
+    "tests": [
+      "python/tests/integration/test_tlv41.py"
+    ],
+    "planned": [
+      "python/src/oscar/types.py",
+      "python/src/oscar/codec.py",
+      "python/src/oscar/runtime.py",
+      "python/src/oscar/__init__.py",
+      "python/tests/integration/test_tlv41.py"
+    ],
+    "acceptance": "OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior.",
+    "evidence": []
+  }
+]
+```
+
+## N41-T5
+
+Active: Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.
+
+Requirement: [N41-R5](../wiki/Requirements.md#n41-r5). Architecture: [N41-A1](../architecture.md#n41-a1).
+Design and acceptance: [TLV 41](tlv41/design.md).
+
+```arc
+[
+  {
+    "id": "N41-T5",
+    "kind": "checklist",
+    "anchor": "n41-t5",
+    "title": "Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "N41-R5"
+    ],
+    "dependencies": [
+      "N41-T4"
+    ],
+    "source": [
+      "docs/development/tlv41/design.md",
+      "docs/development/tlv41/validation.md",
+      "docs/user/text-export.md"
+    ],
+    "tests": [
+      "src/test/java/com/comcast/oscar/api/Tlv41ApiTest.java",
+      "python/tests/integration/test_tlv41.py"
+    ],
+    "planned": [
+      "docs/development/tlv41/design.md",
+      "docs/development/tlv41/validation.md",
+      "docs/user/text-export.md",
+      "src/test/java/com/comcast/oscar/api/Tlv41ApiTest.java",
+      "python/tests/integration/test_tlv41.py"
+    ],
+    "acceptance": "Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.",
+    "evidence": []
+  }
+]
+```

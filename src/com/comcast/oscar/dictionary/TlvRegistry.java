@@ -59,12 +59,21 @@ public final class TlvRegistry {
       String sourceSha256,
       List<TlvDefinition> definitions) {}
 
+  private final Map<List<Integer>, NumericFormat> numericFormats;
   private final List<TlvDefinition> entries;
   private final Map<List<Integer>, TlvDefinition> definitions;
   private final Map<List<Integer>, List<TlvDefinition>> children;
 
   private TlvRegistry(List<TlvDefinition> entries, String source) {
+    this(entries, source, Map.of());
+  }
+
+  private TlvRegistry(
+      List<TlvDefinition> entries,
+      String source,
+      Map<List<Integer>, NumericFormat> numericFormats) {
     this.entries = List.copyOf(entries);
+    this.numericFormats = Map.copyOf(numericFormats);
     Map<List<Integer>, TlvDefinition> byPath = new LinkedHashMap<>();
     Map<List<Integer>, List<TlvDefinition>> byParent = new HashMap<>();
     Map<List<Integer>, Set<String>> names = new HashMap<>();
@@ -104,6 +113,28 @@ public final class TlvRegistry {
     byParent.replaceAll((key, value) -> List.copyOf(value));
     definitions = Map.copyOf(byPath);
     children = Map.copyOf(byParent);
+    for (var item : numericFormats.entrySet()) {
+      var entry = byPath.get(item.getKey());
+      var format = item.getValue();
+      if (entry == null
+          || !entry.codec().equals("byte_array")
+          || !children(entry.path()).isEmpty()
+          || entry.lengthMin() != format.widthBytes()
+          || entry.lengthMax() != format.widthBytes()) {
+        throw new IllegalArgumentException(
+            source + ": numeric metadata requires a fixed byte-array leaf " + item.getKey());
+      }
+      if (format.alignment() != null) {
+        var selector = byPath.get(format.alignment().selectorPath());
+        if (selector == null
+            || !selector.parent().equals(entry.parent())
+            || !selector.codec().equals("integer")
+            || format.alignment().selectorValue() > 255) {
+          throw new IllegalArgumentException(
+              source + ": invalid numeric alignment selector " + item.getKey());
+        }
+      }
+    }
   }
 
   /** Load once for each supported family; failures prevent use of a partial registry. */
@@ -191,8 +222,18 @@ public final class TlvRegistry {
     com.fasterxml.jackson.databind.node.ObjectNode document =
         mapper.readValue(input, com.fasterxml.jackson.databind.node.ObjectNode.class);
     JSONArray references = new JSONArray();
+    Map<List<Integer>, NumericFormat> numericFormats = new LinkedHashMap<>();
+    ObjectMapper numericMapper =
+        mapper.copy().disable(DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES);
     for (var node : document.withArray("definitions")) {
       var definition = (com.fasterxml.jackson.databind.node.ObjectNode) node;
+      var display = definition.remove("displayFormat");
+      if (display != null) {
+        if (!display.isObject()) throw new IllegalArgumentException("Invalid displayFormat");
+        numericFormats.put(
+            path(new JSONArray(definition.get("path").toString())),
+            numericMapper.treeToValue(display, NumericFormat.class));
+      }
       var reference = definition.remove("reference");
       if (reference != null) {
         if (!reference.isTextual()) throw new IllegalArgumentException("Invalid reference");
@@ -209,7 +250,7 @@ public final class TlvRegistry {
         || catalog.definitions().isEmpty()) {
       throw new IllegalArgumentException(source + ": invalid catalog header");
     }
-    TlvRegistry base = new TlvRegistry(catalog.definitions(), source);
+    TlvRegistry base = new TlvRegistry(catalog.definitions(), source, numericFormats);
     if (references.isEmpty()) return base;
     if (resolver == null)
       throw new IllegalArgumentException(source + ": reference resolver required");
@@ -247,6 +288,7 @@ public final class TlvRegistry {
       TlvRegistry base, JSONArray references, CatalogSource source, String family)
       throws IOException {
     List<TlvDefinition> combined = new ArrayList<>(base.entries);
+    Map<List<Integer>, NumericFormat> numericFormats = new LinkedHashMap<>(base.numericFormats);
     for (Object item : references) {
       JSONObject attachment = (JSONObject) item;
       List<Integer> parent = path(attachment.getJSONArray("parentPath"));
@@ -280,6 +322,30 @@ public final class TlvRegistry {
         List<Integer> relative = entry.path();
         List<Integer> full = new ArrayList<>(parent);
         full.addAll(relative);
+        NumericFormat numeric = service.numericFormats.get(relative);
+        if (numeric != null) {
+          var alignment = numeric.alignment();
+          if (alignment != null) {
+            List<Integer> selector = new ArrayList<>(parent);
+            selector.addAll(alignment.selectorPath());
+            alignment =
+                new NumericFormat.Alignment(
+                    alignment.multipleOf(), selector, alignment.selectorValue());
+          }
+          numericFormats.put(
+              List.copyOf(full),
+              new NumericFormat(
+                  numeric.signedness(),
+                  numeric.byteOrder(),
+                  numeric.unit(),
+                  numeric.widthBytes(),
+                  numeric.minimum(),
+                  numeric.maximum(),
+                  numeric.required(),
+                  numeric.defaultValue(),
+                  numeric.representations(),
+                  alignment));
+        }
         combined.add(
             new TlvDefinition(
                 full,
@@ -293,7 +359,7 @@ public final class TlvRegistry {
                 entry.description()));
       }
     }
-    return new TlvRegistry(combined, family + " composed profile");
+    return new TlvRegistry(combined, family + " composed profile", numericFormats);
   }
 
   private static List<Integer> path(JSONArray values) {
@@ -308,10 +374,43 @@ public final class TlvRegistry {
     return List.copyOf(path);
   }
 
+  /**
+   * Return immutable metadata in catalog order, without configuration instance values.
+   *
+   * @return complete definitions and optional numeric presentation for this edition
+   */
+  public List<TlvMetadata> metadata() {
+    return entries.stream()
+        .map(entry -> new TlvMetadata(entry, numericFormats.get(entry.path())))
+        .toList();
+  }
+
+  /**
+   * Look up numeric presentation independently of legacy wire codecs.
+   *
+   * @param path absolute TLV path
+   * @return verified numeric format, or null for a container, enum or opaque value
+   */
+  public NumericFormat numericFormat(List<Integer> path) {
+    return numericFormats.get(path);
+  }
+
+  /**
+   * Look up an immutable definition by its complete path.
+   *
+   * @param path absolute TLV path
+   * @return definition, or null for an unknown path
+   */
   public TlvDefinition find(List<Integer> path) {
     return definitions.get(path);
   }
 
+  /**
+   * List direct child definitions in catalog order.
+   *
+   * @param parent complete parent path, empty for root definitions
+   * @return immutable child definitions
+   */
   public List<TlvDefinition> children(List<Integer> parent) {
     return children.getOrDefault(parent, List.of());
   }
@@ -335,6 +434,11 @@ public final class TlvRegistry {
             .put(Dictionary.SUPPORTED_VERSIONS, definition.supportedVersion())
             .put(Dictionary.PARENT_TYPE_LIST, parents)
             .put(Dictionary.ARE_SUBTYPES, !nested.isEmpty());
+    if (numericFormats.containsKey(path)) {
+      result.put(
+          "displayFormat",
+          new JSONObject(new ObjectMapper().convertValue(numericFormats.get(path), Map.class)));
+    }
     if (!nested.isEmpty()) {
       JSONArray array = new JSONArray();
       nested.forEach(child -> array.put(template(child.path())));

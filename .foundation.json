@@ -277,6 +277,24 @@
         "previous": "f7bb7d2ffbf2f5ed6f61db46a37a061fbb57316cd4033f08eafac9edf39b22a2",
         "reason": "Accept all eight hosted recovery targets at 893cb0a; retain failed attempts and allow a measured, bounded macOS Intel job budget without reducing tests.",
         "reference": "2026-12-06 user-authorized recovery; successful run 47678895011"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "5c63ac905d912c54c8987d27e3fb36d1453e9a1b13d90df8819c6a4ad92649b6",
+        "reason": "Add approved TLV 41 decimal presentation and ordered-instance work without changing historical acceptance.",
+        "reference": "2026-12-08 user request; descending extension and feature-scoped ARC acceptance explicitly approved"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "be8c97a84c687abeea08d5d3cf019120b1d238968107d70a0cc37954bff6b1b7",
+        "reason": "Add approved TLV 41 decimal presentation and ordered-instance work without changing historical acceptance.",
+        "reference": "2026-12-08 user request; descending extension and feature-scoped ARC acceptance explicitly approved"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "7dec617adcb7ff5f70c4211042a37aa36e5ed18241fc5bc5bb95187b8f15addc",
+        "reason": "Add approved TLV 41 decimal presentation and ordered-instance work without changing historical acceptance.",
+        "reference": "2026-12-08 user request; descending extension and feature-scoped ARC acceptance explicitly approved"
       }
     ],
     "evidence_storage": "local"

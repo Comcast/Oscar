@@ -14,6 +14,10 @@ New feature designs and validation reports are subordinate to that ARC.
 - [Documentation layout and migration record](documentation-layout.md)
 - [PDE adoption and local standards](pde-adoption.md)
 
+## Current protocol features
+
+- [TLV 41 decimal presentation and ordered instances](tlv41/design.md)
+
 ## Testing and verification
 
 - [Java/Python API round-trip methodology](testing/api-roundtrip-tests.md)

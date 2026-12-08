@@ -1182,3 +1182,34 @@ passed CodeQL, wheel creation and all eight platform jobs at
 job bound. Allow that target 45 minutes for host variation; preserve every test,
 individual 120-second lifecycle probe and publication dependency. The subsequent
 release must rerun this unchanged validation graph on its own tagged revision.
+
+## N41-A1
+
+Approved design: [TLV 41](development/tlv41/design.md). Registry-owned optional
+displayFormat describes numeric presentation without changing byte_array codecs or
+the existing nine-field TlvDefinition constructor. Typed metadata and representation
+selectors reach Python through JPype; Java owns conversion and validation. Parser
+instances retain wire order and parent-local cardinality. Descending ranges are an
+explicit user-approved extension to both pinned MULPI issues. Canonical history
+and local evidence policy remain intact. Requirements N41-R1 through N41-R5 link
+the dependency-ordered N41-T1 through N41-T5 delivery.
+
+```arc
+[
+  {
+    "id": "N41-A1",
+    "kind": "architecture",
+    "anchor": "n41-a1",
+    "title": "TLV 41 numeric presentation with ordered instance ownership",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "N41-R1",
+      "N41-R2",
+      "N41-R3",
+      "N41-R4",
+      "N41-R5"
+    ]
+  }
+]
+```

@@ -557,3 +557,138 @@ Task: [CIP-T1](../development/checklist.md#cip-t1).
   }
 ]
 ```
+
+## N41-R1
+
+Registry metadata SHALL describe the seven unsigned TLV 41 leaves, verified widths, units, ranges, conditional SC-QAM alignment and repeat limits in both DOCSIS catalogs; preserve existing wire codecs and schema compatibility.
+
+Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T1](../development/checklist.md#n41-t1).
+
+```arc
+[
+  {
+    "id": "N41-R1",
+    "kind": "requirements",
+    "anchor": "n41-r1",
+    "title": "Registry metadata SHALL describe the seven unsigned TLV 41 leaves, verified widths, units, ranges, conditional SC-QAM alignment and repeat limits in both DOCSIS catalogs; preserve existing wire codecs and schema compatibility.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "N41-A1"
+    ],
+    "tasks": [
+      "N41-T1"
+    ],
+    "acceptance": "Registry metadata SHALL describe the seven unsigned TLV 41 leaves, verified widths, units, ranges, conditional SC-QAM alignment and repeat limits in both DOCSIS catalogs; preserve existing wire codecs and schema compatibility."
+  }
+]
+```
+
+## N41-R2
+
+Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.
+
+Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T2](../development/checklist.md#n41-t2).
+
+```arc
+[
+  {
+    "id": "N41-R2",
+    "kind": "requirements",
+    "anchor": "n41-r2",
+    "title": "Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "N41-A1"
+    ],
+    "tasks": [
+      "N41-T2"
+    ],
+    "acceptance": "Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension."
+  }
+]
+```
+
+## N41-R3
+
+Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.
+
+Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T3](../development/checklist.md#n41-t3).
+
+```arc
+[
+  {
+    "id": "N41-R3",
+    "kind": "requirements",
+    "anchor": "n41-r3",
+    "title": "Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "N41-A1"
+    ],
+    "tasks": [
+      "N41-T3"
+    ],
+    "acceptance": "Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged."
+  }
+]
+```
+
+## N41-R4
+
+OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior.
+
+Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T4](../development/checklist.md#n41-t4).
+
+```arc
+[
+  {
+    "id": "N41-R4",
+    "kind": "requirements",
+    "anchor": "n41-r4",
+    "title": "OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "N41-A1"
+    ],
+    "tasks": [
+      "N41-T4"
+    ],
+    "acceptance": "OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior."
+  }
+]
+```
+
+## N41-R5
+
+Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.
+
+Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T5](../development/checklist.md#n41-t5).
+
+```arc
+[
+  {
+    "id": "N41-R5",
+    "kind": "requirements",
+    "anchor": "n41-r5",
+    "title": "Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "N41-A1"
+    ],
+    "tasks": [
+      "N41-T5"
+    ],
+    "acceptance": "Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance."
+  }
+]
+```

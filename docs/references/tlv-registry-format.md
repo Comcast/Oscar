@@ -165,3 +165,26 @@ headers. The 2.0 OUI sub-option contains six ASCII hex characters; a binary
 three-octet DOCSIS OUI must not be substituted. DOCSIS 216/220 remain opaque
 wrappers, with no automatic standalone-catalog attachment. See the
 [PacketCable source map](../../skills/oscar-packetcable-config-tlvs/references/source-map.md).
+
+## Numeric presentation metadata
+
+A definition may include optional `displayFormat` without changing formatVersion 1
+or its binary `codec`. Catalogs without it retain their existing contract. The
+immutable Java `NumericFormat` record and schema own this object; `TlvMetadata`
+pairs it with the unchanged nine-field `TlvDefinition`. `TlvRegistry.metadata()`
+returns immutable views, and compatibility templates carry the same object.
+
+All numeric-format members are required, including explicit null `defaultValue`
+and `alignment` when absent: `signedness` (`unsigned`), `byteOrder` (`big-endian`),
+`unit` (`seconds`/`hertz`), `widthBytes`, inclusive `minimum`/`maximum`, `required`,
+`defaultValue`, `representations` (`hexadecimal`, `decimal`), and `alignment`.
+Alignment contains `multipleOf`, absolute sibling `selectorPath` and
+`selectorValue`. Its rule applies only when that actual parent instance selects
+that enum value. A null format means no numeric editor; an integer codec continues
+to identify existing enums. `required` describes operational presence, not a
+request to fill draft templates or insert omitted defaults.
+
+Loading rejects unknown/missing members, wrong enums, impossible storage ranges,
+invalid defaults, non-leaf/non-byte-array targets, mismatched widths and invalid
+sibling selectors. Composition retains metadata and prefixes selector paths.
+Only the seven [TLV 41 leaves](../development/tlv41/design.md) are enabled.

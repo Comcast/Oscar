@@ -28,6 +28,7 @@ class EmbeddedServiceCatalogTest {
             .collect(Collectors.toSet());
     Set<String> schemaFields = new HashSet<>(fields);
     schemaFields.add("reference");
+    schemaFields.add("displayFormat");
     assertEquals(
         schemaFields,
         schema
@@ -49,6 +50,7 @@ class EmbeddedServiceCatalogTest {
           JSONObject entry = (JSONObject) value;
           Set<String> actual = new HashSet<>(entry.keySet());
           actual.remove("reference");
+          actual.remove("displayFormat");
           assertEquals(fields, actual, path + " " + entry.getJSONArray("path"));
         }
         catalog.remove("parentPath");

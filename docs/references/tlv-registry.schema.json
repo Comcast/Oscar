@@ -127,6 +127,110 @@
         "reference": {
           "type": "string",
           "pattern": "^(?!.*\\.\\.)[a-zA-Z0-9.-]+\\.json$"
+        },
+        "displayFormat": {
+          "$ref": "#/$defs/numericFormat"
+        }
+      }
+    },
+    "numericFormat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signedness",
+        "byteOrder",
+        "unit",
+        "widthBytes",
+        "minimum",
+        "maximum",
+        "required",
+        "defaultValue",
+        "representations",
+        "alignment"
+      ],
+      "properties": {
+        "signedness": {
+          "const": "unsigned"
+        },
+        "byteOrder": {
+          "const": "big-endian"
+        },
+        "unit": {
+          "enum": [
+            "seconds",
+            "hertz"
+          ]
+        },
+        "widthBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "minimum": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "maximum": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "defaultValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "representations": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "hexadecimal",
+              "decimal"
+            ]
+          }
+        },
+        "alignment": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/numericAlignment"
+            }
+          ]
+        }
+      }
+    },
+    "numericAlignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "multipleOf",
+        "selectorPath",
+        "selectorValue"
+      ],
+      "properties": {
+        "multipleOf": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "selectorPath": {
+          "$ref": "#/$defs/path"
+        },
+        "selectorValue": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
         }
       }
     }
