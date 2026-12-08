@@ -30,7 +30,7 @@ and [4.0 source map](../../../skills/oscar-docsis-40-config-tlvs/references/sour
 | 41.3 | Default scanning / 22.3 | 2 | seconds | 0–65535 | optional / no injected value | repeatable |
 
 Numeric fields are unsigned fixed-width values serialized most significant octet
-first. Independent byte vectors establish the implementation contract. Storage
+first (§C.1 in both pinned issues explicitly requires network-byte order). Independent byte vectors establish the implementation contract. Storage
 ranges do not establish RF capability or operational suitability. Missing required
 frequency attributes cause CM ignore behavior; preserve draft fragments and
 valueless templates rather than fabricating defaults. Timeout zero requests one

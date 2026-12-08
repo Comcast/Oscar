@@ -328,7 +328,20 @@ public class TlvConfigurationFileParser extends tlvBaseListener {
         : containerInstances.get(aqsSubTypeHierarchyStack.size() - 1);
   }
 
+  /** Reject bare decimal syntax on nonnumeric definitions; quoted string contents remain text. */
+  private static void validateNumericMarker(
+      org.antlr.v4.runtime.Token token, JSONObject definition) {
+    if (token.getType() == tlvLexer.DECIMAL_VALUE && !definition.has("displayFormat")) {
+      throw new IllegalArgumentException(
+          com.comcast.oscar.datatype.NumericTlvValue.context(definition)
+              + ": decimal input is not supported for this field");
+    }
+  }
+
   private JSONObject trackDefinition(JSONObject definition) {
+    if (joWorkingTLVDictionary.getInt(Dictionary.TYPE) == 41
+        && (iConfigurationFileType == ConfigurationFile.DOCSIS_VER_31
+            || iConfigurationFileType == ConfigurationFile.DOCSIS_VER_40)) return definition;
     if ((iConfigurationFileType == ConfigurationFile.DOCSIS_VER_40
             || iConfigurationFileType == ConfigurationFileTypeConstants.DPOG_10_CONFIGURATION_TYPE)
         && !seenDefinitions.add(definition)) {
@@ -414,6 +427,7 @@ public class TlvConfigurationFileParser extends tlvBaseListener {
             "TlvConfigurationFileParser.enterSubTypeValue(): SubValue:  "
                 + ctx.getStart().getText());
 
+    validateNumericMarker(ctx.getStart(), valueTarget());
     DictionaryTLV.updateDictionaryValue(
         aqsSubTypeHierarchyStack,
         valueTarget(),
@@ -439,6 +453,7 @@ public class TlvConfigurationFileParser extends tlvBaseListener {
 
     String value = com.comcast.oscar.utilities.TlvTextString.decode(ctx.getStart().getText());
     JSONObject target = valueTarget();
+    validateNumericMarker(ctx.getStart(), target);
     if (iConfigurationFileType == ConfigurationFile.DOCSIS_VER_31
         && java.util.Set.of(201, 216, 219, 220, 221).contains(target.getInt(Dictionary.TYPE))) {
       String hex = value.replace(":", "");
@@ -486,6 +501,10 @@ public class TlvConfigurationFileParser extends tlvBaseListener {
     if (iConfigurationFileType == ConfigurationFile.DOCSIS_VER_31
         || iConfigurationFileType == ConfigurationFile.DOCSIS_VER_40) {
       com.comcast.oscar.tlv.DocsisVendorExtension.validate(jaTlvDictionary);
+      com.comcast.oscar.tlv.DownstreamChannelList.validate(
+          jaTlvDictionary,
+          com.comcast.oscar.dictionary.TlvRegistry.forFamily(
+              iConfigurationFileType == ConfigurationFile.DOCSIS_VER_40 ? "docsis40" : "docsis"));
     }
     byte[] baTlvAssembler = null;
 

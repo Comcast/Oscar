@@ -67,6 +67,8 @@ HEX_BYTE_LOWER_CASE   : HEX_NIBBLE_LOWERCASE HEX_NIBBLE_LOWERCASE;
 ALPHA_NUMERIC           : ([a-zA-Z0-9]);
 
 //mgarcia - 150416 - Added $
+DECIMAL_VALUE           : 'decimal:' ~[;{} \t\r\n]*;
+
 IDENTIFIER              : ([a-zA-Z0-9]|'-'|'_'|'\''|'$'|'.')+;
 
 SINGLE_QUOTE_STRING     : SINGLE_QUOTE IDENTIFIER SINGLE_QUOTE;
@@ -177,6 +179,7 @@ type :  IDENTIFIER;
 //Value that is inserted in the JSON Object Dictionary
 typeValue       : (
                       INT
+                |     DECIMAL_VALUE
                 |     IDENTIFIER
                 |     VALUE_BIT_ARRAY
                 |     VALUE_DOUBLE_BYTE_ARRAY
@@ -199,6 +202,7 @@ typeValue       : (
 
 subTypeValue    : (
                       INT
+                |     DECIMAL_VALUE
                 |     IDENTIFIER
                 |     VALUE_BIT_ARRAY
                 |     VALUE_DOUBLE_BYTE_ARRAY

@@ -1202,7 +1202,7 @@ Design and acceptance: [TLV 41](tlv41/design.md).
 
 ## N41-T2
 
-Active: Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.
+Complete: Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.
 
 Requirement: [N41-R2](../wiki/Requirements.md#n41-r2). Architecture: [N41-A1](../architecture.md#n41-a1).
 Design and acceptance: [TLV 41](tlv41/design.md).
@@ -1215,7 +1215,7 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     "anchor": "n41-t2",
     "title": "Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Complete",
     "requirements": [
       "N41-R2"
     ],
@@ -1232,16 +1232,10 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     "tests": [
       "src/test/java/com/comcast/oscar/tlv/DownstreamChannelListTest.java"
     ],
-    "planned": [
-      "src/com/comcast/oscar/datatype/NumericTlvValue.java",
-      "src/com/comcast/oscar/tlv/DownstreamChannelList.java",
-      "src/com/comcast/oscar/tlv/TlvAssembler.java",
-      "src/com/comcast/oscar/parser/TlvConfigurationFileParser.java",
-      "ANTLR/grammar/tlv.g4",
-      "src/test/java/com/comcast/oscar/tlv/DownstreamChannelListTest.java"
-    ],
     "acceptance": "Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.",
-    "evidence": []
+    "evidence": [
+      ".arc/evidence/tlv41-input-2026-12-08.json"
+    ]
   }
 ]
 ```

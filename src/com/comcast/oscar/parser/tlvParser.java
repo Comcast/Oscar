@@ -27,11 +27,11 @@ public class tlvParser extends Parser {
 		LBRACKET=36, RBRACKET=37, TICK=38, INT=39, SINGLE_INT=40, SINGLE_OCTET=41, 
 		IP_PORT_RANGE=42, HEX_NIBBLE=43, HEX_NIBBLE_UPPERCASE=44, HEX_NIBBLE_LOWERCASE=45, 
 		HEX_BYTE=46, HEX_BYTE_UPPER_CASE=47, HEX_BYTE_LOWER_CASE=48, ALPHA_NUMERIC=49, 
-		IDENTIFIER=50, SINGLE_QUOTE_STRING=51, EMBEDDED_STRING=52, HEX_ARRAY=53, 
-		VALUE_BIT_ARRAY=54, VALUE_DOUBLE_BYTE_ARRAY=55, MAC_ADDRESS_ARRAY=56, 
-		IPv4_ADDRESS=57, IPv4_TRANSPORT_ADDRESS=58, IPv6_ADDRESS=59, IPv6_TRANSPORT_ADDRESS=60, 
-		MULTI_LINE_COMMENT=61, INT_OID=62, STRING_OID=63, EMBEDDED_NO_STRING=64, 
-		SINGLE_QUOTE_NO_STRING=65, SNMP_OID_1=66, SNMP_OID=67;
+		DECIMAL_VALUE=50, IDENTIFIER=51, SINGLE_QUOTE_STRING=52, EMBEDDED_STRING=53, 
+		HEX_ARRAY=54, VALUE_BIT_ARRAY=55, VALUE_DOUBLE_BYTE_ARRAY=56, MAC_ADDRESS_ARRAY=57, 
+		IPv4_ADDRESS=58, IPv4_TRANSPORT_ADDRESS=59, IPv6_ADDRESS=60, IPv6_TRANSPORT_ADDRESS=61, 
+		MULTI_LINE_COMMENT=62, INT_OID=63, STRING_OID=64, EMBEDDED_NO_STRING=65, 
+		SINGLE_QUOTE_NO_STRING=66, SNMP_OID_1=67, SNMP_OID=68;
 	public static final int
 		RULE_configType = 0, RULE_startTLV = 1, RULE_rawTlv = 2, RULE_tlv = 3, 
 		RULE_sTlv = 4, RULE_type = 5, RULE_typeValue = 6, RULE_subTypeValue = 7, 
@@ -66,12 +66,12 @@ public class tlvParser extends Parser {
 			"DOT", "COLON", "SINGLE_QUOTE", "DOUBLE_QUOTE", "QUOTED_STRING", "LBRACKET", 
 			"RBRACKET", "TICK", "INT", "SINGLE_INT", "SINGLE_OCTET", "IP_PORT_RANGE", 
 			"HEX_NIBBLE", "HEX_NIBBLE_UPPERCASE", "HEX_NIBBLE_LOWERCASE", "HEX_BYTE", 
-			"HEX_BYTE_UPPER_CASE", "HEX_BYTE_LOWER_CASE", "ALPHA_NUMERIC", "IDENTIFIER", 
-			"SINGLE_QUOTE_STRING", "EMBEDDED_STRING", "HEX_ARRAY", "VALUE_BIT_ARRAY", 
-			"VALUE_DOUBLE_BYTE_ARRAY", "MAC_ADDRESS_ARRAY", "IPv4_ADDRESS", "IPv4_TRANSPORT_ADDRESS", 
-			"IPv6_ADDRESS", "IPv6_TRANSPORT_ADDRESS", "MULTI_LINE_COMMENT", "INT_OID", 
-			"STRING_OID", "EMBEDDED_NO_STRING", "SINGLE_QUOTE_NO_STRING", "SNMP_OID_1", 
-			"SNMP_OID"
+			"HEX_BYTE_UPPER_CASE", "HEX_BYTE_LOWER_CASE", "ALPHA_NUMERIC", "DECIMAL_VALUE", 
+			"IDENTIFIER", "SINGLE_QUOTE_STRING", "EMBEDDED_STRING", "HEX_ARRAY", 
+			"VALUE_BIT_ARRAY", "VALUE_DOUBLE_BYTE_ARRAY", "MAC_ADDRESS_ARRAY", "IPv4_ADDRESS", 
+			"IPv4_TRANSPORT_ADDRESS", "IPv6_ADDRESS", "IPv6_TRANSPORT_ADDRESS", "MULTI_LINE_COMMENT", 
+			"INT_OID", "STRING_OID", "EMBEDDED_NO_STRING", "SINGLE_QUOTE_NO_STRING", 
+			"SNMP_OID_1", "SNMP_OID"
 		};
 	}
 	private static final String[] _SYMBOLIC_NAMES = makeSymbolicNames();
@@ -428,6 +428,7 @@ public class tlvParser extends Parser {
 	@SuppressWarnings("CheckReturnValue")
 	public static class TypeValueContext extends ParserRuleContext {
 		public TerminalNode INT() { return getToken(tlvParser.INT, 0); }
+		public TerminalNode DECIMAL_VALUE() { return getToken(tlvParser.DECIMAL_VALUE, 0); }
 		public TerminalNode IDENTIFIER() { return getToken(tlvParser.IDENTIFIER, 0); }
 		public TerminalNode VALUE_BIT_ARRAY() { return getToken(tlvParser.VALUE_BIT_ARRAY, 0); }
 		public TerminalNode VALUE_DOUBLE_BYTE_ARRAY() { return getToken(tlvParser.VALUE_DOUBLE_BYTE_ARRAY, 0); }
@@ -463,7 +464,7 @@ public class tlvParser extends Parser {
 			{
 			setState(58);
 			_la = _input.LA(1);
-			if ( !((((_la) & ~0x3f) == 0 && ((1L << _la) & 2297962293981347840L) != 0)) ) {
+			if ( !((((_la) & ~0x3f) == 0 && ((1L << _la) & 4597049903753986048L) != 0)) ) {
 			_errHandler.recoverInline(this);
 			}
 			else {
@@ -509,6 +510,7 @@ public class tlvParser extends Parser {
 	@SuppressWarnings("CheckReturnValue")
 	public static class SubTypeValueContext extends ParserRuleContext {
 		public TerminalNode INT() { return getToken(tlvParser.INT, 0); }
+		public TerminalNode DECIMAL_VALUE() { return getToken(tlvParser.DECIMAL_VALUE, 0); }
 		public TerminalNode IDENTIFIER() { return getToken(tlvParser.IDENTIFIER, 0); }
 		public TerminalNode VALUE_BIT_ARRAY() { return getToken(tlvParser.VALUE_BIT_ARRAY, 0); }
 		public TerminalNode VALUE_DOUBLE_BYTE_ARRAY() { return getToken(tlvParser.VALUE_DOUBLE_BYTE_ARRAY, 0); }
@@ -544,7 +546,7 @@ public class tlvParser extends Parser {
 			{
 			setState(64);
 			_la = _input.LA(1);
-			if ( !((((_la) & ~0x3f) == 0 && ((1L << _la) & 2297962293981347840L) != 0)) ) {
+			if ( !((((_la) & ~0x3f) == 0 && ((1L << _la) & 4597049903753986048L) != 0)) ) {
 			_errHandler.recoverInline(this);
 			}
 			else {
@@ -760,7 +762,7 @@ public class tlvParser extends Parser {
 				setState(84); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
-			} while ( (((_la) & ~0x3f) == 0 && ((1L << _la) & 1125899906846208L) != 0) );
+			} while ( (((_la) & ~0x3f) == 0 && ((1L << _la) & 2251799813688832L) != 0) );
 			setState(86);
 			match(RBRACE);
 			}
@@ -1298,7 +1300,7 @@ public class tlvParser extends Parser {
 				setState(136); 
 				_errHandler.sync(this);
 				_la = _input.LA(1);
-			} while ( (((_la) & ~0x3f) == 0 && ((1L << _la) & 1125899906846208L) != 0) );
+			} while ( (((_la) & ~0x3f) == 0 && ((1L << _la) & 2251799813688832L) != 0) );
 			setState(138);
 			match(RBRACE);
 			}
@@ -1315,7 +1317,7 @@ public class tlvParser extends Parser {
 	}
 
 	public static final String _serializedATN =
-		"\u0004\u0001C\u008d\u0002\u0000\u0007\u0000\u0002\u0001\u0007\u0001\u0002"+
+		"\u0004\u0001D\u008d\u0002\u0000\u0007\u0000\u0002\u0001\u0007\u0001\u0002"+
 		"\u0002\u0007\u0002\u0002\u0003\u0007\u0003\u0002\u0004\u0007\u0004\u0002"+
 		"\u0005\u0007\u0005\u0002\u0006\u0007\u0006\u0002\u0007\u0007\u0007\u0002"+
 		"\b\u0007\b\u0002\t\u0007\t\u0002\n\u0007\n\u0002\u000b\u0007\u000b\u0002"+
@@ -1338,7 +1340,7 @@ public class tlvParser extends Parser {
 		"\u0011\u0087\b\u0011\u000b\u0011\f\u0011\u0088\u0001\u0011\u0001\u0011"+
 		"\u0001\u0011\u0001j\u0000\u0012\u0000\u0002\u0004\u0006\b\n\f\u000e\u0010"+
 		"\u0012\u0014\u0016\u0018\u001a\u001c\u001e \"\u0000\u0002\u0001\u0000"+
-		"\u0001\b\u0004\u0000##\'\'225<\u0098\u0000$\u0001\u0000\u0000\u0000\u0002"+
+		"\u0001\b\u0004\u0000##\'\'236=\u0098\u0000$\u0001\u0000\u0000\u0000\u0002"+
 		"+\u0001\u0000\u0000\u0000\u0004-\u0001\u0000\u0000\u0000\u00062\u0001"+
 		"\u0000\u0000\u0000\b5\u0001\u0000\u0000\u0000\n8\u0001\u0000\u0000\u0000"+
 		"\f:\u0001\u0000\u0000\u0000\u000e@\u0001\u0000\u0000\u0000\u0010K\u0001"+
@@ -1352,24 +1354,24 @@ public class tlvParser extends Parser {
 		"+\'\u0001\u0000\u0000\u0000+(\u0001\u0000\u0000\u0000+)\u0001\u0000\u0000"+
 		"\u0000+*\u0001\u0000\u0000\u0000,\u0003\u0001\u0000\u0000\u0000-.\u0005"+
 		"\t\u0000\u0000./\u0005\'\u0000\u0000/0\u0005#\u0000\u000001\u0005\u001b"+
-		"\u0000\u00001\u0005\u0001\u0000\u0000\u000023\u00052\u0000\u000034\u0003"+
-		"\f\u0006\u00004\u0007\u0001\u0000\u0000\u000056\u00052\u0000\u000067\u0003"+
-		"\u000e\u0007\u00007\t\u0001\u0000\u0000\u000089\u00052\u0000\u00009\u000b"+
+		"\u0000\u00001\u0005\u0001\u0000\u0000\u000023\u00053\u0000\u000034\u0003"+
+		"\f\u0006\u00004\u0007\u0001\u0000\u0000\u000056\u00053\u0000\u000067\u0003"+
+		"\u000e\u0007\u00007\t\u0001\u0000\u0000\u000089\u00053\u0000\u00009\u000b"+
 		"\u0001\u0000\u0000\u0000:>\u0007\u0001\u0000\u0000;?\u0005\u001b\u0000"+
-		"\u0000<=\u0005\u001b\u0000\u0000=?\u0005=\u0000\u0000>;\u0001\u0000\u0000"+
+		"\u0000<=\u0005\u001b\u0000\u0000=?\u0005>\u0000\u0000>;\u0001\u0000\u0000"+
 		"\u0000><\u0001\u0000\u0000\u0000?\r\u0001\u0000\u0000\u0000@D\u0007\u0001"+
 		"\u0000\u0000AE\u0005\u001b\u0000\u0000BC\u0005\u001b\u0000\u0000CE\u0005"+
-		"=\u0000\u0000DA\u0001\u0000\u0000\u0000DB\u0001\u0000\u0000\u0000E\u000f"+
+		">\u0000\u0000DA\u0001\u0000\u0000\u0000DB\u0001\u0000\u0000\u0000E\u000f"+
 		"\u0001\u0000\u0000\u0000FL\u0003\u0004\u0002\u0000GL\u0003\b\u0004\u0000"+
 		"HL\u0003\u0014\n\u0000IL\u0003\u0016\u000b\u0000JL\u0003 \u0010\u0000"+
 		"KF\u0001\u0000\u0000\u0000KG\u0001\u0000\u0000\u0000KH\u0001\u0000\u0000"+
 		"\u0000KI\u0001\u0000\u0000\u0000KJ\u0001\u0000\u0000\u0000L\u0011\u0001"+
-		"\u0000\u0000\u0000MN\u00052\u0000\u0000N\u0013\u0001\u0000\u0000\u0000"+
+		"\u0000\u0000\u0000MN\u00053\u0000\u0000N\u0013\u0001\u0000\u0000\u0000"+
 		"OP\u0003\u0012\t\u0000PR\u0005\u0019\u0000\u0000QS\u0003\u0010\b\u0000"+
 		"RQ\u0001\u0000\u0000\u0000ST\u0001\u0000\u0000\u0000TR\u0001\u0000\u0000"+
 		"\u0000TU\u0001\u0000\u0000\u0000UV\u0001\u0000\u0000\u0000VW\u0005\u001a"+
-		"\u0000\u0000W\u0015\u0001\u0000\u0000\u0000X\\\u00052\u0000\u0000Y]\u0005"+
-		"\u001b\u0000\u0000Z[\u0005\u001b\u0000\u0000[]\u0005=\u0000\u0000\\Y\u0001"+
+		"\u0000\u0000W\u0015\u0001\u0000\u0000\u0000X\\\u00053\u0000\u0000Y]\u0005"+
+		"\u001b\u0000\u0000Z[\u0005\u001b\u0000\u0000[]\u0005>\u0000\u0000\\Y\u0001"+
 		"\u0000\u0000\u0000\\Z\u0001\u0000\u0000\u0000]\u0017\u0001\u0000\u0000"+
 		"\u0000^a\u0005\n\u0000\u0000_a\u0005\u000b\u0000\u0000`^\u0001\u0000\u0000"+
 		"\u0000`_\u0001\u0000\u0000\u0000a\u0019\u0001\u0000\u0000\u0000bi\t\u0000"+
@@ -1389,7 +1391,7 @@ public class tlvParser extends Parser {
 		"\u0000\u0000xy\u0005#\u0000\u0000y\u001f\u0001\u0000\u0000\u0000z{\u0003"+
 		"\u0018\f\u0000{|\u0003\u001a\r\u0000|}\u0003\u001c\u000e\u0000}\u0081"+
 		"\u0003\u001e\u000f\u0000~\u0082\u0005\u001b\u0000\u0000\u007f\u0080\u0005"+
-		"\u001b\u0000\u0000\u0080\u0082\u0005=\u0000\u0000\u0081~\u0001\u0000\u0000"+
+		"\u001b\u0000\u0000\u0080\u0082\u0005>\u0000\u0000\u0081~\u0001\u0000\u0000"+
 		"\u0000\u0081\u007f\u0001\u0000\u0000\u0000\u0082!\u0001\u0000\u0000\u0000"+
 		"\u0083\u0084\u0003\u0000\u0000\u0000\u0084\u0086\u0005\u0019\u0000\u0000"+
 		"\u0085\u0087\u0003\u0002\u0001\u0000\u0086\u0085\u0001\u0000\u0000\u0000"+

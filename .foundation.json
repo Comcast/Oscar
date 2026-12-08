@@ -295,6 +295,12 @@
         "previous": "7dec617adcb7ff5f70c4211042a37aa36e5ed18241fc5bc5bb95187b8f15addc",
         "reason": "Add approved TLV 41 decimal presentation and ordered-instance work without changing historical acceptance.",
         "reference": "2026-12-08 user request; descending extension and feature-scoped ARC acceptance explicitly approved"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "1deae52590228254a8c81fb8c9571f59d5ac995cafd84318d399d4d2e286749c",
+        "reason": "Accept executed TLV 41 input tests while retaining initial plan and dependencies.",
+        "reference": "2026-12-08 N41-T2 input acceptance"
       }
     ],
     "evidence_storage": "local"

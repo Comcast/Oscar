@@ -23,3 +23,20 @@ After corrections the same regressions plus NumericMetadataTest,
 EmbeddedServiceCatalogTest and TlvRegistryTest passed. Command:
 `mvn -q -Dtest=DownstreamChannelListRegistryTest,NumericMetadataTest,EmbeddedServiceCatalogTest,TlvRegistryTest test`.
 Local receipt: `.arc/evidence/tlv41-registry-2026-12-08.json`.
+
+## Input checkpoint
+
+Before parser fixes: DownstreamChannelListTest ran 3 cases, 2 failures and
+1 error, no skips. It demonstrated duplicate singleton acceptance, acceptance of
+incorrect numeric hex width, and rejection of valid repeated DOCSIS 4.0 parents.
+After fixes: all 13 parameterized cases pass, including a loop across all seven
+leaves and independent storage vectors, zero/max/overflow/negative/malformed/empty
+values, leading zeros and digit-only hex, selector-order/parent-local alignment,
+1/2/3/5 roots, 17 full entries (255 octets) and oversized payload rejection.
+Valueless templates retain the preexisting null/empty-wire behavior.
+Receipt `.arc/evidence/tlv41-input-2026-12-08.json` captures the focused suites.
+
+The supplied customer binary was moved byte-identically from the root to ignored
+`local/tlv41-customer/`. It remains private. Public regressions use an allowlisted
+TLV 41 structure with every value replaced by lab values; no other customer TLVs
+or identifying metadata are copied into tracked fixtures.
