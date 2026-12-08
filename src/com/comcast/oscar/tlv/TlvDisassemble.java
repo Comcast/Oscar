@@ -163,8 +163,34 @@ public class TlvDisassemble extends TlvDictionary {
       liTlvBuffer = variableBinding.getTopLevelTlvList();
     }
 
+    // The legacy fetch-by-type path concatenates repeated roots. Type 41 needs
+    // each original boundary; reuse the existing framed walk and bounded decoder.
+    java.util.Iterator<byte[]> downstreamInstances = null;
+    if ((TLV_TYPE_DOCSIS.equals(getDictionaryTableName())
+            || TLV_TYPE_DOCSIS_40.equals(getDictionaryTableName()))
+        && liTlvBuffer.contains(41)) {
+      TlvBuilder source = tlvBuffer;
+      if (source == null) {
+        source = new TlvBuilder();
+        source.add(variableBinding);
+      }
+      downstreamInstances =
+          source.sortByTopLevelTlv(getTopLevelByteLength()).stream()
+              .filter(encoded -> Byte.toUnsignedInt(encoded[0]) == 41)
+              .iterator();
+    }
+
     // Get Major TLV from tlvBuffer via Map Type -> Byte Length
     for (Integer iType : liTlvBuffer) {
+      if (iType == 41 && downstreamInstances != null) {
+        try {
+          jaTlvDictionary.put(
+              decodeBoundedInstance(downstreamInstances.next(), super.getTlvDictionary(iType)));
+        } catch (TlvException failure) {
+          throw new IllegalArgumentException("Cannot decode TLV 41 instance", failure);
+        }
+        continue;
+      }
 
       // mgarcia - Added 140103 - Need a new Buffer for each Type Look up
       boasTlvBufferTemp = new ByteArrayOutputStream();

@@ -27,6 +27,8 @@ New feature designs and validation reports are subordinate to that ARC.
 
 ## Current Python integration
 
+- [Binary-first public and opt-in private fixture validation](python/binary-first.md)
+
 - [Python standards, native QA and adoption scope](python/standards.md)
 
 - [Current Python JPype migration and acceptance](python/jpype-review.md)

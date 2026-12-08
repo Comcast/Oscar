@@ -1,0 +1,45 @@
+/* Complete synthetic DOCSIS 3.1 lab profile. All values are invented.
+ * Generate with the independent direct-Java test and public-lab-key.
+ * No customer payloads, identifiers, addresses or MIC bytes are retained. */
+Docsis {
+  NetworkAccess 1;
+  MaxCPEAllowed 2;
+  UpstreamServiceFlow {
+    ServiceFlowReference 1001;
+    QualityOfServiceParameterSetType 07;
+    MaxSubstainedTrafficRate 100000000;
+    SchedulingType 2;
+  }
+  DownstreamServiceFlow {
+    ServiceFlowReference 2001;
+    QualityOfServiceParameterSetType 07;
+    MaxSubstainedTrafficRate 1000000000;
+  }
+  SNMPv1v2cCoexistenceConfig {
+    SNMPv1v2cCommunityName "lab-read";
+    SNMPv1v2cTransportAddressAccess {
+      SNMPv1v2cTransportAddress 192.0.2.10(161);
+      SNMPv1v2cTransportMask 255.255.255.255(65535);
+    }
+    SNMPv1v2cAccessViewType 1;
+    SNMPv1v2cAccessViewName "lab-view-a";
+  }
+  SNMPv1v2cCoexistenceConfig {
+    SNMPv1v2cCommunityName "lab-write";
+    SNMPv1v2cTransportAddressAccess {
+      SNMPv1v2cTransportAddress 198.51.100.20(161);
+    }
+    SNMPv1v2cAccessViewType 2;
+    SNMPv1v2cAccessViewName "lab-view-b";
+  }
+  UnknownTLV 242 "00A5FF5A";
+  DownstreamChannelList {
+    DownstreamFrequencyRange {
+      DownstreamFrequencyRangeTimeout 000A;
+      DownstreamFrequencyRangeStart 1AD27480;
+      DownstreamFrequencyRangeEnd 1C40AA80;
+      DownstreamFrequencyRangeStepSize 005B8D80;
+      DownstreamFrequencyRangeChannelType 1;
+    }
+  }
+}

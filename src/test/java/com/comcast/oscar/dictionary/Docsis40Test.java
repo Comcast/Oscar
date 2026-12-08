@@ -243,6 +243,13 @@ class Docsis40Test {
       case 28 -> "MaxClassifiers 8;";
       case 29 -> "PrivacyEnable 1;";
       case 40 -> "EnableTestModes 0;";
+      case 41 ->
+          "DownstreamChannelList { SingleDownstreamChannel {"
+              + " SingleDownstreamChannelTimeout 001E; SingleDownstreamChannelFrequency 1AD27480;"
+              + " SingleDownstreamChannelType 1; } DownstreamFrequencyRange {"
+              + " DownstreamFrequencyRangeTimeout 003C; DownstreamFrequencyRangeStart 1AD27480;"
+              + " DownstreamFrequencyRangeEnd 20C85580; DownstreamFrequencyRangeStepSize 005B8D80;"
+              + " DownstreamFrequencyRangeChannelType 1; } DefaultScanning 001E; }";
       case 43 -> extension(path.equals(List.of(43, 6, 3)));
       case 55 -> "SnmpCpeAccessControl 0;";
       case 59 -> "TftpModemAddressIPv6 2001:db8:0:0:0:0:0:1;";

@@ -8,12 +8,15 @@ import com.comcast.oscar.configurationfile.ConfigurationFile;
 import com.comcast.oscar.configurationfile.ConfigurationFileExport;
 import com.comcast.oscar.configurationfile.ConfigurationFileImport;
 import com.comcast.oscar.configurationfile.TemplateBannerLevel;
+import com.comcast.oscar.datatype.NumericRepresentation;
 import com.comcast.oscar.dictionary.TlvDictionary;
+import com.comcast.oscar.dictionary.TlvMetadata;
 import com.comcast.oscar.netsnmp.NetSNMP;
 import com.comcast.oscar.tlv.TlvBuilder;
 import com.comcast.oscar.tlv.TlvVariableBinding;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.List;
 import org.apache.logging.log4j.CloseableThreadContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Filter;
@@ -164,10 +167,25 @@ public final class EmbeddedCodec {
    *     is not mutated; complete binary parity tests include integrity and padding.
    */
   public String decode(byte[] input, ConfigurationType selected) throws Failure {
+    return decode(input, selected, NumericRepresentation.HEXADECIMAL);
+  }
+
+  /**
+   * Export binary with an explicit numeric presentation through the same Java engine.
+   *
+   * @param input nonempty immutable-by-contract configuration bytes
+   * @param selected required configuration edition
+   * @param representation non-null numeric selector; hexadecimal preserves default behavior
+   * @return reimportable text, with opaque and enum codecs unchanged
+   * @throws Failure for invalid selectors, malformed input or engine failure; diagnostics redacted
+   */
+  public String decode(
+      byte[] input, ConfigurationType selected, NumericRepresentation representation)
+      throws Failure {
     return execute(
         FailureCategory.DECODE,
         () -> {
-          if (selected == null) {
+          if (selected == null || representation == null) {
             throw new Failure(FailureCategory.CONFIGURATION);
           }
           if (input == null || input.length == 0 || input.length > MAX_PAYLOAD_BYTES) {
@@ -178,6 +196,7 @@ public final class EmbeddedCodec {
               new TlvVariableBinding(
                   input, new TlvDictionary(selected.dictionary).getTopLevelByteLength()));
           var exporter = new ConfigurationFileExport(builder, selected.code);
+          exporter.setNumericRepresentation(representation);
           if (selected.header.equals("DPoE")) {
             // Preserve the accepted predecessor's guard: compare parameter bytes after
             // existing DOCSIS-envelope stripping, never normalize the actual output bytes.
@@ -199,6 +218,22 @@ public final class EmbeddedCodec {
             throw new Failure(FailureCategory.DECODE);
           }
           return result;
+        });
+  }
+
+  /**
+   * Discover immutable selected-edition metadata without copying path/range tables into consumers.
+   *
+   * @param selected required explicit edition, including edition-specific PacketCable filtering
+   * @return complete catalog view; null displayFormat means no numeric editor
+   * @throws Failure for an absent selector or incompatible catalog; diagnostics redacted
+   */
+  public List<TlvMetadata> definitions(ConfigurationType selected) throws Failure {
+    return execute(
+        FailureCategory.CONFIGURATION,
+        () -> {
+          if (selected == null) throw new Failure(FailureCategory.CONFIGURATION);
+          return new TlvDictionary(selected.dictionary).metadata();
         });
   }
 

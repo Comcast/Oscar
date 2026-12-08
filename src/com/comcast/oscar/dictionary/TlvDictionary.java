@@ -30,6 +30,15 @@ public class TlvDictionary {
   private String table;
   private TlvRegistry registry;
 
+  /**
+   * Return immutable registry metadata for this dictionary's selected edition.
+   *
+   * @return all definition views in catalog order, including optional numeric formats
+   */
+  public java.util.List<TlvMetadata> metadata() {
+    return registry.metadata();
+  }
+
   /** Creates a DOCSIS dictionary backed by the bundled JSON registry; performs no file writes. */
   public TlvDictionary() {
     this(DOCSIS_DICTIONARY_TABLE_NAME);

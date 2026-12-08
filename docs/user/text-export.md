@@ -80,30 +80,48 @@ invalid lookups, malformed decoded entries and failed writes. Existing API and
 CVC round-trip tests independently check binary preservation, including
 fragmented certificates. See [API round trips](../development/testing/api-roundtrip-tests.md).
 
-## TODO: Optional numeric display for short byte arrays
+<a id="todo-optional-numeric-display-for-short-byte-arrays"></a>
 
-- [ ] Add an optional printable text-export mode that displays eligible byte-array
-  values of one through four bytes as decimal integers. Keep existing canonical
-  hex export as the default. Expose the option through a reusable API for CLI
-  and OSCAR-UI consumers.
-- [ ] Review an optional registry presentation field (proposed name:
-  `displayFormat`) to identify verified numeric byte-array fields. Define width,
-  signedness, byte order, units and allowed ranges through existing metadata
-  where possible; extend the schema and public metadata API only where needed.
-  Payload length alone does not establish numeric meaning: preserve hex for
-  opaque/vendor data, bit strings and other nonnumeric fields.
-- [ ] Decide whether this is a display-only report or reimportable configuration
-  text. A decimal string under the existing byte-array codec can be read as hex;
-  do not silently emit ambiguous canonical input. If reimportable, define an
-  unambiguous representation and implement parser support before enabling it.
-- [ ] Preserve exact encoded width and leading zero bytes. Verify 8/16/24/32-bit
-  cases, signed and unsigned boundaries, byte order, zero and invalid input.
-  Use a sufficiently wide numeric representation for unsigned 32-bit values.
-  Example: `00:00:01:00` displays as decimal `256` in big-endian numeric mode,
-  while retaining its four-byte encoding. Empty and longer arrays remain hex.
-- [ ] Add independent byte-vector tests and, if reimportable, exact export/import
-  round trips. Update the architecture, registry-format guide and user/API docs
-  when implemented. Correct inherently numeric registry codecs upstream where
-  appropriate rather than using presentation metadata to conceal codec defects.
+## Numeric TLV 41 input and output
 
-Status: deferred design; no new registry field or export behavior is implemented.
+The seven verified timeout/frequency leaves under TLV 41 accept explicit
+`decimal:30` input. Bare digit strings retain legacy hexadecimal meaning:
+`DefaultScanning 0030;` stores 48 seconds; `DefaultScanning decimal:30;` stores
+30 seconds (`00:1E`). Leading zeros are retained in the fixed two/four-octet
+wire payload. Negative, malformed, overflowing and wrong-width values fail with
+field name and TLV path. Containers, existing channel-type enums and opaque data
+are excluded from numeric editors.
+
+Hexadecimal remains the default export. For reimportable decimal text:
+
+```java
+exporter.setNumericRepresentation(
+    com.comcast.oscar.datatype.NumericRepresentation.DECIMAL);
+String decimalText = exporter.toPrettyPrint(false, true);
+```
+
+The setting is typed, rejects null, and persists for subsequent text/file output.
+`EmbeddedCodec.decode(bytes, edition, NumericRepresentation.DECIMAL)` exposes the
+same capability; the original two-argument overload preserves hex output.
+`EmbeddedCodec.definitions(edition)` or `TlvRegistry.metadata()` exposes immutable
+`TlvMetadata` definitions and optional `NumericFormat`. UI consumers can discover
+eligibility, units, range, width, conditional alignment and instance counts there;
+they need no TLV 41 path/conversion/range tables. No OSCAR-UI code changes are made.
+CLI decompilation accepts `-d decimal` (or `--decompile decimal`), combined with
+existing `s`/`d`/`v` options. Python usage is documented in [the API guide](python.md).
+
+Repeated 41, 41.1, 41.2 and 41.3 retain their source order and separate wire
+boundaries. Singleton attributes are counted inside each actual parent. Frequencies
+explicitly marked SC-QAM must align to 62500 Hz; this is separate from storage
+range and device capability. A 6 MHz minimum *supported device step* does not forbid
+smaller configured steps. Omitted optional timeouts are not inserted.
+
+**Descending ranges are an explicit OSCAR extension.** Both pinned MULPI issues
+require start < end; accepting descending input does not establish standards
+conformance or modem support. [Source audit and examples](../development/tlv41/design.md)
+distinguish that exception, storage vectors and operational constraints.
+
+The earlier general numeric-display proposal is implemented only for these seven
+verified unsigned 16/32-bit fields. Other byte-array fields, 8/24-bit activation,
+signed values and additional units remain deferred until their protocol semantics
+are independently verified. Width alone never enables numeric presentation.

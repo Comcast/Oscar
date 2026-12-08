@@ -10,6 +10,8 @@ import com.comcast.oscar.compiler.PacketCableConstants;
 import com.comcast.oscar.constants.Constants;
 import com.comcast.oscar.datatype.DataTypeDictionaryReference;
 import com.comcast.oscar.datatype.DataTypeFormatConversion;
+import com.comcast.oscar.datatype.NumericRepresentation;
+import com.comcast.oscar.datatype.NumericTlvValue;
 import com.comcast.oscar.dictionary.Dictionary;
 import com.comcast.oscar.dictionary.TlvDictionary;
 import com.comcast.oscar.netsnmp.NetSNMP;
@@ -83,6 +85,7 @@ public class ConfigurationFileExport {
   private final int configurationType;
   private boolean includeDefaults = true;
   private boolean textualOids = true;
+  private NumericRepresentation numericRepresentation = NumericRepresentation.HEXADECIMAL;
   private boolean suppressComments = false;
 
   public final String END_OF_CODE_BLOCK = "\\*EOCB*\\";
@@ -503,6 +506,25 @@ public class ConfigurationFileExport {
     this.includeDefaults = includeDefaults;
   }
 
+  /**
+   * Select presentation for registry-verified numeric byte arrays; other fields retain their codec.
+   *
+   * @param representation non-null typed selector; default is hexadecimal
+   * @throws NullPointerException if the selector is null
+   */
+  public void setNumericRepresentation(NumericRepresentation representation) {
+    numericRepresentation = Objects.requireNonNull(representation, "representation");
+  }
+
+  /**
+   * Return the current numeric presentation without decoding or modifying configuration data.
+   *
+   * @return current typed presentation selector
+   */
+  public NumericRepresentation getNumericRepresentation() {
+    return numericRepresentation;
+  }
+
   // Binary decoding and contiguous certificate fragment assembly.
 
   /** Decodes entries in wire order and joins only contiguous certificate fragments. */
@@ -633,6 +655,10 @@ public class ConfigurationFileExport {
           .append(TlvTextString.quote(entry.optString(Dictionary.VALUE, "")));
     } else if (entry.opt(Dictionary.VALUE) instanceof JSONArray varbinds) {
       appendSnmpValue(output, varbinds.getJSONObject(0));
+    } else if (entry.has(Dictionary.VALUE)
+        && entry.has("displayFormat")
+        && numericRepresentation == NumericRepresentation.DECIMAL) {
+      output.append(NumericTlvValue.decimal(entry));
     } else if (entry.has(Dictionary.VALUE)) {
       output.append(
           TlvTextString.format(entry.get(Dictionary.VALUE), entry.optString(Dictionary.DATA_TYPE)));

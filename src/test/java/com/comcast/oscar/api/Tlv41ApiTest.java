@@ -1,0 +1,190 @@
+/*
+ * Copyright 2026 Comcast Cable Communications Management, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package com.comcast.oscar.api;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.comcast.oscar.cli.commands.Decompile;
+import com.comcast.oscar.compiler.DocsisMicVerifier;
+import com.comcast.oscar.configurationfile.*;
+import com.comcast.oscar.datatype.NumericRepresentation;
+import com.comcast.oscar.dictionary.TlvDictionary;
+import com.comcast.oscar.dictionary.TlvRegistry;
+import com.comcast.oscar.python.ConfigurationType;
+import com.comcast.oscar.python.EmbeddedCodec;
+import com.comcast.oscar.tlv.TlvBuilder;
+import com.comcast.oscar.tlv.TlvDisassemble;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HexFormat;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+/** Complete customer sequence, presentation contracts, metadata and independent MIC checks. */
+class Tlv41ApiTest {
+  @TempDir Path temporary;
+  private static final String KEY = "public-lab-key";
+  // Independently calculated TLV headers, widths and ordered payloads, not production-generated.
+  private static final String CUSTOMER =
+      "2924010A02042114A0C00102001E02160102003C020420C8558003041AD274800404005B8D80"
+          + "2924010A0102000F02041AD27480021202041AD27480030420C855800404005B8D800302001E";
+
+  private EmbeddedCodec codec() throws Exception {
+    System.setProperty("oscar.snmp.cache.path", temporary.resolve("oids.json").toString());
+    return new EmbeddedCodec();
+  }
+
+  private static String fixture(String name, ConfigurationType edition) throws Exception {
+    return Files.readString(Path.of("src/test/resources/tlv41/" + name + ".txt"))
+        .replace("Docsis {", edition == ConfigurationType.DOCSIS_4_0 ? "Docsis-4.0 {" : "Docsis {");
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = ConfigurationType.class,
+      names = {"DOCSIS_3_1", "DOCSIS_4_0"})
+  void customerFourWayMemoryRoundtripsRetainExactWireBoundaries(ConfigurationType edition)
+      throws Exception {
+    var codec = codec();
+    byte[] expected = HexFormat.of().parseHex(CUSTOMER);
+    for (String input : List.of("customer-decimal", "customer-hex")) {
+      byte[] original = codec.encode(fixture(input, edition), edition, null);
+      assertArrayEquals(expected, original);
+      for (var mode : NumericRepresentation.values()) {
+        byte[] current = original.clone();
+        for (int pass = 0; pass < 2; pass++) {
+          String text = codec.decode(current, edition, mode);
+          assertEquals(mode == NumericRepresentation.DECIMAL, text.contains("decimal:"));
+          assertEquals(2, text.split("DownstreamChannelList \\{", -1).length - 1);
+          if (mode == NumericRepresentation.DECIMAL) {
+            assertTrue(text.contains("decimal:555000000"));
+            assertTrue(text.indexOf("decimal:550000000") < text.indexOf("decimal:450000000"));
+          }
+          current = codec.encode(text, edition, null);
+          assertArrayEquals(expected, current);
+        }
+        assertArrayEquals(expected, original);
+      }
+      assertEquals(
+          codec.decode(original, edition, NumericRepresentation.HEXADECIMAL),
+          codec.decode(original, edition));
+    }
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = ConfigurationType.class,
+      names = {"DOCSIS_3_1", "DOCSIS_4_0"})
+  void everyLeafExportsNumericMeaningAndOpaqueAndEnumsStayUnchanged(ConfigurationType edition)
+      throws Exception {
+    var codec = codec();
+    String header = edition == ConfigurationType.DOCSIS_4_0 ? "Docsis-4.0" : "Docsis";
+    var registry =
+        TlvRegistry.forFamily(edition == ConfigurationType.DOCSIS_4_0 ? "docsis40" : "docsis");
+    for (var item : codec.definitions(edition)) {
+      var format = item.displayFormat();
+      if (format == null) continue;
+      var d = item.definition();
+      String body = d.name() + " decimal:" + format.maximum() + ";";
+      var path = d.parent();
+      while (!path.isEmpty()) {
+        var parent = registry.find(path);
+        body = parent.name() + " { " + body + " }";
+        path = parent.parent();
+      }
+      byte[] encoded = codec.encode(header + " { " + body + " }", edition, null);
+      String decimal = codec.decode(encoded, edition, NumericRepresentation.DECIMAL);
+      assertTrue(decimal.contains(d.name() + " decimal:" + format.maximum() + ";"), decimal);
+      assertArrayEquals(encoded, codec.encode(decimal, edition, null));
+      assertFalse(codec.decode(encoded, edition).contains("decimal:"));
+    }
+    String text =
+        header
+            + " { UnknownTLV 242 \"0001ABFF\"; DownstreamChannelList { SingleDownstreamChannel {"
+            + " SingleDownstreamChannelFrequency 1AD27480; SingleDownstreamChannelType 1; } } }";
+    byte[] encoded = codec.encode(text, edition, null);
+    String decimal = codec.decode(encoded, edition, NumericRepresentation.DECIMAL);
+    assertTrue(decimal.contains("SingleDownstreamChannelType 1;"));
+    assertTrue(decimal.contains("UnknownTLV 242 \"00:01:ab:ff\";"));
+    assertArrayEquals(encoded, codec.encode(decimal, edition, null));
+    assertEquals(
+        7, codec.definitions(edition).stream().filter(m -> m.displayFormat() != null).count());
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = ConfigurationType.class,
+      names = {"DOCSIS_3_1", "DOCSIS_4_0"})
+  void equivalentSignedInputsHaveIdenticalCompleteBytesAndIndependentMics(ConfigurationType edition)
+      throws Exception {
+    var codec = codec();
+    String basic =
+        edition == ConfigurationType.DOCSIS_4_0
+            ? "NetworkAccess 1; UpstreamServiceFlow { ServiceFlowReference 1001;"
+                + " QosParameterSetType 7; } DownstreamServiceFlow { ServiceFlowReference 2001;"
+                + " QosParameterSetType 7; }"
+            : "NetworkAccess 1; UpstreamServiceFlow { ServiceFlowReference 1001;"
+                + " QualityOfServiceParameterSetType 07; } DownstreamServiceFlow {"
+                + " ServiceFlowReference 2001; QualityOfServiceParameterSetType 07; }";
+    byte[] expected = null;
+    for (String input : List.of("customer-decimal", "customer-hex")) {
+      String text = fixture(input, edition).replaceFirst("\\{", "{ " + basic);
+      byte[] binary = codec.encode(text, edition, KEY);
+      if (expected == null) expected = binary.clone();
+      assertArrayEquals(expected, binary);
+      var check =
+          DocsisMicVerifier.verify(
+              binary,
+              edition == ConfigurationType.DOCSIS_4_0
+                  ? DocsisMicVerifier.Profile.DOCSIS_40
+                  : DocsisMicVerifier.Profile.DOCSIS_31,
+              KEY.getBytes(StandardCharsets.US_ASCII));
+      assertEquals(DocsisMicVerifier.Status.MATCH, check.cm());
+      assertEquals(DocsisMicVerifier.Status.MATCH, check.cmts());
+      for (var mode : NumericRepresentation.values()) {
+        assertArrayEquals(binary, codec.encode(codec.decode(binary, edition, mode), edition, KEY));
+      }
+    }
+  }
+
+  @Test
+  void exportOptionsRetainTypedStateAndRejectNull() throws Exception {
+    var builder = new TlvBuilder();
+    builder.add(new com.comcast.oscar.utilities.HexString(HexFormat.of().parseHex(CUSTOMER)));
+    var exporter =
+        new ConfigurationFileExport(
+            builder, ConfigurationFileTypeConstants.DOCSIS_31_CONFIGURATION_TYPE);
+    assertEquals(NumericRepresentation.HEXADECIMAL, exporter.getNumericRepresentation());
+    assertThrows(NullPointerException.class, () -> exporter.setNumericRepresentation(null));
+    exporter.setNumericRepresentation(NumericRepresentation.DECIMAL);
+    assertTrue(exporter.toPrettyPrint(false, true).contains("decimal:555000000"));
+    assertEquals(NumericRepresentation.DECIMAL, exporter.getNumericRepresentation());
+    assertEquals(
+        NumericRepresentation.DECIMAL,
+        new Decompile(new String[] {"decimal", "s"}).numericRepresentation());
+    assertEquals(NumericRepresentation.HEXADECIMAL, new Decompile(null).numericRepresentation());
+    var codec = codec();
+    assertThrows(
+        EmbeddedCodec.Failure.class,
+        () -> codec.decode(builder.toByteArray(), ConfigurationType.DOCSIS_3_1, null));
+    assertThrows(EmbeddedCodec.Failure.class, () -> codec.definitions(null));
+  }
+
+  @Test
+  void directDisassemblerPreservesRepeatedRootInstances() throws Exception {
+    var builder = new TlvBuilder();
+    builder.add(new com.comcast.oscar.utilities.HexString(HexFormat.of().parseHex(CUSTOMER)));
+    var entries =
+        new TlvDisassemble(builder, TlvDictionary.DOCSIS_DICTIONARY_TABLE_NAME).getTlvDictionary();
+    assertEquals(2, entries.length());
+    assertArrayEquals(
+        HexFormat.of().parseHex(CUSTOMER),
+        new com.comcast.oscar.tlv.TlvAssembler(entries).toByteArray());
+  }
+}

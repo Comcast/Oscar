@@ -301,6 +301,24 @@
         "previous": "1deae52590228254a8c81fb8c9571f59d5ac995cafd84318d399d4d2e286749c",
         "reason": "Accept executed TLV 41 input tests while retaining initial plan and dependencies.",
         "reference": "2026-12-08 N41-T2 input acceptance"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "a2badef1d74fe0a574ba0f407e91bbc18cb3f0438e76db68e11206758338255d",
+        "reason": "Extend existing accepted JPype migration with public and private binary-first fixture coverage; retain subprocess baseline and historical acceptance.",
+        "reference": "2026-12-08 user Python Codec and JPype Integration request"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "3e03390f03b9b16a0fb306a66edc429374093248a695d021acf5742b6b47ab47",
+        "reason": "Extend existing accepted JPype migration with public and private binary-first fixture coverage; retain subprocess baseline and historical acceptance.",
+        "reference": "2026-12-08 user Python Codec and JPype Integration request"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "c8ac3863596f537fa4709c803f9a7f92988ab26ac3bb3cdba3d9ef089cd6a13a",
+        "reason": "Extend existing accepted JPype migration with public and private binary-first fixture coverage; retain subprocess baseline and historical acceptance.",
+        "reference": "2026-12-08 user Python Codec and JPype Integration request"
       }
     ],
     "evidence_storage": "local"
@@ -324,7 +342,8 @@
           "python/pyproject.toml",
           "python/src/oscar",
           "python/examples",
-          "tools/python"
+          "tools/python",
+          "python/tests/integration/test_binary_first.py"
         ],
         "version": [
           "{python}",
@@ -336,7 +355,8 @@
         "scope": [
           "python/src/oscar",
           "python/examples",
-          "tools/python"
+          "tools/python",
+          "python/tests/integration/test_binary_first.py"
         ],
         "configs": [
           "python/pyproject.toml"
@@ -357,7 +377,8 @@
           "--cache-dir=/dev/null",
           "python/src/oscar",
           "python/examples",
-          "tools/python"
+          "tools/python",
+          "python/tests/integration/test_binary_first.py"
         ],
         "version": [
           "{python}",
@@ -369,7 +390,8 @@
         "scope": [
           "python/src/oscar",
           "python/examples",
-          "tools/python"
+          "tools/python",
+          "python/tests/integration/test_binary_first.py"
         ],
         "configs": [
           "python/pyproject.toml"

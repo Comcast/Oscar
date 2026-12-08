@@ -40,3 +40,17 @@ The supplied customer binary was moved byte-identically from the root to ignored
 `local/tlv41-customer/`. It remains private. Public regressions use an allowlisted
 TLV 41 structure with every value replaced by lab values; no other customer TLVs
 or identifying metadata are copied into tracked fixtures.
+
+## Java export checkpoint
+
+Tlv41ApiTest passes eight cases: both editions, all four in-memory presentation
+combinations, two iterations, independent literal customer bytes, each numeric
+leaf at its unsigned maximum, immutable metadata, opaque/enum preservation,
+typed option/null contracts and complete signed decimal/hex equivalence.
+CM and CMTS MICs match the independent verifier in both editions.
+Direct TlvDisassemble's new repeated-root regression initially failed with
+`Invalid container TLV length`; it now passes using per-occurrence bounded decode.
+The exhaustive 4.0 sample provider retains all assertions and now covers every
+new path. Type 41 root metadata now states its 255-octet wire bound instead of
+legacy 0/0 container sentinel, allowing the existing 4.0 compiler to validate it.
+Receipt: `.arc/evidence/tlv41-export-2026-12-08.json`.

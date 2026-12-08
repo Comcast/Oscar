@@ -644,6 +644,10 @@ manifest and coverage notes. This notation does not change the existing single
 
 ## Deferred numeric presentation of short byte arrays
 
+Historical proposal below; [N41-A1](architecture.md#n41-a1) implements the verified
+TLV 41 unsigned 16/32-bit subset with explicit reimportable syntax and shared
+metadata. Other fields, widths and signed formats remain deferred.
+
 Track the proposed optional decimal representation for verified numeric byte-array
 TLVs of one through four bytes in the [text-export TODO](user/text-export.md#todo-optional-numeric-display-for-short-byte-arrays).
 This may require registry presentation metadata shared by CLI and UI consumers.
@@ -1189,7 +1193,9 @@ Approved design: [TLV 41](development/tlv41/design.md). Registry-owned optional
 displayFormat describes numeric presentation without changing byte_array codecs or
 the existing nine-field TlvDefinition constructor. Typed metadata and representation
 selectors reach Python through JPype; Java owns conversion and validation. Parser
-instances retain wire order and parent-local cardinality. Descending ranges are an
+instances retain wire order and parent-local cardinality. Direct TlvDisassemble
+uses existing bounded decoding for each actual type-41 root occurrence; other
+legacy grouping contracts remain intact. Descending ranges are an
 explicit user-approved extension to both pinned MULPI issues. Canonical history
 and local evidence policy remain intact. Requirements N41-R1 through N41-R5 link
 the dependency-ordered N41-T1 through N41-T5 delivery.
@@ -1210,6 +1216,30 @@ the dependency-ordered N41-T1 through N41-T5 delivery.
       "N41-R4",
       "N41-R5"
     ]
+  }
+]
+```
+
+## BF-A1
+
+Extend the existing [JPype architecture](architecture.md#jp-a1), not a second runtime.
+[Binary-first plan](development/python/binary-first.md) owns public structural
+fixtures and an opt-in private path. Java retains encoding and integrity; Python
+assertions use memory-only operations with payload-free private diagnostics.
+Requirement: [BF-R1](wiki/Requirements.md#bf-r1).
+
+```arc
+[
+  {
+    "id": "BF-A1",
+    "kind": "architecture",
+    "anchor": "bf-a1",
+    "title": "Binary-first public and private JPype fixtures",
+    "requirements": [
+      "BF-R1"
+    ],
+    "owner": "integration-lead",
+    "state": "Active"
   }
 ]
 ```

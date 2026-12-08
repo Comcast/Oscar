@@ -692,3 +692,30 @@ Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T5](../development
   }
 ]
 ```
+
+## BF-R1
+
+Production OscarCodec SHALL perform two binary-first cycles for an independently generated public DOCSIS fixture covering nested flows, repeated SNMP coexistence, opaque payload, MICs and EOF, with complete deterministic equality; opt-in private input SHALL use explicit editions, safe failures and semantic equality when the provisioning key is unavailable; preserve existing 12-family, lifecycle, installation and archived subprocess/benchmark evidence.
+
+Architecture: [BF-A1](../architecture.md#bf-a1). Task: [BF-T1](../development/checklist.md#bf-t1).
+
+```arc
+[
+  {
+    "id": "BF-R1",
+    "kind": "requirements",
+    "anchor": "bf-r1",
+    "title": "Binary-first JPype fixture parity and customer confidentiality",
+    "approved": true,
+    "architecture": [
+      "BF-A1"
+    ],
+    "tasks": [
+      "BF-T1"
+    ],
+    "acceptance": "Production OscarCodec SHALL perform two binary-first cycles for an independently generated public DOCSIS fixture covering nested flows, repeated SNMP coexistence, opaque payload, MICs and EOF, with complete deterministic equality; opt-in private input SHALL use explicit editions, safe failures and semantic equality when the provisioning key is unavailable; preserve existing 12-family, lifecycle, installation and archived subprocess/benchmark evidence.",
+    "owner": "integration-lead",
+    "state": "Active"
+  }
+]
+```

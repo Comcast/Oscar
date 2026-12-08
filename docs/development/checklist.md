@@ -1242,7 +1242,7 @@ Design and acceptance: [TLV 41](tlv41/design.md).
 
 ## N41-T3
 
-Active: Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.
+Complete: Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.
 
 Requirement: [N41-R3](../wiki/Requirements.md#n41-r3). Architecture: [N41-A1](../architecture.md#n41-a1).
 Design and acceptance: [TLV 41](tlv41/design.md).
@@ -1255,7 +1255,7 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     "anchor": "n41-t3",
     "title": "Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Complete",
     "requirements": [
       "N41-R3"
     ],
@@ -1266,20 +1266,17 @@ Design and acceptance: [TLV 41](tlv41/design.md).
       "src/com/comcast/oscar/configurationfile/ConfigurationFileExport.java",
       "src/com/comcast/oscar/python/EmbeddedCodec.java",
       "src/com/comcast/oscar/cli/commands/Decompile.java",
-      "src/com/comcast/oscar/cli/CommandRun.java"
+      "src/com/comcast/oscar/cli/CommandRun.java",
+      "src/com/comcast/oscar/tlv/TlvDisassemble.java",
+      "src/com/comcast/oscar/dictionary/TlvDictionary.java"
     ],
     "tests": [
       "src/test/java/com/comcast/oscar/api/Tlv41ApiTest.java"
     ],
-    "planned": [
-      "src/com/comcast/oscar/configurationfile/ConfigurationFileExport.java",
-      "src/com/comcast/oscar/python/EmbeddedCodec.java",
-      "src/com/comcast/oscar/cli/commands/Decompile.java",
-      "src/com/comcast/oscar/cli/CommandRun.java",
-      "src/test/java/com/comcast/oscar/api/Tlv41ApiTest.java"
-    ],
     "acceptance": "Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.",
-    "evidence": []
+    "evidence": [
+      ".arc/evidence/tlv41-export-2026-12-08.json"
+    ]
   }
 ]
 ```
@@ -1368,6 +1365,51 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     ],
     "acceptance": "Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.",
     "evidence": []
+  }
+]
+```
+
+## BF-T1
+
+Active: [BF-R1](../wiki/Requirements.md#bf-r1), [BF-A1](../architecture.md#bf-a1).
+Reuse accepted JP-T1/JP-T2/JP-T5; current validation must be rerun.
+[Plan and safe evidence](python/binary-first.md).
+
+```arc
+[
+  {
+    "id": "BF-T1",
+    "kind": "checklist",
+    "anchor": "bf-t1",
+    "title": "Validate public and opt-in private binary-first JPype fixtures",
+    "requirements": [
+      "BF-R1"
+    ],
+    "dependencies": [
+      "JP-T1",
+      "JP-T2",
+      "JP-T5"
+    ],
+    "source": [
+      "docs/development/python/binary-first.md",
+      "src/test/resources/tlv41/binary-first.hex",
+      "src/test/resources/tlv41/binary-first.txt"
+    ],
+    "tests": [
+      "src/test/java/com/comcast/oscar/configurationfile/BinaryFirstFixtureTest.java",
+      "python/tests/integration/test_binary_first.py"
+    ],
+    "planned": [
+      "docs/development/python/binary-first.md",
+      "src/test/resources/tlv41/binary-first.hex",
+      "src/test/resources/tlv41/binary-first.txt",
+      "src/test/java/com/comcast/oscar/configurationfile/BinaryFirstFixtureTest.java",
+      "python/tests/integration/test_binary_first.py"
+    ],
+    "acceptance": "Production OscarCodec SHALL perform two binary-first cycles for an independently generated public DOCSIS fixture covering nested flows, repeated SNMP coexistence, opaque payload, MICs and EOF, with complete deterministic equality; opt-in private input SHALL use explicit editions, safe failures and semantic equality when the provisioning key is unavailable; preserve existing 12-family, lifecycle, installation and archived subprocess/benchmark evidence.",
+    "evidence": [],
+    "owner": "integration-lead",
+    "state": "Active"
   }
 ]
 ```

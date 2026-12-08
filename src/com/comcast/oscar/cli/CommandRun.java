@@ -341,6 +341,7 @@ public class CommandRun {
         cf.commit();
 
         ConfigurationFileExport cfeSnmp64Insert = new ConfigurationFileExport(cf);
+        cfeSnmp64Insert.setNumericRepresentation(comDecompile.numericRepresentation());
         System.out.println(
             cfeSnmp64Insert.toPrettyPrint(
                 comDecompile.checkVerbose(), comDecompile.checkSuppressed()));
