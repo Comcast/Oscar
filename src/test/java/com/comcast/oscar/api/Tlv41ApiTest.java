@@ -21,6 +21,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HexFormat;
 import java.util.List;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -29,11 +32,35 @@ import org.junit.jupiter.params.provider.EnumSource;
 /** Complete customer sequence, presentation contracts, metadata and independent MIC checks. */
 class Tlv41ApiTest {
   @TempDir Path temporary;
+  private String previousCachePath;
   private static final String KEY = "public-lab-key";
+  private static final String SUITE_CACHE_PATH = System.getProperty("oscar.snmp.cache.path");
   // Independently calculated TLV headers, widths and ordered payloads, not production-generated.
   private static final String CUSTOMER =
       "2924010A02042114A0C00102001E02160102003C020420C8558003041AD274800404005B8D80"
           + "2924010A0102000F02041AD27480021202041AD27480030420C855800404005B8D800302001E";
+
+  /** Capture the caller's JVM startup configuration before any embedded-codec override. */
+  @BeforeEach
+  void captureCacheConfiguration() {
+    previousCachePath = System.getProperty("oscar.snmp.cache.path");
+  }
+
+  /** Restore global state on successful and failed test exits before temporary paths disappear. */
+  @AfterEach
+  void restoreCacheConfiguration() {
+    if (previousCachePath == null) {
+      System.clearProperty("oscar.snmp.cache.path");
+    } else {
+      System.setProperty("oscar.snmp.cache.path", previousCachePath);
+    }
+  }
+
+  /** Catch a cache override leak even when no other test class runs afterward. */
+  @AfterAll
+  static void leavesStartupCacheConfigurationUnchanged() {
+    assertEquals(SUITE_CACHE_PATH, System.getProperty("oscar.snmp.cache.path"));
+  }
 
   private EmbeddedCodec codec() throws Exception {
     System.setProperty("oscar.snmp.cache.path", temporary.resolve("oids.json").toString());

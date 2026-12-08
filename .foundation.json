@@ -349,6 +349,24 @@
         "previous": "10dcff8704437f07e21650457c7ffe5a397a66c212118b13bba403af14149ba8",
         "reason": "Adopt user-directed integer scalar ownership and a read-only frequency codec QA gate, preserving the previous TLV 41 implementation and evidence.",
         "reference": "2026-12-08 user: all frequency leaves integer; expand across catalogs; checker must not modify files"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "364180808f7c982e3e45152324d6855e318761100ec4805b94a99181346f6066",
+        "reason": "Add v3.8.4 hosted test-isolation recovery while retaining all previous implementation and hosted evidence.",
+        "reference": "User authorized fixing run 48187997907 and publishing patch releases on 2026-12-08"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "a097b061c98e4282288591739d9a613aaf5661f3e39ce89ce6705153b666c09c",
+        "reason": "Add v3.8.4 hosted test-isolation recovery while retaining all previous implementation and hosted evidence.",
+        "reference": "User authorized fixing run 48187997907 and publishing patch releases on 2026-12-08"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "617add0b4185339a1eabf670dccde7eaa8c4ffeca63568c26be04c463ff928a1",
+        "reason": "Add v3.8.4 hosted test-isolation recovery while retaining all previous implementation and hosted evidence.",
+        "reference": "User authorized fixing run 48187997907 and publishing patch releases on 2026-12-08"
       }
     ],
     "evidence_storage": "local"

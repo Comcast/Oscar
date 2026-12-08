@@ -1310,3 +1310,23 @@ Requirement: [FREQ-R1](wiki/Requirements.md#freq-r1).
   }
 ]
 ```
+
+## CI41-A1
+
+The failure in [v3.8.4 run 48187997907](https://github.com/Comcast/Oscar/actions/runs/48187997907) is test-owned: Tlv41ApiTest.codec changes the JVM cache-path property without restoring it. Extend that existing test class with per-test capture/restoration and an end-of-class no-leak assertion. Reuse NetSNMPResourceTest unchanged as an independent downstream cache/resource consumer. Production NetSNMP, EmbeddedCodec, registry and codec behavior remain unchanged. Requirement: [CI41-R1](wiki/Requirements.md#ci41-r1).
+
+```arc
+[
+  {
+    "id": "CI41-A1",
+    "kind": "architecture",
+    "anchor": "ci41-a1",
+    "title": "Isolate TLV 41 test JVM cache configuration",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "CI41-R1"
+    ]
+  }
+]
+```

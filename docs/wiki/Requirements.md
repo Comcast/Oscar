@@ -768,3 +768,28 @@ Architecture: [FREQ-A1](../architecture.md#freq-a1). Task: [FREQ-T1](../developm
   }
 ]
 ```
+
+## CI41-R1
+
+Architecture: [CI41-A1](../architecture.md#ci41-a1). Task: [CI41-T1](../development/checklist.md#ci41-t1). Restore global test configuration on successful and failed test exits; a class-level guard must catch missing cleanup independently of discovery order. Hosted acceptance requires the actual patch pipeline, including all existing targets.
+
+```arc
+[
+  {
+    "id": "CI41-R1",
+    "kind": "requirements",
+    "anchor": "ci41-r1",
+    "title": "TLV 41 tests SHALL restore the suite cache startup property",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "CI41-A1"
+    ],
+    "tasks": [
+      "CI41-T1"
+    ],
+    "acceptance": "TLV 41 API tests SHALL restore oscar.snmp.cache.path after each test, including failures, and retain a class-level no-leak assertion. Alphabetical execution with NetSNMPResourceTest SHALL preserve the original startup cache and tracked resources. Preserve every runtime, codec and hosted platform gate; the patch release SHALL pass all eight native jobs, CodeQL, wheel build and publication before hosted acceptance."
+  }
+]
+```

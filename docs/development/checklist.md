@@ -229,7 +229,7 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
     ],
     "acceptance": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
     "evidence": [
-      ".arc/evidence/frequency-integers-accepted-2026-12-08.json"
+      ".arc/evidence/ci41-local-recovery-2026-12-08.json"
     ],
     "historical_evidence": [
       ".arc/evidence/governance-2026-12-04.json",
@@ -248,7 +248,8 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
       ".arc/evidence/ci-recovery-push-2026-12-06.json",
       ".arc/evidence/ci-recovery-parent-push-2026-12-06.json",
       ".arc/evidence/ci-recovery-acceptance-2026-12-06.json",
-      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json",
+      ".arc/evidence/frequency-integers-accepted-2026-12-08.json"
     ],
     "revisions": [
       {
@@ -258,7 +259,7 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
         "reference": "2026-12-04 final raw-evidence integrity review"
       }
     ],
-    "reason": "Integer-codec acceptance: full tools/run-all.sh passed with 848 Java cases (846 passed, two existing optional benchmark skips), 59 quality tests, 16 release-helper tests, 26 Python units and 37 source integrations with the private fixture enabled. The installed wheel passed all 165 tests, pip check and four examples. The read-only checker passes seven catalogs after reporting 20 prior violations; its tests preserve exact input bytes. Two private cycles preserve parameter bytes/order; unavailable provisioning key excludes regenerated signed-file identity. Earlier receipts remain historical; legacy ARC adoption remains explicitly staged. No OSCAR-UI or hosted-platform acceptance is inferred.",
+    "reason": "Preserve prior codec, installed-wheel and scientific acceptance in historical receipts. Test-only cache-isolation refresh passed full repository QA (848 Java cases, two existing benchmark skips), seven native QA checks, 59 quality, 16 release-helper, 26 Python unit, 37 integration (one optional private skip) and 18 Git-helper cases. No production or wire contract changed. CI41-T1 separately owns pending hosted recovery; legacy ARC adoption remains staged.",
     "failed_attempts": [
       ".arc/evidence/documentation-layout-2026-12-04.json",
       ".arc/evidence/python-standards-2026-12-05.json"
@@ -1090,18 +1091,19 @@ Requirements: [PYS-R1](../wiki/Requirements.md#pys-r1). Dependencies: none.
     ],
     "acceptance": "Copied standards/discovery/provenance are self-contained; declared native QA checks execute and pass; meaningful regression and installed-wheel tests preserve API/engine behavior; historical scientific assets remain unchanged; adoption debt and native gaps stay explicit.",
     "evidence": [
-      ".arc/evidence/frequency-integers-accepted-2026-12-08.json"
+      ".arc/evidence/ci41-local-recovery-2026-12-08.json"
     ],
     "failed_attempts": [
       ".arc/evidence/python-standards-2026-12-05.json"
     ],
-    "reason": "Integer-codec acceptance: full tools/run-all.sh passed with 848 Java cases (846 passed, two existing optional benchmark skips), 59 quality tests, 16 release-helper tests, 26 Python units and 37 source integrations with the private fixture enabled. The installed wheel passed all 165 tests, pip check and four examples. The read-only checker passes seven catalogs after reporting 20 prior violations; its tests preserve exact input bytes. Two private cycles preserve parameter bytes/order; unavailable provisioning key excludes regenerated signed-file identity. Earlier receipts remain historical; legacy ARC adoption remains explicitly staged. No OSCAR-UI or hosted-platform acceptance is inferred.",
+    "reason": "Preserve prior codec, installed-wheel and scientific acceptance in historical receipts. Test-only cache-isolation refresh passed full repository QA (848 Java cases, two existing benchmark skips), seven native QA checks, 59 quality, 16 release-helper, 26 Python unit, 37 integration (one optional private skip) and 18 Git-helper cases. No production or wire contract changed. CI41-T1 separately owns pending hosted recovery; legacy ARC adoption remains staged.",
     "historical_evidence": [
       ".arc/evidence/python-standards-ci-2026-12-05.json",
       ".arc/evidence/ci-recovery-push-2026-12-06.json",
       ".arc/evidence/ci-recovery-parent-push-2026-12-06.json",
       ".arc/evidence/ci-recovery-acceptance-2026-12-06.json",
-      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json",
+      ".arc/evidence/frequency-integers-accepted-2026-12-08.json"
     ]
   }
 ]
@@ -1620,7 +1622,7 @@ No OSCAR-UI or hosted-platform execution is claimed.
     "planned": [],
     "acceptance": "All scalar registry names containing Freq case-insensitively SHALL use integer codecs across every catalog; numeric frequencies, port numbers, range endpoints/steps and numeric type selectors belong to integer codecs with declared widths. TLV 41 numeric leaves SHALL use ordinary decimal integer input/output with full unsigned widths, explicit hex and decimal-marker compatibility; preserve ordered instances, metadata, MICs and JPype delegation. A separate read-only script SHALL enforce the frequency rule through sw-qa and never modify catalogs.",
     "evidence": [
-      ".arc/evidence/frequency-integers-accepted-2026-12-08.json"
+      ".arc/evidence/ci41-local-recovery-2026-12-08.json"
     ],
     "predecessors": [
       "N41-T1",
@@ -1629,8 +1631,47 @@ No OSCAR-UI or hosted-platform execution is claimed.
       "N41-T4",
       "N41-T5"
     ],
-    "historical_evidence": [],
-    "reason": "Integer-codec acceptance: full tools/run-all.sh passed with 848 Java cases (846 passed, two existing optional benchmark skips), 59 quality tests, 16 release-helper tests, 26 Python units and 37 source integrations with the private fixture enabled. The installed wheel passed all 165 tests, pip check and four examples. The read-only checker passes seven catalogs after reporting 20 prior violations; its tests preserve exact input bytes. Two private cycles preserve parameter bytes/order; unavailable provisioning key excludes regenerated signed-file identity. Earlier receipts remain historical; legacy ARC adoption remains explicitly staged. No OSCAR-UI or hosted-platform acceptance is inferred."
+    "historical_evidence": [
+      ".arc/evidence/frequency-integers-accepted-2026-12-08.json"
+    ],
+    "reason": "Preserve prior codec, installed-wheel and scientific acceptance in historical receipts. Test-only cache-isolation refresh passed full repository QA (848 Java cases, two existing benchmark skips), seven native QA checks, 59 quality, 16 release-helper, 26 Python unit, 37 integration (one optional private skip) and 18 Git-helper cases. No production or wire contract changed. CI41-T1 separately owns pending hosted recovery; legacy ARC adoption remains staged."
   }
 ]
 ```
+
+## CI41-T1
+
+Implemented locally; hosted verification pending under [CI41-R1](../wiki/Requirements.md#ci41-r1) and [CI41-A1](../architecture.md#ci41-a1). Retain the original failed hosted run, deterministic before/after reproduction and original feature receipts. Local validation does not establish hosted recovery.
+
+```arc
+[
+  {
+    "id": "CI41-T1",
+    "kind": "checklist",
+    "anchor": "ci41-t1",
+    "title": "Repair v3.8.4 order-dependent cache test failures",
+    "owner": "integration-lead",
+    "state": "Implemented — Pending Validation",
+    "requirements": [
+      "CI41-R1"
+    ],
+    "dependencies": [],
+    "source": [
+      ".foundation.json",
+      "src/test/java/com/comcast/oscar/api/Tlv41ApiTest.java"
+    ],
+    "tests": [
+      "src/test/java/com/comcast/oscar/api/Tlv41ApiTest.java",
+      "src/test/java/com/comcast/oscar/netsnmp/NetSNMPResourceTest.java"
+    ],
+    "acceptance": "Demonstrate the cache property leak before fixing it; pass the class-level guard, alphabetical and reverse-alphabetical paired suites, full local QA and all eight hosted platforms with unchanged parameter/MIC regressions. Record patch publication and actual hosted evidence separately from local validation.",
+    "evidence": [
+      ".arc/evidence/ci41-local-recovery-2026-12-08.json"
+    ],
+    "historical_evidence": [],
+    "reason": "Local recovery passed: the original alphabetical pair failed both NetSNMP cache assertions, the new class-level guard failed before cleanup, and alphabetical/reverse pairs now pass. Full repository gate passed: 848 Java cases (two existing benchmark skips), 59 quality tests, 16 release-helper tests, 26 Python units, 37 integrations (one optional private skip) and 18 Git-helper tests. Hosted patch recovery and publication remain pending."
+  }
+]
+```
+
+CI41 local reproduction: `./mvnw -q -Dsurefire.runOrder=alphabetical -Dtest=Tlv41ApiTest,NetSNMPResourceTest test` failed both independent cache assertions before cleanup. The new end-of-class guard also failed alone before cleanup. After per-test restoration, both alphabetical and reverse-alphabetical pairs pass (20 cases each); the full local gate and 18 Git-helper cases pass. Patch publication and all hosted targets remain pending.
