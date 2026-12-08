@@ -229,7 +229,7 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
     ],
     "acceptance": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
     "evidence": [
-      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
     ],
     "historical_evidence": [
       ".arc/evidence/governance-2026-12-04.json",
@@ -246,7 +246,8 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
       ".arc/evidence/native-ci-portability-2026-12-04.json",
       ".arc/evidence/python-standards-ci-2026-12-05.json",
       ".arc/evidence/ci-recovery-push-2026-12-06.json",
-      ".arc/evidence/ci-recovery-parent-push-2026-12-06.json"
+      ".arc/evidence/ci-recovery-parent-push-2026-12-06.json",
+      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
     ],
     "revisions": [
       {
@@ -256,7 +257,7 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
         "reference": "2026-12-04 final raw-evidence integrity review"
       }
     ],
-    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged.",
+    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged. Current-source local revalidation on 2026-12-08 covers the shared files changed by N41; the original hosted acceptance above remains historical. No hosted verification of this feature branch is claimed.",
     "failed_attempts": [
       ".arc/evidence/documentation-layout-2026-12-04.json",
       ".arc/evidence/python-standards-2026-12-05.json"
@@ -620,7 +621,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     ],
     "acceptance": "Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.",
     "evidence": [
-      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
     ],
     "predecessors": [
       "PY-T1"
@@ -634,9 +635,10 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       ".arc/evidence/jpype-numeric-isolation-2026-12-04.json",
       ".arc/evidence/python-standards-ci-2026-12-05.json",
       ".arc/evidence/ci-recovery-push-2026-12-06.json",
-      ".arc/evidence/ci-recovery-parent-push-2026-12-06.json"
+      ".arc/evidence/ci-recovery-parent-push-2026-12-06.json",
+      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
     ],
-    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged.",
+    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged. Current-source local revalidation on 2026-12-08 covers the shared files changed by N41; the original hosted acceptance above remains historical. No hosted verification of this feature branch is claimed.",
     "failed_attempts": [
       ".arc/evidence/python-standards-2026-12-05.json"
     ]
@@ -860,7 +862,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     ],
     "acceptance": "Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.",
     "evidence": [
-      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
     ],
     "predecessors": [
       "PY-T4"
@@ -880,9 +882,10 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       ".arc/evidence/native-ci-portability-2026-12-04.json",
       ".arc/evidence/python-standards-ci-2026-12-05.json",
       ".arc/evidence/ci-recovery-push-2026-12-06.json",
-      ".arc/evidence/ci-recovery-parent-push-2026-12-06.json"
+      ".arc/evidence/ci-recovery-parent-push-2026-12-06.json",
+      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
     ],
-    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged."
+    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged. Current-source local revalidation on 2026-12-08 covers the shared files changed by N41; the original hosted acceptance above remains historical. No hosted verification of this feature branch is claimed."
   },
   {
     "id": "JP-T6",
@@ -1084,16 +1087,17 @@ Requirements: [PYS-R1](../wiki/Requirements.md#pys-r1). Dependencies: none.
     ],
     "acceptance": "Copied standards/discovery/provenance are self-contained; declared native QA checks execute and pass; meaningful regression and installed-wheel tests preserve API/engine behavior; historical scientific assets remain unchanged; adoption debt and native gaps stay explicit.",
     "evidence": [
-      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
     ],
     "failed_attempts": [
       ".arc/evidence/python-standards-2026-12-05.json"
     ],
-    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged.",
+    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged. Current-source local revalidation on 2026-12-08 covers the shared files changed by N41; the original hosted acceptance above remains historical. No hosted verification of this feature branch is claimed.",
     "historical_evidence": [
       ".arc/evidence/python-standards-ci-2026-12-05.json",
       ".arc/evidence/ci-recovery-push-2026-12-06.json",
-      ".arc/evidence/ci-recovery-parent-push-2026-12-06.json"
+      ".arc/evidence/ci-recovery-parent-push-2026-12-06.json",
+      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
     ]
   }
 ]
@@ -1141,14 +1145,15 @@ publication is checked separately by the tagged workflow.
     ],
     "acceptance": "Execute nonempty prerequisite fixtures, reject deliberately failing QA before local-remote mutation, preserve legacy path and ASCII URI startup cache transport with Unicode filesystem identity, and pass local plus all eight hosted platforms before release publication.",
     "evidence": [
-      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
     ],
     "historical_evidence": [
       ".arc/evidence/ci-recovery-local-2026-12-06.json",
       ".arc/evidence/ci-recovery-push-2026-12-06.json",
-      ".arc/evidence/ci-recovery-parent-push-2026-12-06.json"
+      ".arc/evidence/ci-recovery-parent-push-2026-12-06.json",
+      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
     ],
-    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged."
+    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged. Current-source local revalidation on 2026-12-08 covers the shared files changed by N41; the original hosted acceptance above remains historical. No hosted verification of this feature branch is claimed."
   }
 ]
 ```
@@ -1194,8 +1199,13 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     ],
     "acceptance": "Registry metadata SHALL describe the seven unsigned TLV 41 leaves, verified widths, units, ranges, conditional SC-QAM alignment and repeat limits in both DOCSIS catalogs; preserve existing wire codecs and schema compatibility.",
     "evidence": [
-      ".arc/evidence/tlv41-registry-formatted-2026-12-08.json"
-    ]
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+    ],
+    "historical_evidence": [
+      ".arc/evidence/tlv41-registry-formatted-2026-12-08.json",
+      ".arc/evidence/tlv41-acceptance-2026-12-08.json"
+    ],
+    "reason": "Feature-scoped acceptance: full source gate passed (843 Java cases, two existing benchmark skips; 26 Python units and 37 integrations with one optional private skip), all six native QA checks passed, and the final installed wheel passed 165 cases with the private fixture enabled. The installed JNI lifetime regression was fixed and retained as a worker test. Preserve explicitly approved staged legacy ARC status; no hosted or modem acceptance is inferred."
   }
 ]
 ```
@@ -1234,8 +1244,13 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     ],
     "acceptance": "Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.",
     "evidence": [
-      ".arc/evidence/tlv41-input-2026-12-08.json"
-    ]
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+    ],
+    "historical_evidence": [
+      ".arc/evidence/tlv41-input-2026-12-08.json",
+      ".arc/evidence/tlv41-acceptance-2026-12-08.json"
+    ],
+    "reason": "Feature-scoped acceptance: full source gate passed (843 Java cases, two existing benchmark skips; 26 Python units and 37 integrations with one optional private skip), all six native QA checks passed, and the final installed wheel passed 165 cases with the private fixture enabled. The installed JNI lifetime regression was fixed and retained as a worker test. Preserve explicitly approved staged legacy ARC status; no hosted or modem acceptance is inferred."
   }
 ]
 ```
@@ -1275,15 +1290,20 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     ],
     "acceptance": "Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.",
     "evidence": [
-      ".arc/evidence/tlv41-export-2026-12-08.json"
-    ]
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+    ],
+    "historical_evidence": [
+      ".arc/evidence/tlv41-export-2026-12-08.json",
+      ".arc/evidence/tlv41-acceptance-2026-12-08.json"
+    ],
+    "reason": "Feature-scoped acceptance: full source gate passed (843 Java cases, two existing benchmark skips; 26 Python units and 37 integrations with one optional private skip), all six native QA checks passed, and the final installed wheel passed 165 cases with the private fixture enabled. The installed JNI lifetime regression was fixed and retained as a worker test. Preserve explicitly approved staged legacy ARC status; no hosted or modem acceptance is inferred."
   }
 ]
 ```
 
 ## N41-T4
 
-Active: OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior.
+Complete: OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior.
 
 Requirement: [N41-R4](../wiki/Requirements.md#n41-r4). Architecture: [N41-A1](../architecture.md#n41-a1).
 Design and acceptance: [TLV 41](tlv41/design.md).
@@ -1296,7 +1316,7 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     "anchor": "n41-t4",
     "title": "OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Complete",
     "requirements": [
       "N41-R4"
     ],
@@ -1310,24 +1330,25 @@ Design and acceptance: [TLV 41](tlv41/design.md).
       "python/src/oscar/__init__.py"
     ],
     "tests": [
-      "python/tests/integration/test_tlv41.py"
-    ],
-    "planned": [
-      "python/src/oscar/types.py",
-      "python/src/oscar/codec.py",
-      "python/src/oscar/runtime.py",
-      "python/src/oscar/__init__.py",
-      "python/tests/integration/test_tlv41.py"
+      "python/tests/integration/test_tlv41.py",
+      "python/tests/integration/tlv41_worker.py"
     ],
     "acceptance": "OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior.",
-    "evidence": []
+    "evidence": [
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+    ],
+    "reason": "Feature-scoped acceptance: full source gate passed (843 Java cases, two existing benchmark skips; 26 Python units and 37 integrations with one optional private skip), all six native QA checks passed, and the final installed wheel passed 165 cases with the private fixture enabled. The installed JNI lifetime regression was fixed and retained as a worker test. Preserve explicitly approved staged legacy ARC status; no hosted or modem acceptance is inferred.",
+    "historical_evidence": [
+      ".arc/evidence/tlv41-python-source-2026-12-08.json",
+      ".arc/evidence/tlv41-acceptance-2026-12-08.json"
+    ]
   }
 ]
 ```
 
 ## N41-T5
 
-Active: Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.
+Complete: Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.
 
 Requirement: [N41-R5](../wiki/Requirements.md#n41-r5). Architecture: [N41-A1](../architecture.md#n41-a1).
 Design and acceptance: [TLV 41](tlv41/design.md).
@@ -1340,7 +1361,7 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     "anchor": "n41-t5",
     "title": "Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Complete",
     "requirements": [
       "N41-R5"
     ],
@@ -1348,30 +1369,94 @@ Design and acceptance: [TLV 41](tlv41/design.md).
       "N41-T4"
     ],
     "source": [
+      ".foundation.json",
+      "ANTLR/grammar/tlv.g4",
+      "docs/development/README.md",
+      "docs/development/python/binary-first.md",
+      "docs/development/testing/api-roundtrip-tests.md",
       "docs/development/tlv41/design.md",
       "docs/development/tlv41/validation.md",
-      "docs/user/text-export.md"
+      "docs/references/tlv-registry-format.md",
+      "docs/references/tlv-registry.schema.json",
+      "docs/user/python.md",
+      "docs/user/text-export.md",
+      "examples/README.md",
+      "examples/docsis/3.1/README.md",
+      "examples/docsis/3.1/tlv41/README.md",
+      "examples/docsis/3.1/tlv41/multiple-decimal.txt",
+      "examples/docsis/3.1/tlv41/multiple-hex.txt",
+      "examples/docsis/3.1/tlv41/repeated-defaults-decimal.txt",
+      "examples/docsis/3.1/tlv41/repeated-defaults-hex.txt",
+      "examples/docsis/3.1/tlv41/single-decimal.txt",
+      "examples/docsis/3.1/tlv41/single-hex.txt",
+      "examples/docsis/4.0/README.md",
+      "examples/docsis/4.0/tlv41/README.md",
+      "examples/docsis/4.0/tlv41/multiple-decimal.txt",
+      "examples/docsis/4.0/tlv41/multiple-hex.txt",
+      "examples/docsis/4.0/tlv41/repeated-defaults-decimal.txt",
+      "examples/docsis/4.0/tlv41/repeated-defaults-hex.txt",
+      "examples/docsis/4.0/tlv41/single-decimal.txt",
+      "examples/docsis/4.0/tlv41/single-hex.txt",
+      "python/src/oscar/__init__.py",
+      "python/src/oscar/codec.py",
+      "python/src/oscar/runtime.py",
+      "python/src/oscar/types.py",
+      "python/tests/integration/test_binary_first.py",
+      "python/tests/integration/test_tlv41.py",
+      "python/tests/integration/tlv41_worker.py",
+      "res/tlv-registry/docsis.json",
+      "res/tlv-registry/docsis40.json",
+      "src/com/comcast/oscar/cli/CommandRun.java",
+      "src/com/comcast/oscar/cli/commands/Decompile.java",
+      "src/com/comcast/oscar/configurationfile/ConfigurationFileExport.java",
+      "src/com/comcast/oscar/datatype/NumericRepresentation.java",
+      "src/com/comcast/oscar/datatype/NumericTlvValue.java",
+      "src/com/comcast/oscar/dictionary/NumericFormat.java",
+      "src/com/comcast/oscar/dictionary/TlvDictionary.java",
+      "src/com/comcast/oscar/dictionary/TlvMetadata.java",
+      "src/com/comcast/oscar/dictionary/TlvRegistry.java",
+      "src/com/comcast/oscar/parser/TlvConfigurationFileParser.java",
+      "src/com/comcast/oscar/parser/tlv.tokens",
+      "src/com/comcast/oscar/parser/tlvLexer.java",
+      "src/com/comcast/oscar/parser/tlvLexer.tokens",
+      "src/com/comcast/oscar/parser/tlvParser.java",
+      "src/com/comcast/oscar/python/EmbeddedCodec.java",
+      "src/com/comcast/oscar/tlv/DownstreamChannelList.java",
+      "src/com/comcast/oscar/tlv/TlvAssembler.java",
+      "src/com/comcast/oscar/tlv/TlvDisassemble.java",
+      "src/test/java/com/comcast/oscar/api/Tlv41ApiTest.java",
+      "src/test/java/com/comcast/oscar/compiler/DocsisMinimumRequirementsTest.java",
+      "src/test/java/com/comcast/oscar/configurationfile/BinaryFirstFixtureTest.java",
+      "src/test/java/com/comcast/oscar/dictionary/Docsis40Test.java",
+      "src/test/java/com/comcast/oscar/dictionary/DownstreamChannelListRegistryTest.java",
+      "src/test/java/com/comcast/oscar/dictionary/EmbeddedServiceCatalogTest.java",
+      "src/test/java/com/comcast/oscar/dictionary/NumericMetadataTest.java",
+      "src/test/java/com/comcast/oscar/tlv/DownstreamChannelListTest.java",
+      "src/test/resources/tlv41/binary-first.hex",
+      "src/test/resources/tlv41/binary-first.txt",
+      "src/test/resources/tlv41/customer-decimal.txt",
+      "src/test/resources/tlv41/customer-hex.txt"
     ],
     "tests": [
       "src/test/java/com/comcast/oscar/api/Tlv41ApiTest.java",
-      "python/tests/integration/test_tlv41.py"
-    ],
-    "planned": [
-      "docs/development/tlv41/design.md",
-      "docs/development/tlv41/validation.md",
-      "docs/user/text-export.md",
-      "src/test/java/com/comcast/oscar/api/Tlv41ApiTest.java",
-      "python/tests/integration/test_tlv41.py"
+      "python/tests/integration/test_tlv41.py",
+      "src/test/java/com/comcast/oscar/compiler/DocsisMinimumRequirementsTest.java"
     ],
     "acceptance": "Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.",
-    "evidence": []
+    "evidence": [
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+    ],
+    "historical_evidence": [
+      ".arc/evidence/tlv41-acceptance-2026-12-08.json"
+    ],
+    "reason": "Feature-scoped acceptance: full source gate passed (843 Java cases, two existing benchmark skips; 26 Python units and 37 integrations with one optional private skip), all six native QA checks passed, and the final installed wheel passed 165 cases with the private fixture enabled. The installed JNI lifetime regression was fixed and retained as a worker test. Preserve explicitly approved staged legacy ARC status; no hosted or modem acceptance is inferred."
   }
 ]
 ```
 
 ## BF-T1
 
-Active: [BF-R1](../wiki/Requirements.md#bf-r1), [BF-A1](../architecture.md#bf-a1).
+Complete: [BF-R1](../wiki/Requirements.md#bf-r1), [BF-A1](../architecture.md#bf-a1).
 Reuse accepted JP-T1/JP-T2/JP-T5; current validation must be rerun.
 [Plan and safe evidence](python/binary-first.md).
 
@@ -1399,17 +1484,16 @@ Reuse accepted JP-T1/JP-T2/JP-T5; current validation must be rerun.
       "src/test/java/com/comcast/oscar/configurationfile/BinaryFirstFixtureTest.java",
       "python/tests/integration/test_binary_first.py"
     ],
-    "planned": [
-      "docs/development/python/binary-first.md",
-      "src/test/resources/tlv41/binary-first.hex",
-      "src/test/resources/tlv41/binary-first.txt",
-      "src/test/java/com/comcast/oscar/configurationfile/BinaryFirstFixtureTest.java",
-      "python/tests/integration/test_binary_first.py"
-    ],
     "acceptance": "Production OscarCodec SHALL perform two binary-first cycles for an independently generated public DOCSIS fixture covering nested flows, repeated SNMP coexistence, opaque payload, MICs and EOF, with complete deterministic equality; opt-in private input SHALL use explicit editions, safe failures and semantic equality when the provisioning key is unavailable; preserve existing 12-family, lifecycle, installation and archived subprocess/benchmark evidence.",
-    "evidence": [],
+    "evidence": [
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+    ],
     "owner": "integration-lead",
-    "state": "Active"
+    "state": "Complete",
+    "historical_evidence": [
+      ".arc/evidence/tlv41-acceptance-2026-12-08.json"
+    ],
+    "reason": "Feature-scoped acceptance: full source gate passed (843 Java cases, two existing benchmark skips; 26 Python units and 37 integrations with one optional private skip), all six native QA checks passed, and the final installed wheel passed 165 cases with the private fixture enabled. The installed JNI lifetime regression was fixed and retained as a worker test. Preserve explicitly approved staged legacy ARC status; no hosted or modem acceptance is inferred."
   }
 ]
 ```

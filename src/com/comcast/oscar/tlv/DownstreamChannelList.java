@@ -50,6 +50,9 @@ public final class DownstreamChannelList {
     var children = parent.optJSONArray(Dictionary.SUBTYPE_ARRAY);
     if (children == null) return;
     var counts = new HashMap<Integer, Integer>();
+    Long rangeStart = null;
+    Long rangeEnd = null;
+    JSONObject endDefinition = null;
     for (Object raw : children) {
       var child = (JSONObject) raw;
       var path =
@@ -70,6 +73,11 @@ public final class DownstreamChannelList {
         long value =
             new BigInteger(1, NumericTlvValue.encode(child.get(Dictionary.VALUE).toString(), child))
                 .longValueExact();
+        if (path.equals(List.of(41, 2, 2))) rangeStart = value;
+        if (path.equals(List.of(41, 2, 3))) {
+          rangeEnd = value;
+          endDefinition = child;
+        }
         var alignment = format.alignment();
         if (alignment != null
             && selected(children, alignment.selectorPath(), alignment.selectorValue())
@@ -82,6 +90,11 @@ public final class DownstreamChannelList {
         }
       }
       validateParent(child, registry);
+    }
+    if (rangeStart != null && rangeStart.equals(rangeEnd)) {
+      throw new IllegalArgumentException(
+          NumericTlvValue.context(endDefinition)
+              + ": start and end must differ; descending ranges are an OSCAR extension");
     }
   }
 

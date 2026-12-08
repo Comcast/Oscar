@@ -287,3 +287,46 @@ round-trip iterations. Catalog limitations and deferred protocol fields remain
 Java-owned. The local accepted scope is reported separately from prepared hosted
 Ubuntu/Windows/macOS jobs and release publication; workflow files are not runtime
 or publication evidence.
+
+## Numeric presentation and metadata discovery
+
+```python
+from oscar import ConfigType, NumericRepresentation, OscarCodec
+
+codec = OscarCodec(ConfigType.DOCSIS_3_1)
+original = codec.encode("Docsis { DownstreamChannelList { DefaultScanning decimal:30; } }")
+decimal_text = codec.decode(original, numeric_representation=NumericRepresentation.DECIMAL)
+assert codec.encode(decimal_text) == original
+hex_text = codec.decode(original)  # Existing hexadecimal default.
+assert codec.encode(hex_text) == original
+numeric_fields = tuple(field for field in codec.tlv_definitions() if field.display_format is not None)
+assert len(numeric_fields) == 7
+```
+
+`NumericRepresentation` is a typed string-backed enum, not a free-form string.
+The keyword also reaches `decode_file`, `oscar.decode`, and `oscar.decode_file`.
+Existing calls retain their signatures/default results. Metadata discovery requires
+an explicit edition and starts the shared JVM lazily, like other operations.
+
+`tlv_definitions() -> TlvDefinitions` returns immutable native `TlvDefinition`
+records; each has a semantic `TlvPath`, typed `TlvCodec`, payload/length widths,
+version label, per-parent `InstanceLimit` and optional `NumericFormat`.
+The numeric format supplies signedness, byte order, units, width, min/max,
+operational requiredness/default, supported representations and optional
+`NumericAlignment`. Alignment names its sibling selector path/value and multiple.
+`None` means no verified numeric editor. Existing `INTEGER` fields retain their
+enum behavior; byte width alone does not determine eligibility. Consumers can
+render editors from this inventory and pass `decimal:` text to encode without
+implementing conversions or maintaining separate path/range tables.
+
+Every reusable Python quantity/composite is owned by `oscar.types` and re-exported
+from `oscar`. No Java handles escape; snapshots retain no configuration values.
+Java validates metadata and performs every configuration conversion. Python errors
+remain redacted at the embedded boundary; direct Java input errors provide safe
+field/path context. No additional runtime dependency or installer option is added.
+
+[TLV 41 details](text-export.md#numeric-tlv-41-input-and-output) distinguish storage
+ranges, conditional SC-QAM alignment, device capabilities and the explicitly
+approved descending-range extension. That extension is not MULPI conformance.
+[Binary-first fixtures](../development/python/binary-first.md) explain public CI,
+private opt-in testing, safe output and the unavailable-key comparison boundary.

@@ -42,10 +42,17 @@ on unspecified/both channel types. The step-size minimum *device support* of 6 M
 (Annex B), 8 MHz (Annex A), or 1 MHz OFDM is not an absolute configuration minimum.
 No source requirement was found that every step divides the range exactly.
 
+The container tables list 6/10/13 and 18/22/25 octets, but the explicit optional
+leaf descriptions allow omitting the timeout even with a channel-type selector
+(9/21 octets). OSCAR follows those omission/default rules and preserves existing
+3.1 behavior; it does not inject timeouts to satisfy the incomplete table list.
+This source inconsistency is retained as documentation debt, not a claim of
+modem interoperability or an invented requirement to send optional attributes.
+
 **Descending ranges are an OSCAR extension.** Both pinned issues explicitly require
 start < end in §C.1.1.22.2.2–.3. The user approved accepting descending input despite
 that restriction. Examples preserve the requested 550→450 MHz range with 6 MHz
-steps, label the extension and make no MULPI-conformance or device-support claim.
+steps, label the extension and make no MULPI-conformance or device-support claim. Equal endpoints remain invalid.
 
 Both issues allow repeated 41 and repeated 41.1/41.2/41.3. Children form a scan
 sequence in configuration order across roots; retain original wire boundaries.

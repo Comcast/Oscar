@@ -319,6 +319,18 @@
         "previous": "c8ac3863596f537fa4709c803f9a7f92988ab26ac3bb3cdba3d9ef089cd6a13a",
         "reason": "Extend existing accepted JPype migration with public and private binary-first fixture coverage; retain subprocess baseline and historical acceptance.",
         "reference": "2026-12-08 user Python Codec and JPype Integration request"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "4cce38193bb0c3f674626ba63871811fb94962250d50f6eff74636eafb075f87",
+        "reason": "Accept typed Python numeric API source validation and proceed to integrated delivery checks.",
+        "reference": "2026-12-08 N41-T4 receipt"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "383ef141418fa54d783a7982194b4a5aceb6c7e4e217aa04c355c1505912c592",
+        "reason": "Extend the existing public API diagram with verified numeric metadata and presentation while preserving migration history.",
+        "reference": "2026-12-08 N41 typed Python acceptance"
       }
     ],
     "evidence_storage": "local"
@@ -343,7 +355,9 @@
           "python/src/oscar",
           "python/examples",
           "tools/python",
-          "python/tests/integration/test_binary_first.py"
+          "python/tests/integration/test_binary_first.py",
+          "python/tests/integration/test_tlv41.py",
+          "python/tests/integration/tlv41_worker.py"
         ],
         "version": [
           "{python}",
@@ -356,7 +370,9 @@
           "python/src/oscar",
           "python/examples",
           "tools/python",
-          "python/tests/integration/test_binary_first.py"
+          "python/tests/integration/test_binary_first.py",
+          "python/tests/integration/test_tlv41.py",
+          "python/tests/integration/tlv41_worker.py"
         ],
         "configs": [
           "python/pyproject.toml"
@@ -378,7 +394,9 @@
           "python/src/oscar",
           "python/examples",
           "tools/python",
-          "python/tests/integration/test_binary_first.py"
+          "python/tests/integration/test_binary_first.py",
+          "python/tests/integration/test_tlv41.py",
+          "python/tests/integration/tlv41_worker.py"
         ],
         "version": [
           "{python}",
@@ -391,7 +409,9 @@
           "python/src/oscar",
           "python/examples",
           "tools/python",
-          "python/tests/integration/test_binary_first.py"
+          "python/tests/integration/test_binary_first.py",
+          "python/tests/integration/test_tlv41.py",
+          "python/tests/integration/tlv41_worker.py"
         ],
         "configs": [
           "python/pyproject.toml"

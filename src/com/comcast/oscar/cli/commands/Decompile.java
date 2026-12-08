@@ -14,9 +14,9 @@ public class Decompile {
   private final String[] args;
 
   /**
-   * Get Decompile Insert arguments
+   * Retain the parsed optional decompile arguments.
    *
-   * @param args
+   * @param args optional export selectors, or null for legacy defaults
    */
   public Decompile(String[] args) {
     this.args = args;
@@ -25,9 +25,9 @@ public class Decompile {
   }
 
   /**
-   * Set option parameters for command Decompile
+   * Describe existing decompile arguments and the explicit numeric decimal selector.
    *
-   * @return Option
+   * @return CLI option with optional presentation arguments
    */
   public static final Option OptionParameters() {
     OptionBuilder.withArgName("v{erbose}> <d{otted}> <s{uppress}> <decimal");

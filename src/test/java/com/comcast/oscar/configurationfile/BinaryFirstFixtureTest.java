@@ -41,21 +41,21 @@ class BinaryFirstFixtureTest {
     assertArrayEquals(expected, file.toByteArray());
     var records = records(expected);
     assertEquals(
-        List.of(3, 18, 24, 25, 53, 53, 242, 41, 6, 7),
+        List.of(3, 18, 1, 24, 25, 29, 53, 53, 55, 202, 242, 41, 6, 7),
         records.stream().map(b -> Byte.toUnsignedInt(b[0])).toList());
     assertArrayEquals(
         HexFormat.of().parseHex("291B02190102000A02041AD2748003041C40AA800404005B8D80050101"),
-        records.get(7));
+        records.get(11));
     var parameters = new ByteArrayOutputStream();
-    records.subList(0, 8).forEach(parameters::writeBytes);
+    records.subList(0, 12).forEach(parameters::writeBytes);
     byte[] cm = MessageDigest.getInstance("MD5").digest(parameters.toByteArray());
-    assertArrayEquals(cm, Arrays.copyOfRange(records.get(8), 2, 18));
+    assertArrayEquals(cm, Arrays.copyOfRange(records.get(12), 2, 18));
     var selected = new ByteArrayOutputStream();
-    for (int index : new int[] {0, 8, 1, 2, 3}) selected.writeBytes(records.get(index));
+    for (int index : new int[] {2, 0, 12, 1, 3, 4, 5}) selected.writeBytes(records.get(index));
     var mac = Mac.getInstance("HmacMD5");
     mac.init(new SecretKeySpec(KEY.getBytes(StandardCharsets.US_ASCII), "HmacMD5"));
     assertArrayEquals(
-        mac.doFinal(selected.toByteArray()), Arrays.copyOfRange(records.get(9), 2, 18));
+        mac.doFinal(selected.toByteArray()), Arrays.copyOfRange(records.get(13), 2, 18));
     var check =
         DocsisMicVerifier.verify(
             expected, DocsisMicVerifier.Profile.DOCSIS_31, KEY.getBytes(StandardCharsets.US_ASCII));

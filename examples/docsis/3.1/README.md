@@ -30,3 +30,8 @@ valid and intentionally incomplete configurations and expected errors.
 See [lint examples](lint/README.md) for intentionally malformed fragments,
 expected error locations and CLI commands. These are separate from complete
 lab profiles and demonstrate pre-compilation checks only.
+
+## Numeric TLV 41 fragments
+
+[Decimal/hex scanning examples](tlv41/README.md) cover single channels, multiple
+roots, repeated default scans, optional timeouts and the descending extension.

@@ -17,6 +17,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+/** Assemble independent dictionary instances in their declared wire order. */
 public class TlvAssembler extends TlvBuilder {
   // Log4J2 logging
   private static final Logger logger = LogManager.getLogger(TlvAssembler.class);
@@ -24,7 +25,10 @@ public class TlvAssembler extends TlvBuilder {
   private JSONArray jaTlvDictionary = null;
 
   /**
-   * @param jaTlvDictionary
+   * Encode supplied populated templates, preserving independent repeated instances.
+   *
+   * @param jaTlvDictionary ordered mutable dictionary instances with optional values
+   * @throws IllegalArgumentException for invalid numeric widths, ranges or framing
    */
   public TlvAssembler(JSONArray jaTlvDictionary) {
 
@@ -35,11 +39,14 @@ public class TlvAssembler extends TlvBuilder {
     convertJSONToTLV();
   }
 
-  /* Empty Constructor to deal with null pointers */
+  /** Create an empty assembler for compatibility with existing builder callers. */
   public TlvAssembler() {}
 
   /**
-   * @return String JSONArray of Dictionary
+   * Inspect the retained input dictionary without modifying encoded bytes.
+   *
+   * @return JSON text of the supplied instance array
+   * @throws NullPointerException when this is an empty compatibility assembler
    */
   public String toJSONArray() {
     return jaTlvDictionary.toString();

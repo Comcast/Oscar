@@ -1,0 +1,4 @@
+/* Synthetic fragment. Repeated 41.3 entries preserve this order. */
+Docsis {
+  DownstreamChannelList { DefaultScanning decimal:15; DefaultScanning decimal:30; }
+}

@@ -94,6 +94,18 @@ class DownstreamChannelListTest {
         assertArrayEquals(
             bytes, encode(header, "DownstreamChannelList { " + decimal + " }"), decimal);
       }
+      String overflow = field[4].equals("2") ? "65536" : "4294967296";
+      for (String invalid :
+          new String[] {"decimal:-1", "decimal:" + overflow, "decimal:", "\"\"", "00", "GGGG"}) {
+        String statement = field[1] + " " + invalid + ";";
+        String body = field[0].isEmpty() ? statement : field[0] + " { " + statement + " }";
+        var failure =
+            assertThrows(
+                IllegalArgumentException.class,
+                () -> encode(header, "DownstreamChannelList { " + body + " }"));
+        assertTrue(failure.getMessage().contains(field[1]));
+        assertTrue(failure.getMessage().contains("TLV 41."));
+      }
     }
   }
 
@@ -185,7 +197,7 @@ class DownstreamChannelListTest {
                     + " { "
                     + frequency
                     + "SingleDownstreamChannelType 0; } }"));
-    for (String end : new String[] {"450000000", "550000000", "400000000"}) {
+    for (String end : new String[] {"550000000", "400000000"}) {
       assertDoesNotThrow(
           () ->
               encode(
@@ -248,5 +260,18 @@ class DownstreamChannelListTest {
             header,
             "DownstreamChannelList { SingleDownstreamChannel { SingleDownstreamChannelTimeout; }"
                 + " }"));
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(strings = {"Docsis", "Docsis-4.0"})
+  void rejectsEqualEndpointsOutsideTheApprovedDescendingExtension(String header) {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            encode(
+                header,
+                "DownstreamChannelList { DownstreamFrequencyRange { DownstreamFrequencyRangeStart"
+                    + " decimal:450000000; DownstreamFrequencyRangeEnd decimal:450000000;"
+                    + " DownstreamFrequencyRangeStepSize decimal:62500; } }"));
   }
 }

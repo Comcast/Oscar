@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import io
 import os
+import re
 import unittest
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,6 +19,8 @@ from oscar.runtime import MAX_PAYLOAD_BYTES
 
 # Private/test wire bytes; static identity does not validate their framing.
 FixtureBytes = NewType("FixtureBytes", bytes)
+# A human-readable view with every value removed; never import as a provisioning file.
+RedactedConfigurationText = NewType("RedactedConfigurationText", str)
 # Ordered encoded parameter records, retaining exact nested bytes and boundaries.
 ParameterRecords: TypeAlias = tuple[FixtureBytes, ...]
 
@@ -83,6 +86,30 @@ def _same_parameters(expected: WireDocument, actual: WireDocument, operation: st
             )
 
 
+def _redacted_view(text: str) -> RedactedConfigurationText:
+    """Retain canonical field/container names while removing every customer value and MIC.
+
+    Rendering is all-or-fail in memory. Only canonical one-line exporter syntax
+    is accepted; an unexpected line fails without echoing it. No original values,
+    OIDs, addresses, secrets or opaque bytes are retained in the returned view.
+    """
+    lines = ["/* Redacted view; placeholders are not importable values. */"]
+    for raw_line in text.splitlines():
+        line = raw_line.rstrip()
+        if not line.strip():
+            continue
+        container = re.fullmatch(r"([ \t]*)([A-Za-z][A-Za-z0-9_.-]*) \{", line)
+        closing = re.fullmatch(r"[ \t]*\}", line)
+        leaf = re.fullmatch(r"([ \t]*)([A-Za-z][A-Za-z0-9_.-]*) .+;", line)
+        if container is not None or closing is not None:
+            lines.append(line)
+        elif leaf is not None:
+            lines.append(leaf[1] + leaf[2] + " <redacted>;")
+        else:
+            raise AssertionError("private view: unexpected export structure; output withheld")
+    return RedactedConfigurationText("\n".join(lines) + "\n")
+
+
 def _private_fixture() -> PrivateFixture | None:
     """Read configured private input without emitting paths, original MICs or source values."""
     configured = os.environ.get("OSCAR_PRIVATE_DOCSIS_FIXTURE")
@@ -96,7 +123,10 @@ def _private_fixture() -> PrivateFixture | None:
     if not edition.name.startswith("DOCSIS_"):
         raise AssertionError("private fixture: selected ConfigType must be DOCSIS")
     try:
-        with Path(configured).open("rb") as stream:
+        source = Path(configured)
+        if not source.is_file():
+            raise AssertionError("private fixture: input is missing or unreadable")
+        with source.open("rb") as stream:
             binary = stream.read(MAX_PAYLOAD_BYTES + 1)
     except OSError:
         raise AssertionError("private fixture: input is missing or unreadable") from None
@@ -177,6 +207,17 @@ class PrivateDiagnosticTest(unittest.TestCase):
                 with self.assertRaises(AssertionError) as error:
                     _private_fixture()
                 self.assertNotIn(sentinel, str(error.exception))
+
+    def test_redacted_view_removes_all_scalar_payloads(self) -> None:
+        """A view retains structure only, including no original OID, MIC, key or opaque value."""
+        private = 'Docsis {\n\tSnmp11 1.3.6.1 OctetString "PRIVATE_SENTINEL";\n\tCmMic DEADBEEF;  \n\tUnknownTLV 242 "PRIVATE_HEX";\n}\n'
+        view = _redacted_view(private)
+        for payload in ("PRIVATE_SENTINEL", "PRIVATE_HEX", "DEADBEEF", "1.3.6.1", "242"):
+            self.assertNotIn(payload, view)
+        self.assertEqual(3, view.count("<redacted>"))
+        self.assertIn("Snmp11 <redacted>;", view)
+        with self.assertRaisesRegex(AssertionError, "output withheld"):
+            _redacted_view("PRIVATE_SENTINEL")
 
     def test_parameter_drift_and_truncation_do_not_expose_bytes(self) -> None:
         """Failure captures contain framing context without raw payload or original MIC values."""

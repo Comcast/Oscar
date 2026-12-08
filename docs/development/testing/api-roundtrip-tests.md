@@ -207,3 +207,21 @@ workflow files do not prove hosted execution. See the
 [delivery checklist](../checklist.md#current-jpype-migration),
 [actual migration evidence](../python/jpype-review.md) and
 [benchmark method/results](../../benchmarks/python-jpype/README.md).
+
+## TLV 41 and binary-first additions
+
+[TLV 41 acceptance](../tlv41/validation.md) covers all seven numeric leaves,
+independent fixed-width vectors, explicit decimal/legacy hex identity, both
+editions, mixed repeated instances, direct disassembly, actual CLI and all four
+Java/Python memory representation combinations. Public examples are synchronized
+with test fixtures and checked for their fragment/finalized status.
+
+[Binary-first fixture procedure](../python/binary-first.md) keeps the customer
+original ignored and compares parameters without payload-bearing diagnostics.
+The public fixture is entirely synthetic and independently reproduced by direct
+Java APIs plus JCA digest checks. It includes nested service flows, two SNMP
+coexistence parents with repeated address rows, opaque data, an eRouter extension,
+the full 25-octet TLV 41 range, MICs and EOF. Both passes require complete signed
+binary equality for this public fixture. Opt-in private tests require exact
+parameter preservation but cannot regenerate the unknown provisioning key or
+claim full signed-file equality. No input repairs are made between API calls.

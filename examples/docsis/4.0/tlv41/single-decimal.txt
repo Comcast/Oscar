@@ -1,0 +1,6 @@
+/* Synthetic fragment. Optional timeout omitted; the encoder does not insert it. */
+Docsis-4.0 {
+  DownstreamChannelList {
+    SingleDownstreamChannel { SingleDownstreamChannelFrequency decimal:450000000; }
+  }
+}

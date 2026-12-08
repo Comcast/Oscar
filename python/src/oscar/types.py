@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Strong finite domains for the Python API and embedded Java boundary."""
 from collections.abc import Callable
+from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 from typing import NamedTuple, NewType, TypeAlias
@@ -105,3 +106,127 @@ class ValidatedConfigurationPaths(NamedTuple):
 
     source: SourceConfigurationPath
     destination: DestinationConfigurationPath
+
+
+class NumericRepresentation(str, Enum):
+    """Explicit text presentation for Java-verified numeric byte-array leaves."""
+
+    HEXADECIMAL = "hexadecimal"
+    DECIMAL = "decimal"
+
+
+class NumericSignedness(str, Enum):
+    """Numeric sign convention declared by the authoritative Java registry."""
+
+    UNSIGNED = "unsigned"
+
+
+class NumericByteOrder(str, Enum):
+    """Wire octet order independent of the Python interpreter's architecture."""
+
+    BIG_ENDIAN = "big-endian"
+
+
+class NumericUnit(str, Enum):
+    """Physical unit of a registry-verified numeric leaf, without unit conversion."""
+
+    SECONDS = "seconds"
+    HERTZ = "hertz"
+
+
+class TlvCodec(str, Enum):
+    """Existing Java registry codecs; presentation does not replace a wire codec."""
+
+    INTEGER = "integer"
+    UNSIGNED_INTEGER = "unsigned_integer"
+    STRING = "string"
+    STRING_BITS = "string_bits"
+    STRING_NULL_TERMINATED = "string_null_terminated"
+    BYTE_ARRAY = "byte_array"
+    DOUBLE_BYTE_ARRAY = "double_byte_array"
+    MULTI_TLV_BYTE_ARRAY = "multi_tlv_byte_array"
+    OID = "oid"
+    OID_ASN1_OBJECT6 = "oid_asn1_object6"
+    IPV4_ADDRESS = "byte_array_ipv4_address"
+    IPV6_ADDRESS = "byte_array_ipv6_address"
+    BYTE = "byte"
+    MAC_ADDRESS = "mac_address"
+    IPV4_TRANSPORT_ADDRESS = "transport_address_ipv4_address"
+    IPV6_TRANSPORT_ADDRESS = "transport_address_ipv6_address"
+    INET_TRANSPORT_ADDRESS = "byte_array_inet_transport_address"
+    INET_ADDRESS = "byte_array_inet_address"
+
+
+# One wire type component; registry loading validates its 0..255 domain.
+TlvType = NewType("TlvType", int)
+# Absolute root-to-leaf numeric identity, immutable and independent of field names.
+TlvPath: TypeAlias = tuple[TlvType, ...]
+# Catalog-owned identifier used in configuration text, not a configuration value.
+TlvName = NewType("TlvName", str)
+# Descriptive source/capability text; not a claim of device interoperability.
+TlvDescription = NewType("TlvDescription", str)
+# Payload size measured in octets, not text characters.
+PayloadOctets = NewType("PayloadOctets", int)
+# Count of octets used to encode a payload length, not the payload itself.
+LengthFieldOctets = NewType("LengthFieldOctets", int)
+# Maximum occurrences per parent; -1 denotes repeatable within the wire capacity.
+InstanceLimit = NewType("InstanceLimit", int)
+# Historical registry support label; not an OSCAR release or conformance assertion.
+SupportedVersionLabel = NewType("SupportedVersionLabel", str)
+# Unsigned integer in the declared format's units; Java owns range/alignment validation.
+NumericValue = NewType("NumericValue", int)
+# Supported presentation selectors from the immutable registry snapshot.
+NumericRepresentations: TypeAlias = tuple[NumericRepresentation, ...]
+
+
+@dataclass(frozen=True)
+class NumericAlignment:
+    """Conditional multiple-of rule applied by Java within one actual parent instance."""
+
+    multiple_of: NumericValue
+    selector_path: TlvPath
+    selector_value: NumericValue
+
+
+@dataclass(frozen=True)
+class NumericFormat:
+    """Immutable Java-validated numeric editor metadata; construction does not encode values.
+
+    Ranges/defaults use the declared unit. Required means operational presence;
+    omitted defaults are never injected. None alignment means no declared rule.
+    """
+
+    signedness: NumericSignedness
+    byte_order: NumericByteOrder
+    unit: NumericUnit
+    width_bytes: PayloadOctets
+    minimum: NumericValue
+    maximum: NumericValue
+    required: bool
+    default_value: NumericValue | None
+    representations: NumericRepresentations
+    alignment: NumericAlignment | None
+
+
+@dataclass(frozen=True)
+class TlvDefinition:
+    """Owned selected-edition snapshot; no Java references or configuration values escape.
+
+    A null display_format excludes numeric editors. Existing INTEGER codecs retain
+    their enum behavior. Catalog paths/counts are discovered rather than inferred.
+    """
+
+    path: TlvPath
+    name: TlvName
+    codec: TlvCodec
+    length_min: PayloadOctets
+    length_max: PayloadOctets
+    length_bytes: LengthFieldOctets
+    supported_version: SupportedVersionLabel
+    max_instances: InstanceLimit
+    description: TlvDescription
+    display_format: NumericFormat | None
+
+
+# Immutable edition-specific catalog inventory returned by OscarCodec.
+TlvDefinitions: TypeAlias = tuple[TlvDefinition, ...]

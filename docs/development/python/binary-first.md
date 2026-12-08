@@ -56,9 +56,9 @@ private binaries, payload-bearing assertion diffs, logs, build artifacts or uplo
 The original stays ignored. Standard public CI requires no customer file or secret.
 Installed validation uses the same public fixture and API outside the source tree.
 
-## Acceptance
+## Initial acceptance plan (historical)
 
-Pending current fixture implementation and execution. Existing benchmark results
+Implementation and execution were pending at this checkpoint. Existing benchmark results
 remain measured historical evidence; no new runtime optimization is proposed.
 Full current Java/Python, lifecycle, packaging and source/installed gates remain
 required. Repository-wide ARC adoption remains staged under the user's explicit
@@ -83,3 +83,14 @@ CANNOT_VERIFY for this fixture's deliberately unknown root 242; its length contr
 is unknown to that verifier. Do not expand its scope or call that a verification
 pass. TLV 41 signed fixtures without unknown roots separately pass that verifier.
 The independent fixture/JCA checks and public full-byte equality remain mandatory.
+
+## Current acceptance — 2026-12-08
+
+Delivered: the full source gate passes, and the clean installed wheel passes all
+165 cases with the private fixture explicitly configured. Both private parameter
+preservation and public complete-file identity pass twice. The public fixture
+also preserves repeated address rows and eRouter structure with invented data.
+All three diagnostic/view tests pass; only redacted customer output is retained
+locally for the user. The final [TLV 41 report](../tlv41/validation.md) records the
+shared runtime regression and fix, source/installed counts, artifact hashes,
+traceability and approved staged ARC limitation. No push or release was executed.

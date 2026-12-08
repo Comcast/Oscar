@@ -1,0 +1,28 @@
+/* Synthetic request example; fragment, not a complete provisioning profile.
+ * Descending range is an explicit OSCAR extension, contrary to pinned MULPI start < end. */
+Docsis-4.0 {
+  DownstreamChannelList {
+    SingleDownstreamChannel {
+      SingleDownstreamChannelFrequency decimal:555000000;
+      SingleDownstreamChannelTimeout decimal:30;
+    }
+    DownstreamFrequencyRange {
+      DownstreamFrequencyRangeTimeout decimal:60;
+      DownstreamFrequencyRangeStart decimal:550000000;
+      DownstreamFrequencyRangeEnd decimal:450000000;
+      DownstreamFrequencyRangeStepSize decimal:6000000;
+    }
+  }
+  DownstreamChannelList {
+    SingleDownstreamChannel {
+      SingleDownstreamChannelTimeout decimal:15;
+      SingleDownstreamChannelFrequency decimal:450000000;
+    }
+    DownstreamFrequencyRange {
+      DownstreamFrequencyRangeStart decimal:450000000;
+      DownstreamFrequencyRangeEnd decimal:550000000;
+      DownstreamFrequencyRangeStepSize decimal:6000000;
+    }
+    DefaultScanning decimal:30;
+  }
+}

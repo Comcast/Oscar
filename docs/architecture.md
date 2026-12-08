@@ -840,12 +840,27 @@ classDiagram
         -ConfigType config_type
         +__init__(config_type)
         +encode(config_text, shared_secret) bytes
-        +decode(config_data) str
+        +decode(config_data, numeric_representation) ConfigurationText
+        +tlv_definitions() TlvDefinitions
         +encode_file(input_file, output_file, shared_secret, overwrite) Path
-        +decode_file(input_file, output_file, overwrite) Path
+        +decode_file(input_file, output_file, overwrite, numeric_representation) Path
     }
     class ConfigType {
         <<enumeration>>
+    }
+    class NumericRepresentation {
+        <<enumeration>>
+        HEXADECIMAL
+        DECIMAL
+    }
+    class TlvDefinition {
+        <<immutable native snapshot>>
+        +TlvPath path
+        +TlvCodec codec
+        +NumericFormat display_format
+    }
+    class NumericFormat {
+        <<immutable Java-validated metadata>>
     }
     class JavaRuntime {
         <<internal singleton>>
@@ -886,6 +901,9 @@ classDiagram
     class DecodeError
     class JavaRuntimeError
     OscarCodec --> ConfigType
+    OscarCodec --> NumericRepresentation
+    OscarCodec --> TlvDefinition
+    TlvDefinition --> NumericFormat
     OscarCodec --> JavaRuntime
     JavaRuntime --> RuntimeOptions
     JavaRuntime --> JvmState
@@ -1192,7 +1210,9 @@ release must rerun this unchanged validation graph on its own tagged revision.
 Approved design: [TLV 41](development/tlv41/design.md). Registry-owned optional
 displayFormat describes numeric presentation without changing byte_array codecs or
 the existing nine-field TlvDefinition constructor. Typed metadata and representation
-selectors reach Python through JPype; Java owns conversion and validation. Parser
+selectors reach Python through JPype; Java owns conversion and validation.
+Dynamic decode handles must die inside the active operation guard, before worker
+JNI detachment; host-owned attachments remain untouched. Parser
 instances retain wire order and parent-local cardinality. Direct TlvDisassemble
 uses existing bounded decoding for each actual type-41 root occurrence; other
 legacy grouping contracts remain intact. Descending ranges are an

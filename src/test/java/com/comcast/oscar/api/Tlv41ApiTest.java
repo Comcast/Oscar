@@ -187,4 +187,107 @@ class Tlv41ApiTest {
         HexFormat.of().parseHex(CUSTOMER),
         new com.comcast.oscar.tlv.TlvAssembler(entries).toByteArray());
   }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = ConfigurationType.class,
+      names = {"DOCSIS_3_1", "DOCSIS_4_0"})
+  void mixedRepeatedRangesChannelsAndDefaultsRetainAllThreeRoots(ConfigurationType edition)
+      throws Exception {
+    var codec = codec();
+    String header = edition == ConfigurationType.DOCSIS_4_0 ? "Docsis-4.0" : "Docsis";
+    String body =
+        "DownstreamChannelList { DownstreamFrequencyRange { DownstreamFrequencyRangeStart 1AD27480;"
+            + " DownstreamFrequencyRangeEnd 20C85580; DownstreamFrequencyRangeStepSize 000F4240; }"
+            + " SingleDownstreamChannel { SingleDownstreamChannelFrequency 1AD27480; }"
+            + " DefaultScanning 001E; DownstreamFrequencyRange { DownstreamFrequencyRangeStart"
+            + " 20C85580; DownstreamFrequencyRangeEnd 1AD27480; DownstreamFrequencyRangeStepSize"
+            + " 005B8D80; } SingleDownstreamChannel { SingleDownstreamChannelFrequency 20C85580; }"
+            + " DefaultScanning 000F; }";
+    byte[] expected =
+        HexFormat.of()
+            .parseHex(
+                ("2940021202041AD27480030420C855800404000F4240010602041AD274800302001E0212020420C8558003041AD274800404005B8D800106020420C855800302000F")
+                    .repeat(3));
+    byte[] original = codec.encode(header + " { " + body.repeat(3) + " }", edition, null);
+    assertArrayEquals(expected, original);
+    for (var mode : NumericRepresentation.values()) {
+      String decoded = codec.decode(original, edition, mode);
+      assertEquals(3, decoded.split("DownstreamChannelList \\{", -1).length - 1);
+      assertEquals(6, decoded.split("DownstreamFrequencyRange \\{", -1).length - 1);
+      assertArrayEquals(expected, codec.encode(decoded, edition, null));
+    }
+  }
+
+  @Test
+  void publishedExamplesMatchRegressionFixturesAndRoundtrip() throws Exception {
+    var codec = codec();
+    for (String version : List.of("3.1", "4.0")) {
+      var edition =
+          version.equals("3.1") ? ConfigurationType.DOCSIS_3_1 : ConfigurationType.DOCSIS_4_0;
+      var directory = Path.of("examples/docsis", version, "tlv41");
+      for (String kind : List.of("single", "multiple", "repeated-defaults")) {
+        String decimal = Files.readString(directory.resolve(kind + "-decimal.txt"));
+        String hex = Files.readString(directory.resolve(kind + "-hex.txt"));
+        byte[] expected = codec.encode(hex, edition, null);
+        assertArrayEquals(expected, codec.encode(decimal, edition, null));
+        for (var mode : NumericRepresentation.values())
+          assertArrayEquals(
+              expected, codec.encode(codec.decode(expected, edition, mode), edition, null));
+        if (kind.equals("multiple")) {
+          assertEquals(fixture("customer-decimal", edition), decimal);
+          assertEquals(fixture("customer-hex", edition), hex);
+        }
+      }
+    }
+  }
+
+  @Test
+  void actualCliSelectsDecimalAndRetainsHexDefault() throws Exception {
+    Path input = temporary.resolve("synthetic.cfg");
+    Files.write(
+        input,
+        HexFormat.of()
+            .parseHex(
+                Files.readString(Path.of("src/test/resources/tlv41/binary-first.hex")).strip()));
+    for (boolean decimal : List.of(false, true)) {
+      Path output = temporary.resolve(decimal ? "decimal.txt" : "hex.txt");
+      var command =
+          new java.util.ArrayList<>(
+              List.of(
+                  Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                  "-Xmx256m",
+                  "-Doscar.snmp.cache.path=" + temporary.resolve("cli-cache.json"),
+                  "-cp",
+                  System.getProperty("java.class.path"),
+                  "com.comcast.oscar.cli.Main",
+                  "-s",
+                  "d",
+                  "3.1",
+                  "-i",
+                  input.toString(),
+                  "-d"));
+      if (decimal) command.add("decimal");
+      command.add("s");
+      Process process =
+          new ProcessBuilder(command)
+              .redirectErrorStream(true)
+              .redirectOutput(output.toFile())
+              .start();
+      try {
+        assertTrue(
+            process.waitFor(30, java.util.concurrent.TimeUnit.SECONDS), "CLI exceeded test budget");
+        assertEquals(0, process.exitValue(), Files.readString(output));
+        String text = Files.readString(output);
+        assertEquals(decimal, text.contains("decimal:"), text);
+        if (decimal)
+          assertTrue(text.contains("DownstreamFrequencyRangeStart decimal:450000000;"), text);
+      } finally {
+        if (process.isAlive()) {
+          process.destroyForcibly();
+          process.waitFor();
+        }
+      }
+    }
+  }
 }

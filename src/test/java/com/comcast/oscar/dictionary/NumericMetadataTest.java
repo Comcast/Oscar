@@ -88,7 +88,12 @@ class NumericMetadataTest {
         "null",
         "missing",
         "unknown",
-        "representations"
+        "representations",
+        "nullScalar",
+        "stringScalar",
+        "nullBoolean",
+        "stringBoolean",
+        "numericEnum"
       })
   void rejectsInvalidPresentationMetadataAtLoad(String fault) throws Exception {
     var document = new JSONObject(Files.readString(Path.of("res/tlv-registry/docsis40.json")));
@@ -101,6 +106,11 @@ class NumericMetadataTest {
     }
     var format = leaf.getJSONObject("displayFormat");
     switch (fault) {
+      case "nullBoolean" -> format.put("required", JSONObject.NULL);
+      case "stringBoolean" -> format.put("required", "true");
+      case "numericEnum" -> format.put("signedness", 0);
+      case "nullScalar" -> format.put("minimum", JSONObject.NULL);
+      case "stringScalar" -> format.put("maximum", "4294967295");
       case "width" -> format.put("widthBytes", 2);
       case "range" -> format.put("maximum", 4294967296L);
       case "default" -> format.put("defaultValue", -1);
@@ -115,6 +125,85 @@ class NumericMetadataTest {
       default -> fail(fault);
     }
     var input = new ByteArrayInputStream(document.toString().getBytes(StandardCharsets.UTF_8));
-    assertThrows(Exception.class, () -> TlvRegistry.read(input, "docsis40", "invalid"));
+    assertThrows(
+        Exception.class,
+        () ->
+            TlvRegistry.read(
+                input,
+                "docsis40",
+                "invalid",
+                name -> Files.newInputStream(Path.of("res/tlv-registry", name))));
+  }
+
+  @Test
+  void attachedServiceMetadataPrefixesSelectorsAndRetainsBaseFormats() throws Exception {
+    var base = new JSONObject(Files.readString(Path.of("res/tlv-registry/docsis40.json")));
+    var parent =
+        new JSONObject()
+            .put("path", List.of(240))
+            .put("name", "NumericService")
+            .put("codec", "byte_array")
+            .put("lengthMin", 0)
+            .put("lengthMax", 255)
+            .put("lengthBytes", 1)
+            .put("supportedVersion", "4.0")
+            .put("maxInstances", 1)
+            .put("description", "Synthetic attachment")
+            .put("reference", "numeric-service.json");
+    base.getJSONArray("definitions").put(parent);
+    var service =
+        new JSONObject()
+            .put("formatVersion", 1)
+            .put("family", "synthetic")
+            .put("edition", "lab")
+            .put("sourceSha256", "0".repeat(64))
+            .put("parentPath", List.of(240));
+    var children = new org.json.JSONArray();
+    for (var source : List.of(List.of(41, 1), List.of(41, 1, 2), List.of(41, 1, 3))) {
+      JSONObject copy = new JSONObject(TlvRegistry.forFamily("docsis").template(source).toString());
+      var definition = TlvRegistry.forFamily("docsis").find(source);
+      var row =
+          new JSONObject()
+              .put("path", source.subList(1, source.size()))
+              .put("name", definition.name())
+              .put("codec", definition.codec())
+              .put("lengthMin", definition.lengthMin())
+              .put("lengthMax", definition.lengthMax())
+              .put("lengthBytes", definition.lengthBytes())
+              .put("supportedVersion", definition.supportedVersion())
+              .put("maxInstances", definition.maxInstances())
+              .put("description", definition.description());
+      if (copy.has("displayFormat")) {
+        var format = copy.getJSONObject("displayFormat");
+        format.getJSONObject("alignment").put("selectorPath", List.of(1, 3));
+        row.put("displayFormat", format);
+      }
+      children.put(row);
+    }
+    service.put("definitions", children);
+    try (var input = new ByteArrayInputStream(base.toString().getBytes(StandardCharsets.UTF_8))) {
+      var registry =
+          TlvRegistry.read(
+              input,
+              "docsis40",
+              "synthetic composition",
+              name ->
+                  name.equals("numeric-service.json")
+                      ? new ByteArrayInputStream(
+                          service.toString().getBytes(StandardCharsets.UTF_8))
+                      : Files.newInputStream(Path.of("res/tlv-registry", name)));
+      var format = registry.numericFormat(List.of(240, 1, 2));
+      assertNotNull(format);
+      assertEquals(List.of(240, 1, 3), format.alignment().selectorPath());
+      assertEquals(8, registry.metadata().stream().filter(m -> m.displayFormat() != null).count());
+      assertEquals(
+          List.of(41, 1, 3),
+          TlvRegistry.forFamily("docsis40")
+              .numericFormat(List.of(41, 1, 2))
+              .alignment()
+              .selectorPath());
+      assertThrows(
+          UnsupportedOperationException.class, () -> format.alignment().selectorPath().clear());
+    }
   }
 }

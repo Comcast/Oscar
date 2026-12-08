@@ -44,3 +44,8 @@ profile and intentionally incomplete inputs that must fail complete-file compila
 DOCSIS [text-lint examples](docsis/3.1/lint/README.md) demonstrate missing quotes,
 missing semicolons, invalid SNMP values and multiple-error recovery. These are
 syntax-test fragments, not complete configurations.
+
+DOCSIS TLV 41 [3.1](docsis/3.1/tlv41/README.md) and
+[4.0](docsis/4.0/tlv41/README.md) fragments demonstrate explicit decimal/hex
+equivalence and ordered repeated scanning lists. Descending ranges are an OSCAR
+extension, documented separately from normative MULPI behavior.

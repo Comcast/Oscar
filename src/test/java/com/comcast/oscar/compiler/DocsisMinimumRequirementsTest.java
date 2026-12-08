@@ -241,6 +241,24 @@ class DocsisMinimumRequirementsTest {
             file.toString().contains("4.0")
                 ? DOCSIS_40_CONFIGURATION_TYPE
                 : DOCSIS_31_CONFIGURATION_TYPE;
+        if (file.getParent().getFileName().toString().equals("tlv41")) {
+          // These newly published examples explicitly declare fragment status.
+          // Preserve every complete-profile assertion and verify the negative
+          // contract too; raw codec roundtrips are independently covered.
+          assertTrue(
+              Files.readString(file).toLowerCase(java.util.Locale.ROOT).contains("fragment"));
+          assertThrows(
+              IllegalArgumentException.class,
+              () ->
+                  DocsisMinimumRequirements.validateFile(
+                      file,
+                      DocsisMinimumRequirements.InputFormat.TEXT,
+                      DocsisVersion.fromConfigurationFileType(version)));
+          var imported = new ConfigurationFileImport(new StringBuilder(Files.readString(file)));
+          var compiled = new ConfigurationFile(version, imported.getTlvBuilder(), "SHAREDSECRET");
+          assertThrows(IllegalArgumentException.class, compiled::commit);
+          continue;
+        }
         DocsisMinimumRequirements.validateFile(
             file,
             DocsisMinimumRequirements.InputFormat.TEXT,

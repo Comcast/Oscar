@@ -151,6 +151,13 @@ public final class TlvRegistry {
             load(DPOG_FAMILY));
   }
 
+  /**
+   * Select one immutable catalog using the existing stable family identifier.
+   *
+   * @param family catalog family, independent of application release versions
+   * @return fully validated shared registry
+   * @throws IllegalArgumentException for an unknown family
+   */
   public static TlvRegistry forFamily(String family) {
     if (family.equals(DOCSIS_40_FAMILY)) return Docsis40Catalog.INSTANCE;
     TlvRegistry registry = Catalogs.ALL.get(family);
@@ -224,7 +231,21 @@ public final class TlvRegistry {
     JSONArray references = new JSONArray();
     Map<List<Integer>, NumericFormat> numericFormats = new LinkedHashMap<>();
     ObjectMapper numericMapper =
-        mapper.copy().disable(DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES);
+        mapper
+            .copy()
+            .disable(DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES)
+            .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+            .enable(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS);
+    numericMapper
+        .coercionConfigFor(com.fasterxml.jackson.databind.type.LogicalType.Integer)
+        .setCoercion(
+            com.fasterxml.jackson.databind.cfg.CoercionInputShape.String,
+            com.fasterxml.jackson.databind.cfg.CoercionAction.Fail);
+    numericMapper
+        .coercionConfigFor(com.fasterxml.jackson.databind.type.LogicalType.Boolean)
+        .setCoercion(
+            com.fasterxml.jackson.databind.cfg.CoercionInputShape.String,
+            com.fasterxml.jackson.databind.cfg.CoercionAction.Fail);
     for (var node : document.withArray("definitions")) {
       var definition = (com.fasterxml.jackson.databind.node.ObjectNode) node;
       var display = definition.remove("displayFormat");
@@ -415,7 +436,12 @@ public final class TlvRegistry {
     return children.getOrDefault(parent, List.of());
   }
 
-  /** Fresh mutable compatibility template for the existing parser and codecs. */
+  /**
+   * Create an independent mutable compatibility template for the existing parser and codecs.
+   *
+   * @param path absolute TLV identity
+   * @return fresh template, including optional numeric format; empty for an unknown path
+   */
   public JSONObject template(List<Integer> path) {
     TlvDefinition definition = find(path);
     if (definition == null) return new JSONObject();
@@ -437,7 +463,7 @@ public final class TlvRegistry {
     if (numericFormats.containsKey(path)) {
       result.put(
           "displayFormat",
-          new JSONObject(new ObjectMapper().convertValue(numericFormats.get(path), Map.class)));
+          new JSONObject(new ObjectMapper().valueToTree(numericFormats.get(path)).toString()));
     }
     if (!nested.isEmpty()) {
       JSONArray array = new JSONArray();

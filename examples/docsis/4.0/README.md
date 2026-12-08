@@ -22,3 +22,8 @@ lab data. Successful compilation does not establish device interoperability.
 ## eRouter
 
 See [eRouter lab profiles](erouter/README.md) for shared DOCSIS/D4 scenarios and verification.
+
+## Numeric TLV 41 fragments
+
+[Decimal/hex scanning examples](tlv41/README.md) cover single channels, multiple
+roots, repeated default scans, optional timeouts and the descending extension.

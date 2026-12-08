@@ -35,10 +35,27 @@ from .types import (
     EngineJarOrigins,
     EngineJarPath,
     ErrorCategory,
+    InstanceLimit,
     JavaClassHandle,
     JavaConfigurationCode,
     JvmAttachmentMethods,
     JvmReadiness,
+    LengthFieldOctets,
+    NumericAlignment,
+    NumericByteOrder,
+    NumericFormat,
+    NumericRepresentation,
+    NumericSignedness,
+    NumericUnit,
+    NumericValue,
+    PayloadOctets,
+    SupportedVersionLabel,
+    TlvCodec,
+    TlvDefinition,
+    TlvDefinitions,
+    TlvDescription,
+    TlvName,
+    TlvType,
 )
 from .types import CpuArchitecture as CpuArchitecture
 from .types import JvmState as JvmState
@@ -649,12 +666,18 @@ class JavaRuntime:
         raise failure from None
 
     @classmethod
-    def decode(cls, data: bytes, config_type: ConfigType) -> ConfigurationText:
+    def decode(
+        cls,
+        data: bytes,
+        config_type: ConfigType,
+        representation: NumericRepresentation = NumericRepresentation.HEXADECIMAL,
+    ) -> ConfigurationText:
         """Convert signed byte[] through JPype, invoke Java export and return native text.
 
         Args:
             data: Immutable validated binary; JArray(JByte) preserves all 256 octet values.
             config_type: Required typed edition; maps to the existing Java enum/constants.
+            representation: Typed presentation option; Java owns formatting and reimport syntax.
         Returns:
             Native Python Unicode string copied from the Java export.
         Raises:
@@ -663,16 +686,101 @@ class JavaRuntime:
         """
         with cls._operation():
             try:
-                return ConfigurationText(
-                    str(
-                        cls._bridge.decode(
-                            jpype.JArray(jpype.JByte)(data), cls._types.valueOf(config_type.name)
-                        )
-                    )
-                )
+                return cls._decode_text(data, config_type, representation)
             except jpype.JException as error:
                 failure = cls._translated_failure(error)
         raise failure from None
+
+    @classmethod
+    def _decode_text(
+        cls, data: bytes, config_type: ConfigType, representation: NumericRepresentation
+    ) -> ConfigurationText:
+        """Release dynamic argument handles while the caller's operation guard is still active.
+
+        This helper returns only native text. Its Java array/enum/class locals die
+        before _operation detaches a worker, preventing their destructors from
+        auto-attaching that worker again after cleanup.
+        """
+        binary = jpype.JArray(jpype.JByte)(data)
+        selected = cls._types.valueOf(config_type.name)
+        if representation is NumericRepresentation.HEXADECIMAL:
+            return ConfigurationText(str(cls._bridge.decode(binary, selected)))
+        formats = cls._resolve_class("com.comcast.oscar.datatype.NumericRepresentation")
+        return ConfigurationText(
+            str(cls._bridge.decode(binary, selected, formats.valueOf(representation.name)))
+        )
+
+    @classmethod
+    def tlv_definitions(cls, config_type: ConfigType) -> TlvDefinitions:
+        """Copy Java-owned metadata into immutable typed native records under the shared lock.
+
+        Args:
+            config_type: Explicit validated edition; Java applies catalog filtering.
+        Returns:
+            Native immutable definitions without retained Java handles or configuration values.
+        Raises:
+            ConfigurationError, JavaRuntimeError: Fixed sanitized boundary failures.
+        """
+        with cls._operation():
+            try:
+                return tuple(
+                    cls._definition(entry)
+                    for entry in cls._bridge.definitions(cls._types.valueOf(config_type.name))
+                )
+            except jpype.JException as error:
+                failure = cls._translated_failure(error)
+            except (ValueError, TypeError, AttributeError):
+                failure = JavaRuntimeError(
+                    "OSCAR metadata contract is incompatible; details withheld"
+                )
+        raise failure from None
+
+    @staticmethod
+    def _definition(entry: Any) -> TlvDefinition:
+        """Narrow one dynamic Java record into the package's immutable domain snapshot."""
+        definition = entry.definition()
+        numeric = entry.displayFormat()
+        return TlvDefinition(
+            path=tuple(TlvType(int(part)) for part in definition.path()),
+            name=TlvName(str(definition.name())),
+            codec=TlvCodec(str(definition.codec())),
+            length_min=PayloadOctets(int(definition.lengthMin())),
+            length_max=PayloadOctets(int(definition.lengthMax())),
+            length_bytes=LengthFieldOctets(int(definition.lengthBytes())),
+            supported_version=SupportedVersionLabel(str(definition.supportedVersion())),
+            max_instances=InstanceLimit(int(definition.maxInstances())),
+            description=TlvDescription(str(definition.description())),
+            display_format=JavaRuntime._numeric_format(numeric) if numeric is not None else None,
+        )
+
+    @staticmethod
+    def _numeric_format(numeric: Any) -> NumericFormat:
+        """Copy validated Java quantities and enums; perform no numeric codec calculations."""
+        alignment = numeric.alignment()
+        default = numeric.defaultValue()
+        return NumericFormat(
+            signedness=NumericSignedness(str(numeric.signedness().name()).lower()),
+            byte_order=NumericByteOrder(str(numeric.byteOrder().name()).lower().replace("_", "-")),
+            unit=NumericUnit(str(numeric.unit().name()).lower()),
+            width_bytes=PayloadOctets(int(numeric.widthBytes())),
+            minimum=NumericValue(int(numeric.minimum())),
+            maximum=NumericValue(int(numeric.maximum())),
+            required=bool(numeric.required()),
+            default_value=NumericValue(int(default)) if default is not None else None,
+            representations=tuple(
+                NumericRepresentation(str(mode.name()).lower())
+                for mode in numeric.representations()
+            ),
+            alignment=(
+                NumericAlignment(
+                    multiple_of=NumericValue(int(alignment.multipleOf())),
+                    selector_path=tuple(TlvType(int(part)) for part in alignment.selectorPath()),
+                    selector_value=NumericValue(int(alignment.selectorValue())),
+                )
+                if alignment is not None
+                else None
+            ),
+        )
 
     @classmethod
     def _translated_failure(cls, error: Any) -> OscarError:

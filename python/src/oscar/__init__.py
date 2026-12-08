@@ -11,7 +11,28 @@ from .exceptions import (
     OscarError,
     OscarRuntimeError,
 )
-from .types import ConfigType
+from .types import (
+    ConfigType,
+    InstanceLimit,
+    LengthFieldOctets,
+    NumericAlignment,
+    NumericByteOrder,
+    NumericFormat,
+    NumericRepresentation,
+    NumericRepresentations,
+    NumericSignedness,
+    NumericUnit,
+    NumericValue,
+    PayloadOctets,
+    SupportedVersionLabel,
+    TlvCodec,
+    TlvDefinition,
+    TlvDefinitions,
+    TlvDescription,
+    TlvName,
+    TlvPath,
+    TlvType,
+)
 
 # Public ordering and compatibility exports are deliberate; retain paired layout.
 # fmt: off
@@ -23,5 +44,15 @@ __all__ = [
     "EncodeError", "DecodeError",
     "JavaRuntimeError", "OscarRuntimeError",
     "FileOperationError",
+    "NumericRepresentation", "NumericFormat",
+    "NumericAlignment", "NumericUnit",
+    "NumericSignedness", "NumericByteOrder",
+    "TlvDefinition", "TlvDefinitions",
+    "TlvCodec", "TlvType",
+    "TlvPath", "TlvName",
+    "TlvDescription", "PayloadOctets",
+    "LengthFieldOctets", "InstanceLimit",
+    "SupportedVersionLabel", "NumericValue",
+    "NumericRepresentations",
 ]
 # fmt: on
