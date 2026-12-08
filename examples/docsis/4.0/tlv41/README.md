@@ -13,6 +13,9 @@ No customer identifiers, credentials or binary data are included.
 **Descending is an OSCAR extension.** Pinned MULPI requires start < end. The
 requested 550→450 MHz example is deliberately accepted as an extension; this
 makes no modem-support or normative-conformance claim. Equal endpoints are invalid.
+Decimal samples use ordinary integers; hex samples use explicit brackets. The
+`decimal:` input alias remains accepted. Default export is decimal.
+
 Frequency granularity, numeric storage width and device minimum capabilities are
 separate. Smaller-than-6-MHz steps are not universally prohibited.
 
@@ -27,8 +30,8 @@ codec = OscarCodec(ConfigType.DOCSIS_4_0)
 root = Path("examples/docsis/4.0/tlv41")
 encoded = codec.encode((root / "multiple-decimal.txt").read_text())
 assert encoded == codec.encode((root / "multiple-hex.txt").read_text())
-decimal = codec.decode(encoded, numeric_representation=NumericRepresentation.DECIMAL)
-hexadecimal = codec.decode(encoded)
+decimal = codec.decode(encoded)
+hexadecimal = codec.decode(encoded, numeric_representation=NumericRepresentation.HEXADECIMAL)
 assert decimal.count("DownstreamChannelList {") == 2
 assert codec.encode(decimal) == encoded == codec.encode(hexadecimal)
 print(decimal)

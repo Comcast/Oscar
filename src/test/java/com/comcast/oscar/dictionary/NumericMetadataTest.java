@@ -27,11 +27,14 @@ class NumericMetadataTest {
   void publishesOnlySevenVerifiedLeavesWithImmutableMetadata(String family) throws Exception {
     var registry = TlvRegistry.forFamily(family);
     var metadata = registry.metadata();
-    var numeric = metadata.stream().filter(m -> m.displayFormat() != null).toList();
+    var numeric =
+        metadata.stream()
+            .filter(m -> m.displayFormat() != null && m.definition().path().getFirst() == 41)
+            .toList();
     assertEquals(7, numeric.size());
     for (var item : numeric) {
       var format = item.displayFormat();
-      assertEquals("byte_array", item.definition().codec());
+      assertEquals("integer", item.definition().codec());
       assertEquals(item.definition().lengthMin(), format.widthBytes());
       assertEquals((1L << format.widthBytes() * 8) - 1, format.maximum());
       assertEquals(0, format.minimum());
@@ -82,6 +85,7 @@ class NumericMetadataTest {
         "range",
         "default",
         "codec",
+        "byteArrayCodec",
         "container",
         "selector",
         "enum",
@@ -114,7 +118,8 @@ class NumericMetadataTest {
       case "width" -> format.put("widthBytes", 2);
       case "range" -> format.put("maximum", 4294967296L);
       case "default" -> format.put("defaultValue", -1);
-      case "codec" -> leaf.put("codec", "integer");
+      case "codec" -> leaf.put("codec", "string");
+      case "byteArrayCodec" -> leaf.put("codec", "byte_array");
       case "container" -> container.put("displayFormat", format);
       case "selector" -> format.getJSONObject("alignment").put("selectorPath", List.of(41, 2, 5));
       case "enum" -> format.put("unit", "volts");
@@ -195,7 +200,7 @@ class NumericMetadataTest {
       var format = registry.numericFormat(List.of(240, 1, 2));
       assertNotNull(format);
       assertEquals(List.of(240, 1, 3), format.alignment().selectorPath());
-      assertEquals(8, registry.metadata().stream().filter(m -> m.displayFormat() != null).count());
+      assertEquals(9, registry.metadata().stream().filter(m -> m.displayFormat() != null).count());
       assertEquals(
           List.of(41, 1, 3),
           TlvRegistry.forFamily("docsis40")

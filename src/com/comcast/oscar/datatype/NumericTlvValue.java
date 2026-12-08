@@ -12,7 +12,10 @@ import java.math.BigInteger;
 import java.util.stream.Collectors;
 import org.json.JSONObject;
 
-/** Fixed-width conversion of explicitly numeric byte-array leaves; Java remains authoritative. */
+/**
+ * Fixed-width integer conversion using the registry-declared payload width; Java remains
+ * authoritative.
+ */
 public final class NumericTlvValue {
   private static final String DECIMAL_PREFIX = "decimal:";
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -38,9 +41,9 @@ public final class NumericTlvValue {
   }
 
   /**
-   * Parse explicit decimal or strict legacy hex with fixed width and unsigned range.
+   * Parse integer decimal or explicit hex with fixed width and unsigned range.
    *
-   * @param text source value; digit-only input retains hexadecimal meaning
+   * @param text source value; the integer codec interprets bare digits as decimal
    * @param definition numeric leaf metadata and diagnostic identity
    * @return independently owned fixed-width big-endian payload
    * @throws IllegalArgumentException for invalid syntax, width or range; includes name and path
@@ -49,10 +52,15 @@ public final class NumericTlvValue {
     NumericFormat format = java.util.Objects.requireNonNull(format(definition), "numeric format");
     try {
       byte[] payload;
-      if (text.startsWith(DECIMAL_PREFIX)) {
-        String digits = text.substring(DECIMAL_PREFIX.length());
+      boolean integer = definition.getString(Dictionary.DATA_TYPE).equals("integer");
+      boolean explicitHex =
+          text.startsWith("[") || text.contains(":") && !text.startsWith(DECIMAL_PREFIX);
+      if (text.startsWith(DECIMAL_PREFIX) || integer && !explicitHex) {
+        String digits =
+            text.startsWith(DECIMAL_PREFIX) ? text.substring(DECIMAL_PREFIX.length()) : text;
         if (!digits.matches("[0-9]+"))
-          throw new IllegalArgumentException("expected decimal: followed by unsigned digits");
+          throw new IllegalArgumentException(
+              "expected unsigned decimal digits or explicit hexadecimal");
         BigInteger value = new BigInteger(digits);
         if (value.compareTo(BigInteger.valueOf(format.minimum())) < 0
             || value.compareTo(BigInteger.valueOf(format.maximum())) > 0) {
@@ -60,7 +68,7 @@ public final class NumericTlvValue {
               "expected unsigned range " + format.minimum() + ".." + format.maximum());
         }
         byte[] magnitude = value.toByteArray();
-        payload = new byte[format.widthBytes()];
+        payload = new byte[definition.getInt(Dictionary.LENGTH_MAX)];
         int count = Math.min(magnitude.length, payload.length);
         System.arraycopy(
             magnitude, magnitude.length - count, payload, payload.length - count, count);
@@ -84,13 +92,41 @@ public final class NumericTlvValue {
   /**
    * Render a numeric value in explicit, reimportable decimal notation.
    *
-   * @param definition decoded numeric leaf retaining its hexadecimal value
-   * @return decimal marker and unsigned value without changing the stored template
+   * @param definition decoded integer leaf and its fixed-width numeric metadata
+   * @return ordinary unsigned decimal without changing the stored template
    * @throws IllegalArgumentException for invalid width or range
    */
   public static String decimal(JSONObject definition) {
-    return DECIMAL_PREFIX
-        + new BigInteger(1, encode(definition.get(Dictionary.VALUE).toString(), definition));
+    String value =
+        new BigInteger(1, encode(definition.get(Dictionary.VALUE).toString(), definition))
+            .toString();
+    return definition.getString(Dictionary.DATA_TYPE).equals("integer")
+        ? value
+        : DECIMAL_PREFIX + value;
+  }
+
+  /**
+   * Convert accepted integer text into a wide native scalar without losing unsigned bits.
+   *
+   * @param text plain decimal, decimal alias or explicitly delimited hex
+   * @param definition fixed-width registry definition
+   * @return unsigned value, validated against its declared storage range
+   */
+  public static long integer(String text, JSONObject definition) {
+    return new BigInteger(1, encode(text, definition)).longValueExact();
+  }
+
+  /**
+   * Render explicit hexadecimal with its complete declared payload width.
+   *
+   * @param definition decoded integer leaf
+   * @return bracketed hex accepted unambiguously by integer input
+   */
+  public static String hexadecimal(JSONObject definition) {
+    return "["
+        + com.comcast.oscar.utilities.HexDump.toHexString(
+            encode(definition.get(Dictionary.VALUE).toString(), definition))
+        + "]";
   }
 
   /**

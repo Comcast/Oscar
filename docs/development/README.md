@@ -16,7 +16,8 @@ New feature designs and validation reports are subordinate to that ARC.
 
 ## Current protocol features
 
-- [TLV 41 decimal presentation and ordered instances](tlv41/design.md)
+- [Integer frequency codecs, TLV 41 and read-only QA](frequency-integers.md)
+- [Historical TLV 41 design and ordered-instance findings](tlv41/design.md)
 
 ## Testing and verification
 

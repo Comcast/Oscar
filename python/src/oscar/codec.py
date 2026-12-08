@@ -94,7 +94,7 @@ class OscarCodec:
         self,
         config_data: bytes,
         *,
-        numeric_representation: NumericRepresentation = NumericRepresentation.HEXADECIMAL,
+        numeric_representation: NumericRepresentation = NumericRepresentation.DECIMAL,
     ) -> ConfigurationText:
         """Decode immutable binary bytes to importable, numeric-OID OSCAR text.
 
@@ -124,7 +124,7 @@ class OscarCodec:
             raise DecodeError(
                 "Configuration binary is empty or exceeds the adapter allocation limit"
             )
-        if numeric_representation is NumericRepresentation.HEXADECIMAL:
+        if numeric_representation is NumericRepresentation.DECIMAL:
             return JavaRuntime.decode(config_data, config_type)
         return JavaRuntime.decode(config_data, config_type, numeric_representation)
 
@@ -180,7 +180,7 @@ class OscarCodec:
         output_file: str | Path,
         *,
         overwrite: bool = False,
-        numeric_representation: NumericRepresentation = NumericRepresentation.HEXADECIMAL,
+        numeric_representation: NumericRepresentation = NumericRepresentation.DECIMAL,
     ) -> PublishedConfigurationPath:
         """Read binary input, reuse self.decode(), and atomically publish UTF-8 text.
 
@@ -196,7 +196,7 @@ class OscarCodec:
             DecodeError, ConfigurationError, JavaRuntimeError: The memory API's errors.
         """
         paths = _paths(input_file, output_file, overwrite)
-        if numeric_representation is NumericRepresentation.HEXADECIMAL:
+        if numeric_representation is NumericRepresentation.DECIMAL:
             text = self.decode(_read(paths.source))
         else:
             text = self.decode(_read(paths.source), numeric_representation=numeric_representation)
@@ -299,13 +299,13 @@ def decode(
     config_data: bytes,
     *,
     config_type: ConfigType | None = None,
-    numeric_representation: NumericRepresentation = NumericRepresentation.HEXADECIMAL,
+    numeric_representation: NumericRepresentation = NumericRepresentation.DECIMAL,
 ) -> ConfigurationText:
     """Compatibility delegate to OscarCodec.
 
     Args:
         config_data: Nonempty encoded bytes, at most the adapter's 4 MiB policy.
-        numeric_representation: Typed numeric output mode; default preserves hexadecimal.
+        numeric_representation: Typed numeric output mode; default is ordinary decimal.
         config_type: Explicit ConfigType required: binary data cannot identify its edition.
     Returns:
         Unmodified Java text export with comments/banner disabled and dotted OIDs.
@@ -316,7 +316,7 @@ def decode(
     No input mutation or configuration files. This does not authenticate existing MICs.
     """
     codec = OscarCodec(config_type)
-    if numeric_representation is NumericRepresentation.HEXADECIMAL:
+    if numeric_representation is NumericRepresentation.DECIMAL:
         return codec.decode(config_data)
     return codec.decode(config_data, numeric_representation=numeric_representation)
 
@@ -354,14 +354,14 @@ def decode_file(
     *,
     config_type: ConfigType | None = None,
     overwrite: bool = False,
-    numeric_representation: NumericRepresentation = NumericRepresentation.HEXADECIMAL,
+    numeric_representation: NumericRepresentation = NumericRepresentation.DECIMAL,
 ) -> PublishedConfigurationPath:
     """Compatibility delegate to OscarCodec.
 
     Args:
         input_file: Existing regular binary source; never modified.
         output_file: Destination with an existing parent; source aliases are rejected.
-        numeric_representation: Typed numeric output mode; default preserves hexadecimal.
+        numeric_representation: Typed numeric output mode; default is ordinary decimal.
         config_type: Explicit ConfigType; binary edition detection is intentionally rejected.
         overwrite: True authorizes atomic replacement; False rejects an existing destination.
     Returns:
@@ -371,7 +371,7 @@ def decode_file(
         DecodeError, ConfigurationError, JavaRuntimeError: The memory API's errors.
     """
     codec = OscarCodec(config_type)
-    if numeric_representation is NumericRepresentation.HEXADECIMAL:
+    if numeric_representation is NumericRepresentation.DECIMAL:
         return codec.decode_file(input_file, output_file, overwrite=overwrite)
     return codec.decode_file(
         input_file, output_file, overwrite=overwrite, numeric_representation=numeric_representation

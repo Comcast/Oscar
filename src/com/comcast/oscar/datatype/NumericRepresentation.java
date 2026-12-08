@@ -6,7 +6,7 @@ package com.comcast.oscar.datatype;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/** Text presentation of a registry-verified numeric byte-array value. */
+/** Text presentation of a registry-verified numeric integer value. */
 public enum NumericRepresentation {
   @JsonProperty("hexadecimal")
   HEXADECIMAL,

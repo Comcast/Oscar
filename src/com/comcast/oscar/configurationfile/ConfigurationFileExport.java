@@ -85,7 +85,7 @@ public class ConfigurationFileExport {
   private final int configurationType;
   private boolean includeDefaults = true;
   private boolean textualOids = true;
-  private NumericRepresentation numericRepresentation = NumericRepresentation.HEXADECIMAL;
+  private NumericRepresentation numericRepresentation = NumericRepresentation.DECIMAL;
   private boolean suppressComments = false;
 
   public final String END_OF_CODE_BLOCK = "\\*EOCB*\\";
@@ -509,7 +509,7 @@ public class ConfigurationFileExport {
   /**
    * Select presentation for registry-verified numeric byte arrays; other fields retain their codec.
    *
-   * @param representation non-null typed selector; default is hexadecimal
+   * @param representation non-null typed selector; default is decimal
    * @throws NullPointerException if the selector is null
    */
   public void setNumericRepresentation(NumericRepresentation representation) {
@@ -655,10 +655,11 @@ public class ConfigurationFileExport {
           .append(TlvTextString.quote(entry.optString(Dictionary.VALUE, "")));
     } else if (entry.opt(Dictionary.VALUE) instanceof JSONArray varbinds) {
       appendSnmpValue(output, varbinds.getJSONObject(0));
-    } else if (entry.has(Dictionary.VALUE)
-        && entry.has("displayFormat")
-        && numericRepresentation == NumericRepresentation.DECIMAL) {
-      output.append(NumericTlvValue.decimal(entry));
+    } else if (entry.has(Dictionary.VALUE) && entry.has("displayFormat")) {
+      output.append(
+          numericRepresentation == NumericRepresentation.HEXADECIMAL
+              ? NumericTlvValue.hexadecimal(entry)
+              : NumericTlvValue.decimal(entry));
     } else if (entry.has(Dictionary.VALUE)) {
       output.append(
           TlvTextString.format(entry.get(Dictionary.VALUE), entry.optString(Dictionary.DATA_TYPE)));

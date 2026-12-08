@@ -1,5 +1,10 @@
 # TLV 41 validation and acceptance
 
+Historical checkpoint at c338ac3. The user-directed
+[integer codec migration](../frequency-integers.md) supersedes the byte-array,
+bare-hex and default-hex decisions below. Original findings and executed evidence
+are retained; ordering, metadata, MIC and JPype regressions remain active.
+
 Initial planning checkpoint (historical). Implementation was pending here; the
 completion report below records the delivered result. [Approved design](design.md).
 Original baseline: v3.8.3.

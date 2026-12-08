@@ -249,21 +249,6 @@ public class TlvAssembler extends TlvBuilder {
     // Need to determine if there is a Value in the Object
     if (joTlvDictionary.has(Dictionary.VALUE)) {
 
-      if (joTlvDictionary.has("displayFormat")) {
-        byte[] payload =
-            com.comcast.oscar.datatype.NumericTlvValue.encode(
-                joTlvDictionary.get(Dictionary.VALUE).toString(), joTlvDictionary);
-        try {
-          tbLocalTlvBuilder.add(joTlvDictionary.getInt(Dictionary.TYPE), payload);
-        } catch (TlvException failure) {
-          throw new IllegalArgumentException(
-              com.comcast.oscar.datatype.NumericTlvValue.context(joTlvDictionary)
-                  + ": cannot encode numeric payload",
-              failure);
-        }
-        return tbLocalTlvBuilder;
-      }
-
       // Get TLV Value Length
       int iTlvValueLength = joTlvDictionary.getInt(Dictionary.LENGTH_MAX);
 
@@ -307,6 +292,20 @@ public class TlvAssembler extends TlvBuilder {
           throw new IllegalArgumentException("Cannot encode unsigned TLV " + iType, failure);
         }
       } else if (sDataType.equals(DataTypeDictionaryReference.DATA_TYPE_INTEGER)) {
+        if (joTlvDictionary.has("displayFormat")) {
+          byte[] payload =
+              com.comcast.oscar.datatype.NumericTlvValue.encode(
+                  joTlvDictionary.get(Dictionary.VALUE).toString(), joTlvDictionary);
+          try {
+            tbLocalTlvBuilder.add(joTlvDictionary.getInt(Dictionary.TYPE), payload);
+          } catch (TlvException failure) {
+            throw new IllegalArgumentException(
+                com.comcast.oscar.datatype.NumericTlvValue.context(joTlvDictionary)
+                    + ": cannot encode numeric payload",
+                failure);
+          }
+          return tbLocalTlvBuilder;
+        }
 
         logger.debug(
             () ->

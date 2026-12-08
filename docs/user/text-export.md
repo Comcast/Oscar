@@ -84,31 +84,39 @@ fragmented certificates. See [API round trips](../development/testing/api-roundt
 
 ## Numeric TLV 41 input and output
 
-The seven verified timeout/frequency leaves under TLV 41 accept explicit
-`decimal:30` input. Bare digit strings retain legacy hexadecimal meaning:
-`DefaultScanning 0030;` stores 48 seconds; `DefaultScanning decimal:30;` stores
-30 seconds (`00:1E`). Leading zeros are retained in the fixed two/four-octet
-wire payload. Negative, malformed, overflowing and wrong-width values fail with
-field name and TLV path. Containers, existing channel-type enums and opaque data
-are excluded from numeric editors.
+The seven numeric timeout/frequency leaves under TLV 41 use the `integer` codec.
+Ordinary decimal input and output is the default: `DefaultScanning 30;` stores
+30 seconds as the fixed two-octet payload `00:1E`. Four-octet frequencies are
+unsigned and retain their entire range through 4294967295. The registry payload
+width supplies leading zero bytes. `decimal:30` remains an input compatibility
+alias. Negative, malformed, overflowing and wrong-width values fail with the
+field name and TLV path.
 
-Hexadecimal remains the default export. For reimportable decimal text:
+**Text migration:** bare digit-only integer input means decimal. `0030` now means
+30; use `[0030]` or `00:30` for the hexadecimal value 48. Legacy bare hex such as
+`001E` must become `[001E]`. Explicit hex always supplies the full payload width.
+The published hex examples have been updated; binary fixtures are unchanged.
+
+To select bracketed hexadecimal instead of the default decimal text:
 
 ```java
 exporter.setNumericRepresentation(
-    com.comcast.oscar.datatype.NumericRepresentation.DECIMAL);
-String decimalText = exporter.toPrettyPrint(false, true);
+    com.comcast.oscar.datatype.NumericRepresentation.HEXADECIMAL);
+String hexText = exporter.toPrettyPrint(false, true);
 ```
 
-The setting is typed, rejects null, and persists for subsequent text/file output.
-`EmbeddedCodec.decode(bytes, edition, NumericRepresentation.DECIMAL)` exposes the
-same capability; the original two-argument overload preserves hex output.
-`EmbeddedCodec.definitions(edition)` or `TlvRegistry.metadata()` exposes immutable
-`TlvMetadata` definitions and optional `NumericFormat`. UI consumers can discover
-eligibility, units, range, width, conditional alignment and instance counts there;
-they need no TLV 41 path/conversion/range tables. No OSCAR-UI code changes are made.
-CLI decompilation accepts `-d decimal` (or `--decompile decimal`), combined with
-existing `s`/`d`/`v` options. Python usage is documented in [the API guide](python.md).
+The typed setting rejects null and persists for subsequent text/file output.
+`EmbeddedCodec.decode(bytes, edition)` uses decimal; the three-argument overload
+accepts either representation. `EmbeddedCodec.definitions(edition)` and
+`TlvRegistry.metadata()` expose immutable `TlvMetadata` with optional
+`NumericFormat`. Consumers discover units, ranges, width, alignment and instance
+limits without maintaining conversion tables. CLI `-d hex` selects hexadecimal;
+`-d decimal` remains accepted. Existing `s`/`d`/`v` options compose with either.
+See the [Python guide](python.md#numeric-presentation-and-metadata-discovery).
+
+All frequency scalar names across the registry now use integer codecs. Containers
+and opaque payloads retain their own codecs. Deprecated FrequencyOffset remains
+deprecated; changing its storage codec does not claim operational support.
 
 Repeated 41, 41.1, 41.2 and 41.3 retain their source order and separate wire
 boundaries. Singleton attributes are counted inside each actual parent. Frequencies
@@ -121,7 +129,7 @@ require start < end; accepting descending input does not establish standards
 conformance or modem support. [Source audit and examples](../development/tlv41/design.md)
 distinguish that exception, storage vectors and operational constraints.
 
-The earlier general numeric-display proposal is implemented only for these seven
-verified unsigned 16/32-bit fields. Other byte-array fields, 8/24-bit activation,
-signed values and additional units remain deferred until their protocol semantics
-are independently verified. Width alone never enables numeric presentation.
+Other byte-array fields and signed formats require independently verified semantics;
+width alone never enables numeric presentation. The standalone, read-only
+[frequency gate](../development/frequency-integers.md) enforces the naming rule
+through `sw-qa` without modifying catalogs.

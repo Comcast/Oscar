@@ -210,8 +210,9 @@ workflow files do not prove hosted execution. See the
 
 ## TLV 41 and binary-first additions
 
-[TLV 41 acceptance](../tlv41/validation.md) covers all seven numeric leaves,
-independent fixed-width vectors, explicit decimal/legacy hex identity, both
+[Current integer codec acceptance](../frequency-integers.md) retains the
+[historical TLV 41 coverage](../tlv41/validation.md) for all seven numeric leaves,
+independent fixed-width vectors, ordinary decimal/explicit hex identity, both
 editions, mixed repeated instances, direct disassembly, actual CLI and all four
 Java/Python memory representation combinations. Public examples are synchronized
 with test fixtures and checked for their fragment/finalized status.

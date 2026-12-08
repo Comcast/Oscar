@@ -7,6 +7,7 @@ package com.comcast.oscar.dictionary;
 import com.comcast.oscar.ber.OIDToJSONArray;
 import com.comcast.oscar.datatype.DataTypeDictionaryReference;
 import com.comcast.oscar.parser.tlvParser;
+import com.comcast.oscar.utilities.HexString;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -408,15 +409,21 @@ public class DictionaryTLV implements Dictionary {
 
           logger.debug("DictionaryTLV.searchAndUpdateDictionaryValue(ad,jo,s): {}", sValue);
 
-          // Get Value
-          int iValue = Integer.parseInt(sValue);
-
-          // Insert Value into JSON Object
-          joTlvDictionary.put(Dictionary.VALUE, iValue);
-
-          logger.debug(
-              "DictionaryTLV.searchAndUpdateDictionaryValue(ad,jo,s) -> DATA_TYPE_INTEGER: {}",
-              iValue);
+          if (joTlvDictionary.has("displayFormat")) {
+            joTlvDictionary.put(
+                Dictionary.VALUE,
+                com.comcast.oscar.datatype.NumericTlvValue.integer(sValue, joTlvDictionary));
+          } else if (sValue.startsWith("[") || sValue.contains(":")) {
+            byte[] bytes = HexString.parseHex(sValue);
+            if (bytes.length != joTlvDictionary.getInt(Dictionary.LENGTH_MAX)) {
+              throw new IllegalArgumentException(
+                  com.comcast.oscar.datatype.NumericTlvValue.context(joTlvDictionary)
+                      + ": incorrect integer payload width");
+            }
+            joTlvDictionary.put(Dictionary.VALUE, new HexString(bytes).toInteger());
+          } else {
+            joTlvDictionary.put(Dictionary.VALUE, Integer.parseInt(sValue));
+          }
 
         } else if (sDataType.equals(DataTypeDictionaryReference.DATA_TYPE_OID)) {
           /* DO NOTHING */

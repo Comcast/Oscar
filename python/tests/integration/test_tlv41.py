@@ -44,7 +44,9 @@ def _fixture(name: str, edition: ConfigType) -> str:
 
 def _leaf_text(definitions: TlvDefinitions, edition: ConfigType, index: int) -> str:
     """Build one field using discovered names/width/range; no consumer path or numeric tables."""
-    numeric = tuple(entry for entry in definitions if entry.display_format is not None)
+    numeric = tuple(
+        entry for entry in definitions if entry.display_format is not None and entry.path[0] == 41
+    )
     leaf = numeric[index]
     numeric_format = leaf.display_format
     if numeric_format is None:
@@ -90,16 +92,15 @@ class Tlv41Test(unittest.TestCase):
                             text = codec.decode(current, numeric_representation=mode)
                             self.assertEqual(2, text.count("DownstreamChannelList {"))
                             self.assertEqual(
-                                mode is NumericRepresentation.DECIMAL, "decimal:" in text
+                                mode is NumericRepresentation.HEXADECIMAL,
+                                "SingleDownstreamChannelFrequency [" in text,
                             )
                             current = codec.encode(text)
                             self.assertEqual(expected, current)
                         self.assertEqual(expected, original)
                 self.assertEqual(
                     codec.decode(original),
-                    codec.decode(
-                        original, numeric_representation=NumericRepresentation.HEXADECIMAL
-                    ),
+                    codec.decode(original, numeric_representation=NumericRepresentation.DECIMAL),
                 )
 
     def test_discovered_metadata_drives_all_seven_numeric_editors(self) -> None:
@@ -108,7 +109,11 @@ class Tlv41Test(unittest.TestCase):
             codec = OscarCodec(edition)
             definitions = codec.tlv_definitions()
             self.assertIsInstance(definitions, tuple)
-            numeric = tuple(entry for entry in definitions if entry.display_format is not None)
+            numeric = tuple(
+                entry
+                for entry in definitions
+                if entry.display_format is not None and entry.path[0] == 41
+            )
             self.assertEqual(7, len(numeric))
             for index, leaf in enumerate(numeric):
                 numeric_format = leaf.display_format
@@ -117,7 +122,7 @@ class Tlv41Test(unittest.TestCase):
                     self.fail("numeric format is absent")
                 self.assertIs(NumericSignedness.UNSIGNED, numeric_format.signedness)
                 self.assertIs(NumericByteOrder.BIG_ENDIAN, numeric_format.byte_order)
-                self.assertIs(TlvCodec.BYTE_ARRAY, leaf.codec)
+                self.assertIs(TlvCodec.INTEGER, leaf.codec)
                 self.assertEqual(leaf.length_min, numeric_format.width_bytes)
                 self.assertEqual(leaf.length_max, numeric_format.width_bytes)
                 self.assertEqual(tuple(NumericRepresentation), numeric_format.representations)
@@ -130,7 +135,7 @@ class Tlv41Test(unittest.TestCase):
                         setattr(snapshot, attribute, 1)
                 encoded = codec.encode(_leaf_text(definitions, edition, index))
                 text = codec.decode(encoded, numeric_representation=NumericRepresentation.DECIMAL)
-                self.assertIn(f"{leaf.name} decimal:{numeric_format.maximum};", text)
+                self.assertIn(f"{leaf.name} {numeric_format.maximum};", text)
                 self.assertEqual(encoded, codec.encode(text))
             for entry in definitions:
                 if entry.path[0] == 41 and len(entry.path) < 3:
@@ -150,7 +155,9 @@ class Tlv41Test(unittest.TestCase):
             conditional = tuple(
                 entry.display_format.alignment
                 for entry in numeric
-                if entry.display_format is not None and entry.display_format.alignment is not None
+                if entry.display_format is not None
+                and entry.path[0] == 41
+                and entry.display_format.alignment is not None
             )
             self.assertEqual(3, len(conditional))
             self.assertTrue(
@@ -175,7 +182,7 @@ class Tlv41Test(unittest.TestCase):
         text = oscar.decode(
             original, config_type=ConfigType.DOCSIS_3_1, numeric_representation=mode
         )
-        self.assertIn("decimal:555000000", text)
+        self.assertIn("SingleDownstreamChannelFrequency 555000000", text)
         self.assertEqual(original, oscar.encode(text, config_type=ConfigType.DOCSIS_3_1))
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -209,7 +216,7 @@ class Tlv41Test(unittest.TestCase):
             with self.assertRaises(ConfigurationError):
                 OscarCodec().tlv_definitions()
             java.assert_not_called()
-        for value in ("decimal:-1", "decimal:65536", "decimal:PRIVATE_SENTINEL", "000001"):
+        for value in ("decimal:-1", "decimal:65536", "decimal:PRIVATE_SENTINEL", "[000001]"):
             with self.assertRaises(EncodeError) as failure:
                 codec.encode("Docsis { DownstreamChannelList { DefaultScanning " + value + "; } }")
             self.assertNotIn("PRIVATE_SENTINEL", str(failure.exception))

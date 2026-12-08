@@ -1,4 +1,4 @@
 /* Synthetic fragment. Repeated 41.3 entries preserve this order. */
 Docsis-4.0 {
-  DownstreamChannelList { DefaultScanning decimal:15; DefaultScanning decimal:30; }
+  DownstreamChannelList { DefaultScanning 15; DefaultScanning 30; }
 }

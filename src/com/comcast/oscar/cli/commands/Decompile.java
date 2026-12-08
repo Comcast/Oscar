@@ -25,19 +25,20 @@ public class Decompile {
   }
 
   /**
-   * Describe existing decompile arguments and the explicit numeric decimal selector.
+   * Describe existing decompile arguments and the optional numeric hexadecimal selector.
    *
    * @return CLI option with optional presentation arguments
    */
   public static final Option OptionParameters() {
-    OptionBuilder.withArgName("v{erbose}> <d{otted}> <s{uppress}> <decimal");
+    OptionBuilder.withArgName("v{erbose}> <d{otted}> <s{uppress}> <decimal|hex");
     OptionBuilder.hasArgs();
     OptionBuilder.hasOptionalArgs();
     OptionBuilder.withValueSeparator(' ');
     OptionBuilder.withLongOpt("decompile");
     OptionBuilder.withDescription(
         "Decompile binary to text. Option v for full TLV display. Option d for dotted notation."
-            + " Option s suppresses comments. Option decimal selects numeric decimal output.");
+            + " Option s suppresses comments. Numeric output defaults to decimal; option hex"
+            + " selects bracketed hexadecimal.");
     return OptionBuilder.create("d");
   }
 
@@ -93,16 +94,17 @@ public class Decompile {
   }
 
   /**
-   * Select decimal output only on the explicit optional decompile argument.
+   * Select explicit hexadecimal output, otherwise ordinary decimal integer output.
    *
-   * @return typed presentation; legacy invocations remain hexadecimal
+   * @return typed presentation; decimal is the default
    */
   public NumericRepresentation numericRepresentation() {
     if (args != null) {
       for (String argument : args) {
-        if (argument.equalsIgnoreCase("decimal")) return NumericRepresentation.DECIMAL;
+        if (argument.equalsIgnoreCase("hex") || argument.equalsIgnoreCase("hexadecimal"))
+          return NumericRepresentation.HEXADECIMAL;
       }
     }
-    return NumericRepresentation.HEXADECIMAL;
+    return NumericRepresentation.DECIMAL;
   }
 }

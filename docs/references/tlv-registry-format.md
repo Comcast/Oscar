@@ -169,7 +169,8 @@ wrappers, with no automatic standalone-catalog attachment. See the
 ## Numeric presentation metadata
 
 A definition may include optional `displayFormat` without changing formatVersion 1
-or its binary `codec`. Catalogs without it retain their existing contract. The
+or the catalog shape. Numeric scalars use the `integer` codec; `byte_array`
+belongs to opaque payloads and containers. The
 immutable Java `NumericFormat` record and schema own this object; `TlvMetadata`
 pairs it with the unchanged nine-field `TlvDefinition`. `TlvRegistry.metadata()`
 returns immutable views, and compatibility templates carry the same object.
@@ -185,6 +186,15 @@ to identify existing enums. `required` describes operational presence, not a
 request to fill draft templates or insert omitted defaults.
 
 Loading rejects unknown/missing members, wrong enums, impossible storage ranges,
-invalid defaults, non-leaf/non-byte-array targets, mismatched widths and invalid
+invalid defaults, non-leaf/non-integer targets, mismatched widths and invalid
 sibling selectors. Composition retains metadata and prefixes selector paths.
-Only the seven [TLV 41 leaves](../development/tlv41/design.md) are enabled.
+Metadata covers seven TLV 41 leaves in each DOCSIS catalog, top-level
+DownstreamFrequency, and the four fixed-width center-frequency leaves inherited
+by DOCSIS/DPoE. See the [integer migration](../development/frequency-integers.md).
+The deprecated two-byte FrequencyOffset uses integer storage without inventing
+a physical unit or a new operational-support claim.
+
+Run `python3 tools/quality/check_frequency_codecs.py` independently or through
+`bash tools/sw-qa.sh`. The checker reads every catalog, reports case-insensitive
+Freq/Frequency scalar codec violations, and exits nonzero. Containers are
+identified by children/references. It never edits files.

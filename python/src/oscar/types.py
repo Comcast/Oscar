@@ -109,7 +109,7 @@ class ValidatedConfigurationPaths(NamedTuple):
 
 
 class NumericRepresentation(str, Enum):
-    """Explicit text presentation for Java-verified numeric byte-array leaves."""
+    """Explicit text presentation for Java-verified numeric integer leaves."""
 
     HEXADECIMAL = "hexadecimal"
     DECIMAL = "decimal"

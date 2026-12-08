@@ -48,10 +48,10 @@ Docsis {
   UnknownTLV 242 "00A5FF5A";
   DownstreamChannelList {
     DownstreamFrequencyRange {
-      DownstreamFrequencyRangeTimeout 000A;
-      DownstreamFrequencyRangeStart 1AD27480;
-      DownstreamFrequencyRangeEnd 1C40AA80;
-      DownstreamFrequencyRangeStepSize 005B8D80;
+      DownstreamFrequencyRangeTimeout [000A];
+      DownstreamFrequencyRangeStart [1AD27480];
+      DownstreamFrequencyRangeEnd [1C40AA80];
+      DownstreamFrequencyRangeStepSize [005B8D80];
       DownstreamFrequencyRangeChannelType 1;
     }
   }

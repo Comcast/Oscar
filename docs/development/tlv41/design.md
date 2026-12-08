@@ -1,5 +1,10 @@
 # TLV 41 decimal presentation and ordered instances
 
+Historical checkpoint at c338ac3. The user-directed
+[integer codec migration](../frequency-integers.md) supersedes the byte-array,
+bare-hex and default-hex decisions below. Original findings and executed evidence
+are retained; ordering, metadata, MIC and JPype regressions remain active.
+
 Approved 2026-12-08. Scope: OSCAR Java and its JPype Python API; no UI changes.
 Canonical authority: [N41-A1](../../architecture.md#n41-a1),
 [N41-R1–R5](../../wiki/Requirements.md#n41-r1),

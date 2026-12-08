@@ -670,7 +670,7 @@ class JavaRuntime:
         cls,
         data: bytes,
         config_type: ConfigType,
-        representation: NumericRepresentation = NumericRepresentation.HEXADECIMAL,
+        representation: NumericRepresentation = NumericRepresentation.DECIMAL,
     ) -> ConfigurationText:
         """Convert signed byte[] through JPype, invoke Java export and return native text.
 
@@ -703,7 +703,7 @@ class JavaRuntime:
         """
         binary = jpype.JArray(jpype.JByte)(data)
         selected = cls._types.valueOf(config_type.name)
-        if representation is NumericRepresentation.HEXADECIMAL:
+        if representation is NumericRepresentation.DECIMAL:
             return ConfigurationText(str(cls._bridge.decode(binary, selected)))
         formats = cls._resolve_class("com.comcast.oscar.datatype.NumericRepresentation")
         return ConfigurationText(

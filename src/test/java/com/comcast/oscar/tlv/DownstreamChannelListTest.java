@@ -24,8 +24,8 @@ class DownstreamChannelListTest {
         encode(
             "Docsis-4.0",
             "DownstreamChannelList { SingleDownstreamChannel { SingleDownstreamChannelFrequency"
-                + " 1AD27480; } SingleDownstreamChannel { SingleDownstreamChannelFrequency"
-                + " 20C85580; } }"));
+                + " [1AD27480]; } SingleDownstreamChannel { SingleDownstreamChannelFrequency"
+                + " [20C85580]; } }"));
   }
 
   @Test
@@ -36,14 +36,14 @@ class DownstreamChannelListTest {
             encode(
                 "Docsis",
                 "DownstreamChannelList { SingleDownstreamChannel { SingleDownstreamChannelFrequency"
-                    + " 1AD27480; SingleDownstreamChannelFrequency 20C85580; } }"));
+                    + " [1AD27480]; SingleDownstreamChannelFrequency [20C85580]; } }"));
   }
 
   @Test
   void rejectsIncorrectNumericHexWidthInsteadOfWritingIt() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> encode("Docsis", "DownstreamChannelList { DefaultScanning 000001; }"));
+        () -> encode("Docsis", "DownstreamChannelList { DefaultScanning [000001]; }"));
   }
 
   @org.junit.jupiter.params.ParameterizedTest
@@ -83,7 +83,7 @@ class DownstreamChannelListTest {
                 : field[4].equals("2")
                     ? "2906" + field[2] + "04" + leafHex
                     : "2908" + field[2] + "06" + leafHex;
-        String hex = field[1] + " " + vector[2] + ";";
+        String hex = field[1] + " [" + vector[2] + "];";
         String decimal = field[1] + " decimal:" + vector[1] + ";";
         if (!field[0].isEmpty()) {
           hex = field[0] + " { " + hex + " }";
@@ -93,10 +93,13 @@ class DownstreamChannelListTest {
         assertArrayEquals(bytes, encode(header, "DownstreamChannelList { " + hex + " }"), hex);
         assertArrayEquals(
             bytes, encode(header, "DownstreamChannelList { " + decimal + " }"), decimal);
+        assertArrayEquals(
+            bytes,
+            encode(header, "DownstreamChannelList { " + decimal.replace("decimal:", "") + " }"));
       }
       String overflow = field[4].equals("2") ? "65536" : "4294967296";
       for (String invalid :
-          new String[] {"decimal:-1", "decimal:" + overflow, "decimal:", "\"\"", "00", "GGGG"}) {
+          new String[] {"decimal:-1", "decimal:" + overflow, "decimal:", "\"\"", "[00]", "GGGG"}) {
         String statement = field[1] + " " + invalid + ";";
         String body = field[0].isEmpty() ? statement : field[0] + " { " + statement + " }";
         var failure =
@@ -123,8 +126,8 @@ class DownstreamChannelListTest {
           "decimal:abc",
           "\"\"",
           "GGGG",
-          "000",
-          "000001"
+          "\"[000]\"",
+          "\"[000001]\""
         }) {
       var failure =
           assertThrows(
@@ -145,7 +148,7 @@ class DownstreamChannelListTest {
     assertTrue(overflow.getMessage().contains("41.1.2"));
     assertArrayEquals(
         HexString.parseHex("290403020030"),
-        encode(header, "DownstreamChannelList { DefaultScanning 0030; }"));
+        encode(header, "DownstreamChannelList { DefaultScanning [0030]; }"));
     assertArrayEquals(
         HexString.parseHex("29040302001E"),
         encode(header, "DownstreamChannelList { DefaultScanning decimal:00030; }"));
@@ -273,5 +276,15 @@ class DownstreamChannelListTest {
                 "DownstreamChannelList { DownstreamFrequencyRange { DownstreamFrequencyRangeStart"
                     + " decimal:450000000; DownstreamFrequencyRangeEnd decimal:450000000;"
                     + " DownstreamFrequencyRangeStepSize decimal:62500; } }"));
+  }
+
+  @Test
+  void integerCodecUsesDecimalForBareDigitsAndDeclaredWidth() {
+    assertArrayEquals(
+        HexString.parseHex("29040302001E"),
+        encode("Docsis", "DownstreamChannelList { DefaultScanning 0030; }"));
+    assertArrayEquals(
+        HexString.parseHex("290403020030"),
+        encode("Docsis", "DownstreamChannelList { DefaultScanning [0030]; }"));
   }
 }

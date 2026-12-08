@@ -572,7 +572,7 @@ Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T1](../development
     "anchor": "n41-r1",
     "title": "Registry metadata SHALL describe the seven unsigned TLV 41 leaves, verified widths, units, ranges, conditional SC-QAM alignment and repeat limits in both DOCSIS catalogs; preserve existing wire codecs and schema compatibility.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "approved": true,
     "architecture": [
       "N41-A1"
@@ -580,7 +580,10 @@ Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T1](../development
     "tasks": [
       "N41-T1"
     ],
-    "acceptance": "Registry metadata SHALL describe the seven unsigned TLV 41 leaves, verified widths, units, ranges, conditional SC-QAM alignment and repeat limits in both DOCSIS catalogs; preserve existing wire codecs and schema compatibility."
+    "acceptance": "Registry metadata SHALL describe the seven unsigned TLV 41 leaves, verified widths, units, ranges, conditional SC-QAM alignment and repeat limits in both DOCSIS catalogs; preserve existing wire codecs and schema compatibility.",
+    "successor": "FREQ-R1",
+    "reason": "The user explicitly replaced byte-array/default-hex presentation with integer codecs and ordinary decimal text; preserve original accepted implementation, tests and history.",
+    "reference": "2026-12-08 user-directed frequency integer migration"
   }
 ]
 ```
@@ -599,7 +602,7 @@ Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T2](../development
     "anchor": "n41-r2",
     "title": "Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "approved": true,
     "architecture": [
       "N41-A1"
@@ -607,7 +610,10 @@ Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T2](../development
     "tasks": [
       "N41-T2"
     ],
-    "acceptance": "Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension."
+    "acceptance": "Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.",
+    "successor": "FREQ-R1",
+    "reason": "The user explicitly replaced byte-array/default-hex presentation with integer codecs and ordinary decimal text; preserve original accepted implementation, tests and history.",
+    "reference": "2026-12-08 user-directed frequency integer migration"
   }
 ]
 ```
@@ -626,7 +632,7 @@ Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T3](../development
     "anchor": "n41-r3",
     "title": "Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "approved": true,
     "architecture": [
       "N41-A1"
@@ -634,7 +640,10 @@ Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T3](../development
     "tasks": [
       "N41-T3"
     ],
-    "acceptance": "Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged."
+    "acceptance": "Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.",
+    "successor": "FREQ-R1",
+    "reason": "The user explicitly replaced byte-array/default-hex presentation with integer codecs and ordinary decimal text; preserve original accepted implementation, tests and history.",
+    "reference": "2026-12-08 user-directed frequency integer migration"
   }
 ]
 ```
@@ -653,7 +662,7 @@ Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T4](../development
     "anchor": "n41-r4",
     "title": "OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "approved": true,
     "architecture": [
       "N41-A1"
@@ -661,7 +670,10 @@ Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T4](../development
     "tasks": [
       "N41-T4"
     ],
-    "acceptance": "OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior."
+    "acceptance": "OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior.",
+    "successor": "FREQ-R1",
+    "reason": "The user explicitly replaced byte-array/default-hex presentation with integer codecs and ordinary decimal text; preserve original accepted implementation, tests and history.",
+    "reference": "2026-12-08 user-directed frequency integer migration"
   }
 ]
 ```
@@ -680,7 +692,7 @@ Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T5](../development
     "anchor": "n41-r5",
     "title": "Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "approved": true,
     "architecture": [
       "N41-A1"
@@ -688,7 +700,10 @@ Architecture: [N41-A1](../architecture.md#n41-a1). Task: [N41-T5](../development
     "tasks": [
       "N41-T5"
     ],
-    "acceptance": "Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance."
+    "acceptance": "Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.",
+    "successor": "FREQ-R1",
+    "reason": "The user explicitly replaced byte-array/default-hex presentation with integer codecs and ordinary decimal text; preserve original accepted implementation, tests and history.",
+    "reference": "2026-12-08 user-directed frequency integer migration"
   }
 ]
 ```
@@ -716,6 +731,40 @@ Architecture: [BF-A1](../architecture.md#bf-a1). Task: [BF-T1](../development/ch
     "acceptance": "Production OscarCodec SHALL perform two binary-first cycles for an independently generated public DOCSIS fixture covering nested flows, repeated SNMP coexistence, opaque payload, MICs and EOF, with complete deterministic equality; opt-in private input SHALL use explicit editions, safe failures and semantic equality when the provisioning key is unavailable; preserve existing 12-family, lifecycle, installation and archived subprocess/benchmark evidence.",
     "owner": "integration-lead",
     "state": "Active"
+  }
+]
+```
+
+## FREQ-R1
+
+All scalar registry names containing Freq case-insensitively SHALL use integer codecs across every catalog; numeric frequencies, port numbers, range endpoints/steps and numeric type selectors belong to integer codecs with declared widths. TLV 41 numeric leaves SHALL use ordinary decimal integer input/output with full unsigned widths, explicit hex and decimal-marker compatibility; preserve ordered instances, metadata, MICs and JPype delegation. A separate read-only script SHALL enforce the frequency rule through sw-qa and never modify catalogs.
+
+Architecture: [FREQ-A1](../architecture.md#freq-a1). Task: [FREQ-T1](../development/checklist.md#freq-t1).
+
+```arc
+[
+  {
+    "id": "FREQ-R1",
+    "kind": "requirements",
+    "anchor": "freq-r1",
+    "title": "Integer frequency scalars and read-only registry QA",
+    "owner": "integration-lead",
+    "state": "Active",
+    "approved": true,
+    "architecture": [
+      "FREQ-A1"
+    ],
+    "tasks": [
+      "FREQ-T1"
+    ],
+    "acceptance": "All scalar registry names containing Freq case-insensitively SHALL use integer codecs across every catalog; numeric frequencies, port numbers, range endpoints/steps and numeric type selectors belong to integer codecs with declared widths. TLV 41 numeric leaves SHALL use ordinary decimal integer input/output with full unsigned widths, explicit hex and decimal-marker compatibility; preserve ordered instances, metadata, MICs and JPype delegation. A separate read-only script SHALL enforce the frequency rule through sw-qa and never modify catalogs.",
+    "predecessors": [
+      "N41-R1",
+      "N41-R2",
+      "N41-R3",
+      "N41-R4",
+      "N41-R5"
+    ]
   }
 ]
 ```

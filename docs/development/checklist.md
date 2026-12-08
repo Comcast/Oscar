@@ -229,7 +229,7 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
     ],
     "acceptance": "Register original ARC; validate bidirectional links, copied standards/discovery and preserve staged legacy history.",
     "evidence": [
-      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+      ".arc/evidence/frequency-integers-accepted-2026-12-08.json"
     ],
     "historical_evidence": [
       ".arc/evidence/governance-2026-12-04.json",
@@ -247,7 +247,8 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
       ".arc/evidence/python-standards-ci-2026-12-05.json",
       ".arc/evidence/ci-recovery-push-2026-12-06.json",
       ".arc/evidence/ci-recovery-parent-push-2026-12-06.json",
-      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
+      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json",
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
     ],
     "revisions": [
       {
@@ -257,7 +258,7 @@ Requirements: [PY-R7](../wiki/Requirements.md#py-r7). Dependencies: none.
         "reference": "2026-12-04 final raw-evidence integrity review"
       }
     ],
-    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged. Current-source local revalidation on 2026-12-08 covers the shared files changed by N41; the original hosted acceptance above remains historical. No hosted verification of this feature branch is claimed.",
+    "reason": "Integer-codec acceptance: full tools/run-all.sh passed with 848 Java cases (846 passed, two existing optional benchmark skips), 59 quality tests, 16 release-helper tests, 26 Python units and 37 source integrations with the private fixture enabled. The installed wheel passed all 165 tests, pip check and four examples. The read-only checker passes seven catalogs after reporting 20 prior violations; its tests preserve exact input bytes. Two private cycles preserve parameter bytes/order; unavailable provisioning key excludes regenerated signed-file identity. Earlier receipts remain historical; legacy ARC adoption remains explicitly staged. No OSCAR-UI or hosted-platform acceptance is inferred.",
     "failed_attempts": [
       ".arc/evidence/documentation-layout-2026-12-04.json",
       ".arc/evidence/python-standards-2026-12-05.json"
@@ -621,7 +622,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     ],
     "acceptance": "Implement typed OscarCodec, shared JPype JVM runtime, scoped Java safety facade and unchanged atomic-file protections.",
     "evidence": [
-      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+      ".arc/evidence/frequency-integers-accepted-2026-12-08.json"
     ],
     "predecessors": [
       "PY-T1"
@@ -636,9 +637,10 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       ".arc/evidence/python-standards-ci-2026-12-05.json",
       ".arc/evidence/ci-recovery-push-2026-12-06.json",
       ".arc/evidence/ci-recovery-parent-push-2026-12-06.json",
-      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
+      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json",
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
     ],
-    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged. Current-source local revalidation on 2026-12-08 covers the shared files changed by N41; the original hosted acceptance above remains historical. No hosted verification of this feature branch is claimed.",
+    "reason": "Integer-codec acceptance: full tools/run-all.sh passed with 848 Java cases (846 passed, two existing optional benchmark skips), 59 quality tests, 16 release-helper tests, 26 Python units and 37 source integrations with the private fixture enabled. The installed wheel passed all 165 tests, pip check and four examples. The read-only checker passes seven catalogs after reporting 20 prior violations; its tests preserve exact input bytes. Two private cycles preserve parameter bytes/order; unavailable provisioning key excludes regenerated signed-file identity. Earlier receipts remain historical; legacy ARC adoption remains explicitly staged. No OSCAR-UI or hosted-platform acceptance is inferred.",
     "failed_attempts": [
       ".arc/evidence/python-standards-2026-12-05.json"
     ]
@@ -862,7 +864,7 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
     ],
     "acceptance": "Reconcile docs, examples, lifecycle limits, workflow binary dependencies and all existing Java regressions; remove unused transport after parity.",
     "evidence": [
-      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+      ".arc/evidence/frequency-integers-accepted-2026-12-08.json"
     ],
     "predecessors": [
       "PY-T4"
@@ -883,9 +885,10 @@ Requirements: [JP-R7](../wiki/Requirements.md#jp-r7). Dependencies: none.
       ".arc/evidence/python-standards-ci-2026-12-05.json",
       ".arc/evidence/ci-recovery-push-2026-12-06.json",
       ".arc/evidence/ci-recovery-parent-push-2026-12-06.json",
-      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
+      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json",
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
     ],
-    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged. Current-source local revalidation on 2026-12-08 covers the shared files changed by N41; the original hosted acceptance above remains historical. No hosted verification of this feature branch is claimed."
+    "reason": "Integer-codec acceptance: full tools/run-all.sh passed with 848 Java cases (846 passed, two existing optional benchmark skips), 59 quality tests, 16 release-helper tests, 26 Python units and 37 source integrations with the private fixture enabled. The installed wheel passed all 165 tests, pip check and four examples. The read-only checker passes seven catalogs after reporting 20 prior violations; its tests preserve exact input bytes. Two private cycles preserve parameter bytes/order; unavailable provisioning key excludes regenerated signed-file identity. Earlier receipts remain historical; legacy ARC adoption remains explicitly staged. No OSCAR-UI or hosted-platform acceptance is inferred."
   },
   {
     "id": "JP-T6",
@@ -1087,17 +1090,18 @@ Requirements: [PYS-R1](../wiki/Requirements.md#pys-r1). Dependencies: none.
     ],
     "acceptance": "Copied standards/discovery/provenance are self-contained; declared native QA checks execute and pass; meaningful regression and installed-wheel tests preserve API/engine behavior; historical scientific assets remain unchanged; adoption debt and native gaps stay explicit.",
     "evidence": [
-      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+      ".arc/evidence/frequency-integers-accepted-2026-12-08.json"
     ],
     "failed_attempts": [
       ".arc/evidence/python-standards-2026-12-05.json"
     ],
-    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged. Current-source local revalidation on 2026-12-08 covers the shared files changed by N41; the original hosted acceptance above remains historical. No hosted verification of this feature branch is claimed.",
+    "reason": "Integer-codec acceptance: full tools/run-all.sh passed with 848 Java cases (846 passed, two existing optional benchmark skips), 59 quality tests, 16 release-helper tests, 26 Python units and 37 source integrations with the private fixture enabled. The installed wheel passed all 165 tests, pip check and four examples. The read-only checker passes seven catalogs after reporting 20 prior violations; its tests preserve exact input bytes. Two private cycles preserve parameter bytes/order; unavailable provisioning key excludes regenerated signed-file identity. Earlier receipts remain historical; legacy ARC adoption remains explicitly staged. No OSCAR-UI or hosted-platform acceptance is inferred.",
     "historical_evidence": [
       ".arc/evidence/python-standards-ci-2026-12-05.json",
       ".arc/evidence/ci-recovery-push-2026-12-06.json",
       ".arc/evidence/ci-recovery-parent-push-2026-12-06.json",
-      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
+      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json",
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
     ]
   }
 ]
@@ -1145,15 +1149,16 @@ publication is checked separately by the tagged workflow.
     ],
     "acceptance": "Execute nonempty prerequisite fixtures, reject deliberately failing QA before local-remote mutation, preserve legacy path and ASCII URI startup cache transport with Unicode filesystem identity, and pass local plus all eight hosted platforms before release publication.",
     "evidence": [
-      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+      ".arc/evidence/frequency-integers-accepted-2026-12-08.json"
     ],
     "historical_evidence": [
       ".arc/evidence/ci-recovery-local-2026-12-06.json",
       ".arc/evidence/ci-recovery-push-2026-12-06.json",
       ".arc/evidence/ci-recovery-parent-push-2026-12-06.json",
-      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json"
+      ".arc/evidence/ci-recovery-acceptance-2026-12-06.json",
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
     ],
-    "reason": "Full local gate and 155 installed-wheel tests passed; recovery source 893cb0a passed CodeQL, wheel build and all eight hosted platform jobs in run 47678895011. No protocol algorithms, test targets, per-probe bounds or historical evidence were changed. Tagged publication is validated separately; whole-project ARC adoption remains staged. Current-source local revalidation on 2026-12-08 covers the shared files changed by N41; the original hosted acceptance above remains historical. No hosted verification of this feature branch is claimed."
+    "reason": "Integer-codec acceptance: full tools/run-all.sh passed with 848 Java cases (846 passed, two existing optional benchmark skips), 59 quality tests, 16 release-helper tests, 26 Python units and 37 source integrations with the private fixture enabled. The installed wheel passed all 165 tests, pip check and four examples. The read-only checker passes seven catalogs after reporting 20 prior violations; its tests preserve exact input bytes. Two private cycles preserve parameter bytes/order; unavailable provisioning key excludes regenerated signed-file identity. Earlier receipts remain historical; legacy ARC adoption remains explicitly staged. No OSCAR-UI or hosted-platform acceptance is inferred."
   }
 ]
 ```
@@ -1165,6 +1170,9 @@ assertion was suppressed. The macOS Intel job budget now retains a 45-minute bou
 for the measured runtime; the release reruns its exact tagged candidate.
 
 ## N41-T1
+
+Completed at c338ac3; current integer contract supersedes this historical task.
+See [FREQ-T1](checklist.md#freq-t1). Original acceptance and receipts are retained below.
 
 Complete: Registry metadata SHALL describe the seven unsigned TLV 41 leaves, verified widths, units, ranges, conditional SC-QAM alignment and repeat limits in both DOCSIS catalogs; preserve existing wire codecs and schema compatibility.
 
@@ -1179,7 +1187,7 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     "anchor": "n41-t1",
     "title": "Registry metadata SHALL describe the seven unsigned TLV 41 leaves, verified widths, units, ranges, conditional SC-QAM alignment and repeat limits in both DOCSIS catalogs; preserve existing wire codecs and schema compatibility.",
     "owner": "integration-lead",
-    "state": "Complete",
+    "state": "Superseded",
     "requirements": [
       "N41-R1"
     ],
@@ -1205,12 +1213,18 @@ Design and acceptance: [TLV 41](tlv41/design.md).
       ".arc/evidence/tlv41-registry-formatted-2026-12-08.json",
       ".arc/evidence/tlv41-acceptance-2026-12-08.json"
     ],
-    "reason": "Feature-scoped acceptance: full source gate passed (843 Java cases, two existing benchmark skips; 26 Python units and 37 integrations with one optional private skip), all six native QA checks passed, and the final installed wheel passed 165 cases with the private fixture enabled. The installed JNI lifetime regression was fixed and retained as a worker test. Preserve explicitly approved staged legacy ARC status; no hosted or modem acceptance is inferred."
+    "reason": "Retain the accepted delivery at c338ac3 and every original receipt; the user replaced its byte-array/default-hex contract with the integer contract. Ordering, metadata, JPype and scientific tests remain in use.",
+    "historical_state": "Complete",
+    "successor": "FREQ-T1",
+    "reference": "2026-12-08 user-directed integer migration"
   }
 ]
 ```
 
 ## N41-T2
+
+Completed at c338ac3; current integer contract supersedes this historical task.
+See [FREQ-T1](checklist.md#freq-t1). Original acceptance and receipts are retained below.
 
 Complete: Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.
 
@@ -1225,7 +1239,7 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     "anchor": "n41-t2",
     "title": "Explicit decimal: input SHALL encode fixed-width unsigned big-endian TLV 41 values; retain legacy hex meaning, reject malformed/overflow/wrong widths and duplicate singleton attributes, preserve ordered repeated containers and accept descending ranges as an explicit OSCAR extension.",
     "owner": "integration-lead",
-    "state": "Complete",
+    "state": "Superseded",
     "requirements": [
       "N41-R2"
     ],
@@ -1250,12 +1264,18 @@ Design and acceptance: [TLV 41](tlv41/design.md).
       ".arc/evidence/tlv41-input-2026-12-08.json",
       ".arc/evidence/tlv41-acceptance-2026-12-08.json"
     ],
-    "reason": "Feature-scoped acceptance: full source gate passed (843 Java cases, two existing benchmark skips; 26 Python units and 37 integrations with one optional private skip), all six native QA checks passed, and the final installed wheel passed 165 cases with the private fixture enabled. The installed JNI lifetime regression was fixed and retained as a worker test. Preserve explicitly approved staged legacy ARC status; no hosted or modem acceptance is inferred."
+    "reason": "Retain the accepted delivery at c338ac3 and every original receipt; the user replaced its byte-array/default-hex contract with the integer contract. Ordering, metadata, JPype and scientific tests remain in use.",
+    "historical_state": "Complete",
+    "successor": "FREQ-T1",
+    "reference": "2026-12-08 user-directed integer migration"
   }
 ]
 ```
 
 ## N41-T3
+
+Completed at c338ac3; current integer contract supersedes this historical task.
+See [FREQ-T1](checklist.md#freq-t1). Original acceptance and receipts are retained below.
 
 Complete: Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.
 
@@ -1270,7 +1290,7 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     "anchor": "n41-t3",
     "title": "Default hex and selected reimportable decimal output SHALL preserve every ordered TLV 41 instance and boundary through Java and CLI public interfaces, leaving opaque values unchanged.",
     "owner": "integration-lead",
-    "state": "Complete",
+    "state": "Superseded",
     "requirements": [
       "N41-R3"
     ],
@@ -1296,12 +1316,18 @@ Design and acceptance: [TLV 41](tlv41/design.md).
       ".arc/evidence/tlv41-export-2026-12-08.json",
       ".arc/evidence/tlv41-acceptance-2026-12-08.json"
     ],
-    "reason": "Feature-scoped acceptance: full source gate passed (843 Java cases, two existing benchmark skips; 26 Python units and 37 integrations with one optional private skip), all six native QA checks passed, and the final installed wheel passed 165 cases with the private fixture enabled. The installed JNI lifetime regression was fixed and retained as a worker test. Preserve explicitly approved staged legacy ARC status; no hosted or modem acceptance is inferred."
+    "reason": "Retain the accepted delivery at c338ac3 and every original receipt; the user replaced its byte-array/default-hex contract with the integer contract. Ordering, metadata, JPype and scientific tests remain in use.",
+    "historical_state": "Complete",
+    "successor": "FREQ-T1",
+    "reference": "2026-12-08 user-directed integer migration"
   }
 ]
 ```
 
 ## N41-T4
+
+Completed at c338ac3; current integer contract supersedes this historical task.
+See [FREQ-T1](checklist.md#freq-t1). Original acceptance and receipts are retained below.
 
 Complete: OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior.
 
@@ -1316,7 +1342,7 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     "anchor": "n41-t4",
     "title": "OscarCodec SHALL expose typed numeric presentation and immutable registry metadata through JPype with Java as sole codec owner and unchanged default behavior.",
     "owner": "integration-lead",
-    "state": "Complete",
+    "state": "Superseded",
     "requirements": [
       "N41-R4"
     ],
@@ -1337,16 +1363,22 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     "evidence": [
       ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
     ],
-    "reason": "Feature-scoped acceptance: full source gate passed (843 Java cases, two existing benchmark skips; 26 Python units and 37 integrations with one optional private skip), all six native QA checks passed, and the final installed wheel passed 165 cases with the private fixture enabled. The installed JNI lifetime regression was fixed and retained as a worker test. Preserve explicitly approved staged legacy ARC status; no hosted or modem acceptance is inferred.",
+    "reason": "Retain the accepted delivery at c338ac3 and every original receipt; the user replaced its byte-array/default-hex contract with the integer contract. Ordering, metadata, JPype and scientific tests remain in use.",
     "historical_evidence": [
       ".arc/evidence/tlv41-python-source-2026-12-08.json",
       ".arc/evidence/tlv41-acceptance-2026-12-08.json"
-    ]
+    ],
+    "historical_state": "Complete",
+    "successor": "FREQ-T1",
+    "reference": "2026-12-08 user-directed integer migration"
   }
 ]
 ```
 
 ## N41-T5
+
+Completed at c338ac3; current integer contract supersedes this historical task.
+See [FREQ-T1](checklist.md#freq-t1). Original acceptance and receipts are retained below.
 
 Complete: Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.
 
@@ -1361,7 +1393,7 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     "anchor": "n41-t5",
     "title": "Independent vectors, permanent customer fixtures, Java/Python four-way roundtrips, independent CM/CMTS MIC verification, source/installed tests, examples and full repository QA SHALL substantiate AC-01 through AC-18; retain staged legacy ARC status under approved feature-scoped acceptance.",
     "owner": "integration-lead",
-    "state": "Complete",
+    "state": "Superseded",
     "requirements": [
       "N41-R5"
     ],
@@ -1449,7 +1481,10 @@ Design and acceptance: [TLV 41](tlv41/design.md).
     "historical_evidence": [
       ".arc/evidence/tlv41-acceptance-2026-12-08.json"
     ],
-    "reason": "Feature-scoped acceptance: full source gate passed (843 Java cases, two existing benchmark skips; 26 Python units and 37 integrations with one optional private skip), all six native QA checks passed, and the final installed wheel passed 165 cases with the private fixture enabled. The installed JNI lifetime regression was fixed and retained as a worker test. Preserve explicitly approved staged legacy ARC status; no hosted or modem acceptance is inferred."
+    "reason": "Retain the accepted delivery at c338ac3 and every original receipt; the user replaced its byte-array/default-hex contract with the integer contract. Ordering, metadata, JPype and scientific tests remain in use.",
+    "historical_state": "Complete",
+    "successor": "FREQ-T1",
+    "reference": "2026-12-08 user-directed integer migration"
   }
 ]
 ```
@@ -1486,14 +1521,116 @@ Reuse accepted JP-T1/JP-T2/JP-T5; current validation must be rerun.
     ],
     "acceptance": "Production OscarCodec SHALL perform two binary-first cycles for an independently generated public DOCSIS fixture covering nested flows, repeated SNMP coexistence, opaque payload, MICs and EOF, with complete deterministic equality; opt-in private input SHALL use explicit editions, safe failures and semantic equality when the provisioning key is unavailable; preserve existing 12-family, lifecycle, installation and archived subprocess/benchmark evidence.",
     "evidence": [
-      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
+      ".arc/evidence/frequency-integers-accepted-2026-12-08.json"
     ],
     "owner": "integration-lead",
     "state": "Complete",
     "historical_evidence": [
-      ".arc/evidence/tlv41-acceptance-2026-12-08.json"
+      ".arc/evidence/tlv41-acceptance-2026-12-08.json",
+      ".arc/evidence/tlv41-final-acceptance-2026-12-08.json"
     ],
-    "reason": "Feature-scoped acceptance: full source gate passed (843 Java cases, two existing benchmark skips; 26 Python units and 37 integrations with one optional private skip), all six native QA checks passed, and the final installed wheel passed 165 cases with the private fixture enabled. The installed JNI lifetime regression was fixed and retained as a worker test. Preserve explicitly approved staged legacy ARC status; no hosted or modem acceptance is inferred."
+    "reason": "Integer-codec acceptance: full tools/run-all.sh passed with 848 Java cases (846 passed, two existing optional benchmark skips), 59 quality tests, 16 release-helper tests, 26 Python units and 37 source integrations with the private fixture enabled. The installed wheel passed all 165 tests, pip check and four examples. The read-only checker passes seven catalogs after reporting 20 prior violations; its tests preserve exact input bytes. Two private cycles preserve parameter bytes/order; unavailable provisioning key excludes regenerated signed-file identity. Earlier receipts remain historical; legacy ARC adoption remains explicitly staged. No OSCAR-UI or hosted-platform acceptance is inferred."
+  }
+]
+```
+
+## FREQ-T1
+
+Complete: implemented [FREQ-R1](../wiki/Requirements.md#freq-r1) under
+[FREQ-A1](../architecture.md#freq-a1). Preserve prior completed IDs and receipts.
+Run the checker before/after, every affected integer vector and the actual private
+TLV 41 file; show its numeric TLV 41 output while redacting identifiers and MICs.
+Current acceptance is scoped; staged legacy ARC remains explicit.
+
+Validation: full repository gate passed; 848 Java cases (two existing benchmark
+skips), 59 quality tests, 16 release-helper tests, 26 Python units, 37 source
+integrations and 165 installed-wheel tests passed with private input enabled.
+The checker is read-only and passes all seven catalogs. The requested TLV 41
+output was shown without exposing identifiers or MICs elsewhere in the file.
+No OSCAR-UI or hosted-platform execution is claimed.
+
+```arc
+[
+  {
+    "id": "FREQ-T1",
+    "kind": "checklist",
+    "anchor": "freq-t1",
+    "title": "Integer frequency scalars and read-only registry QA",
+    "owner": "integration-lead",
+    "state": "Complete",
+    "requirements": [
+      "FREQ-R1"
+    ],
+    "dependencies": [],
+    "source": [
+      ".foundation.json",
+      "docs/development/README.md",
+      "docs/development/frequency-integers.md",
+      "docs/development/testing/api-roundtrip-tests.md",
+      "docs/development/tlv41/design.md",
+      "docs/development/tlv41/validation.md",
+      "docs/references/tlv-registry-format.md",
+      "docs/user/python.md",
+      "docs/user/text-export.md",
+      "examples/docsis/3.1/tlv41/README.md",
+      "examples/docsis/3.1/tlv41/multiple-decimal.txt",
+      "examples/docsis/3.1/tlv41/multiple-hex.txt",
+      "examples/docsis/3.1/tlv41/repeated-defaults-decimal.txt",
+      "examples/docsis/3.1/tlv41/repeated-defaults-hex.txt",
+      "examples/docsis/3.1/tlv41/single-decimal.txt",
+      "examples/docsis/3.1/tlv41/single-hex.txt",
+      "examples/docsis/4.0/tlv41/README.md",
+      "examples/docsis/4.0/tlv41/multiple-decimal.txt",
+      "examples/docsis/4.0/tlv41/multiple-hex.txt",
+      "examples/docsis/4.0/tlv41/repeated-defaults-decimal.txt",
+      "examples/docsis/4.0/tlv41/repeated-defaults-hex.txt",
+      "examples/docsis/4.0/tlv41/single-decimal.txt",
+      "examples/docsis/4.0/tlv41/single-hex.txt",
+      "python/src/oscar/codec.py",
+      "python/src/oscar/runtime.py",
+      "python/src/oscar/types.py",
+      "python/tests/integration/tlv41_worker.py",
+      "res/tlv-registry/docsis.json",
+      "res/tlv-registry/docsis40.json",
+      "res/tlv-registry/dpoe.json",
+      "src/com/comcast/oscar/cli/commands/Decompile.java",
+      "src/com/comcast/oscar/configurationfile/ConfigurationFileExport.java",
+      "src/com/comcast/oscar/datatype/NumericRepresentation.java",
+      "src/com/comcast/oscar/datatype/NumericTlvValue.java",
+      "src/com/comcast/oscar/dictionary/DictionaryTLV.java",
+      "src/com/comcast/oscar/dictionary/TlvRegistry.java",
+      "src/com/comcast/oscar/python/EmbeddedCodec.java",
+      "src/com/comcast/oscar/tlv/TlvAssembler.java",
+      "src/com/comcast/oscar/tlv/TlvDisassemble.java",
+      "src/test/java/com/comcast/oscar/dictionary/Docsis40Test.java",
+      "src/test/resources/tlv41/binary-first.txt",
+      "src/test/resources/tlv41/customer-decimal.txt",
+      "src/test/resources/tlv41/customer-hex.txt",
+      "tools/quality/check_frequency_codecs.py"
+    ],
+    "tests": [
+      "tools/quality/test_frequency_codecs.py",
+      "src/test/java/com/comcast/oscar/dictionary/NumericMetadataTest.java",
+      "src/test/java/com/comcast/oscar/tlv/DownstreamChannelListTest.java",
+      "src/test/java/com/comcast/oscar/api/Tlv41ApiTest.java",
+      "python/tests/integration/test_tlv41.py",
+      "python/tests/integration/test_binary_first.py",
+      "src/test/java/com/comcast/oscar/dictionary/FrequencyIntegerTest.java"
+    ],
+    "planned": [],
+    "acceptance": "All scalar registry names containing Freq case-insensitively SHALL use integer codecs across every catalog; numeric frequencies, port numbers, range endpoints/steps and numeric type selectors belong to integer codecs with declared widths. TLV 41 numeric leaves SHALL use ordinary decimal integer input/output with full unsigned widths, explicit hex and decimal-marker compatibility; preserve ordered instances, metadata, MICs and JPype delegation. A separate read-only script SHALL enforce the frequency rule through sw-qa and never modify catalogs.",
+    "evidence": [
+      ".arc/evidence/frequency-integers-accepted-2026-12-08.json"
+    ],
+    "predecessors": [
+      "N41-T1",
+      "N41-T2",
+      "N41-T3",
+      "N41-T4",
+      "N41-T5"
+    ],
+    "historical_evidence": [],
+    "reason": "Integer-codec acceptance: full tools/run-all.sh passed with 848 Java cases (846 passed, two existing optional benchmark skips), 59 quality tests, 16 release-helper tests, 26 Python units and 37 source integrations with the private fixture enabled. The installed wheel passed all 165 tests, pip check and four examples. The read-only checker passes seven catalogs after reporting 20 prior violations; its tests preserve exact input bytes. Two private cycles preserve parameter bytes/order; unavailable provisioning key excludes regenerated signed-file identity. Earlier receipts remain historical; legacy ARC adoption remains explicitly staged. No OSCAR-UI or hosted-platform acceptance is inferred."
   }
 ]
 ```

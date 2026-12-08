@@ -33,7 +33,9 @@ def main() -> None:
         if (
             len(
                 tuple(
-                    field for field in codec.tlv_definitions() if field.display_format is not None
+                    field
+                    for field in codec.tlv_definitions()
+                    if field.display_format is not None and field.path[0] == 41
                 )
             )
             != 7

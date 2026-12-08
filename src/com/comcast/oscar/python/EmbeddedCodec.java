@@ -167,7 +167,7 @@ public final class EmbeddedCodec {
    *     is not mutated; complete binary parity tests include integrity and padding.
    */
   public String decode(byte[] input, ConfigurationType selected) throws Failure {
-    return decode(input, selected, NumericRepresentation.HEXADECIMAL);
+    return decode(input, selected, NumericRepresentation.DECIMAL);
   }
 
   /**
@@ -175,7 +175,8 @@ public final class EmbeddedCodec {
    *
    * @param input nonempty immutable-by-contract configuration bytes
    * @param selected required configuration edition
-   * @param representation non-null numeric selector; hexadecimal preserves default behavior
+   * @param representation non-null numeric selector; decimal is the default; hexadecimal is
+   *     explicit
    * @return reimportable text, with opaque and enum codecs unchanged
    * @throws Failure for invalid selectors, malformed input or engine failure; diagnostics redacted
    */

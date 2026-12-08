@@ -567,10 +567,11 @@ public class TlvDisassemble extends TlvDictionary {
             } else if (sDataType.equals(DataTypeDictionaryReference.DATA_TYPE_INTEGER)) {
 
               // Get Value
-              int iTlvValue = new HexString(bValue).toInteger();
-
-              // Insert Value into JSON Object
-              joTlvDictionary.put(Dictionary.VALUE, iTlvValue);
+              if (joTlvDictionary.has("displayFormat")) {
+                joTlvDictionary.put(Dictionary.VALUE, new BigInteger(1, bValue).longValueExact());
+              } else {
+                joTlvDictionary.put(Dictionary.VALUE, new HexString(bValue).toInteger());
+              }
 
             } else if (sDataType.equals(DataTypeDictionaryReference.DATA_TYPE_OID)) {
 

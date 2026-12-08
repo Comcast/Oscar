@@ -331,6 +331,24 @@
         "previous": "383ef141418fa54d783a7982194b4a5aceb6c7e4e217aa04c355c1505912c592",
         "reason": "Extend the existing public API diagram with verified numeric metadata and presentation while preserving migration history.",
         "reference": "2026-12-08 N41 typed Python acceptance"
+      },
+      {
+        "path": "docs/architecture.md",
+        "previous": "57f2ef753c915fd2fd28f4d20a46d7c7e95596aafcbc3d2a5d4cdc4887d6aedd",
+        "reason": "Adopt user-directed integer scalar ownership and a read-only frequency codec QA gate, preserving the previous TLV 41 implementation and evidence.",
+        "reference": "2026-12-08 user: all frequency leaves integer; expand across catalogs; checker must not modify files"
+      },
+      {
+        "path": "docs/wiki/Requirements.md",
+        "previous": "88a94370c9be6110edc65892fd9424655362a7df79a622a472a4ef448232259c",
+        "reason": "Adopt user-directed integer scalar ownership and a read-only frequency codec QA gate, preserving the previous TLV 41 implementation and evidence.",
+        "reference": "2026-12-08 user: all frequency leaves integer; expand across catalogs; checker must not modify files"
+      },
+      {
+        "path": "docs/development/checklist.md",
+        "previous": "10dcff8704437f07e21650457c7ffe5a397a66c212118b13bba403af14149ba8",
+        "reason": "Adopt user-directed integer scalar ownership and a read-only frequency codec QA gate, preserving the previous TLV 41 implementation and evidence.",
+        "reference": "2026-12-08 user: all frequency leaves integer; expand across catalogs; checker must not modify files"
       }
     ],
     "evidence_storage": "local"
@@ -357,7 +375,9 @@
           "tools/python",
           "python/tests/integration/test_binary_first.py",
           "python/tests/integration/test_tlv41.py",
-          "python/tests/integration/tlv41_worker.py"
+          "python/tests/integration/tlv41_worker.py",
+          "tools/quality/check_frequency_codecs.py",
+          "tools/quality/test_frequency_codecs.py"
         ],
         "version": [
           "{python}",
@@ -372,7 +392,9 @@
           "tools/python",
           "python/tests/integration/test_binary_first.py",
           "python/tests/integration/test_tlv41.py",
-          "python/tests/integration/tlv41_worker.py"
+          "python/tests/integration/tlv41_worker.py",
+          "tools/quality/check_frequency_codecs.py",
+          "tools/quality/test_frequency_codecs.py"
         ],
         "configs": [
           "python/pyproject.toml"
@@ -396,7 +418,9 @@
           "tools/python",
           "python/tests/integration/test_binary_first.py",
           "python/tests/integration/test_tlv41.py",
-          "python/tests/integration/tlv41_worker.py"
+          "python/tests/integration/tlv41_worker.py",
+          "tools/quality/check_frequency_codecs.py",
+          "tools/quality/test_frequency_codecs.py"
         ],
         "version": [
           "{python}",
@@ -411,7 +435,9 @@
           "tools/python",
           "python/tests/integration/test_binary_first.py",
           "python/tests/integration/test_tlv41.py",
-          "python/tests/integration/tlv41_worker.py"
+          "python/tests/integration/tlv41_worker.py",
+          "tools/quality/check_frequency_codecs.py",
+          "tools/quality/test_frequency_codecs.py"
         ],
         "configs": [
           "python/pyproject.toml"
@@ -542,6 +568,27 @@
           "tools/dev-scripts/qa/pyproject.toml"
         ],
         "timeout": 180
+      },
+      {
+        "name": "frequency-codecs",
+        "enabled": true,
+        "reason": "FREQ-R1 read-only case-insensitive frequency scalar codec contract",
+        "command": [
+          "{python}",
+          "-B",
+          "tools/quality/check_frequency_codecs.py"
+        ],
+        "version": [
+          "{python}",
+          "tools/quality/check_frequency_codecs.py",
+          "--version"
+        ],
+        "scope": [
+          "tools/quality/check_frequency_codecs.py",
+          "res/tlv-registry"
+        ],
+        "configs": [],
+        "timeout": 60
       }
     ]
   }

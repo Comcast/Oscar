@@ -1,6 +1,6 @@
 /* Synthetic fragment. Optional timeout omitted; the encoder does not insert it. */
 Docsis {
   DownstreamChannelList {
-    SingleDownstreamChannel { SingleDownstreamChannelFrequency decimal:450000000; }
+    SingleDownstreamChannel { SingleDownstreamChannelFrequency 450000000; }
   }
 }

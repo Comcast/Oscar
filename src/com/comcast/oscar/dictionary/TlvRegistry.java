@@ -117,12 +117,12 @@ public final class TlvRegistry {
       var entry = byPath.get(item.getKey());
       var format = item.getValue();
       if (entry == null
-          || !entry.codec().equals("byte_array")
+          || !entry.codec().equals("integer")
           || !children(entry.path()).isEmpty()
           || entry.lengthMin() != format.widthBytes()
           || entry.lengthMax() != format.widthBytes()) {
         throw new IllegalArgumentException(
-            source + ": numeric metadata requires a fixed byte-array leaf " + item.getKey());
+            source + ": numeric metadata requires a fixed numeric leaf " + item.getKey());
       }
       if (format.alignment() != null) {
         var selector = byPath.get(format.alignment().selectorPath());

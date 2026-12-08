@@ -294,19 +294,22 @@ or publication evidence.
 from oscar import ConfigType, NumericRepresentation, OscarCodec
 
 codec = OscarCodec(ConfigType.DOCSIS_3_1)
-original = codec.encode("Docsis { DownstreamChannelList { DefaultScanning decimal:30; } }")
-decimal_text = codec.decode(original, numeric_representation=NumericRepresentation.DECIMAL)
+original = codec.encode("Docsis { DownstreamChannelList { DefaultScanning 30; } }")
+decimal_text = codec.decode(original)  # Plain integer output by default.
 assert codec.encode(decimal_text) == original
-hex_text = codec.decode(original)  # Existing hexadecimal default.
+hex_text = codec.decode(original, numeric_representation=NumericRepresentation.HEXADECIMAL)
 assert codec.encode(hex_text) == original
-numeric_fields = tuple(field for field in codec.tlv_definitions() if field.display_format is not None)
+numeric_fields = tuple(
+    field for field in codec.tlv_definitions()
+    if field.path[0] == 41 and field.display_format is not None
+)
 assert len(numeric_fields) == 7
 ```
 
 `NumericRepresentation` is a typed string-backed enum, not a free-form string.
 The keyword also reaches `decode_file`, `oscar.decode`, and `oscar.decode_file`.
-Existing calls retain their signatures/default results. Metadata discovery requires
-an explicit edition and starts the shared JVM lazily, like other operations.
+Existing calls retain their signatures; numeric integer output now defaults to
+decimal. Metadata discovery requires an explicit edition and starts the shared JVM lazily, like other operations.
 
 `tlv_definitions() -> TlvDefinitions` returns immutable native `TlvDefinition`
 records; each has a semantic `TlvPath`, typed `TlvCodec`, payload/length widths,
@@ -316,7 +319,7 @@ operational requiredness/default, supported representations and optional
 `NumericAlignment`. Alignment names its sibling selector path/value and multiple.
 `None` means no verified numeric editor. Existing `INTEGER` fields retain their
 enum behavior; byte width alone does not determine eligibility. Consumers can
-render editors from this inventory and pass `decimal:` text to encode without
+render editors from this inventory and encode ordinary decimal integers without
 implementing conversions or maintaining separate path/range tables.
 
 Every reusable Python quantity/composite is owned by `oscar.types` and re-exported

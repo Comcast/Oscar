@@ -1,4 +1,4 @@
 /* Synthetic fragment. Repeated 41.3 entries preserve this order. */
 Docsis-4.0 {
-  DownstreamChannelList { DefaultScanning 000F; DefaultScanning 001E; }
+  DownstreamChannelList { DefaultScanning [000F]; DefaultScanning [001E]; }
 }

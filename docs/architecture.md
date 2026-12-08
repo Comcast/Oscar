@@ -644,9 +644,10 @@ manifest and coverage notes. This notation does not change the existing single
 
 ## Deferred numeric presentation of short byte arrays
 
-Historical proposal below; [N41-A1](architecture.md#n41-a1) implements the verified
-TLV 41 unsigned 16/32-bit subset with explicit reimportable syntax and shared
-metadata. Other fields, widths and signed formats remain deferred.
+Historical proposal below; [FREQ-A1](architecture.md#freq-a1) establishes integer
+codecs for numeric scalars and implements all frequency leaves plus TLV 41.
+Verified metadata and the original implementation history remain available.
+Other opaque fields and signed formats require independent protocol review.
 
 Track the proposed optional decimal representation for verified numeric byte-array
 TLVs of one through four bytes in the [text-export TODO](user/text-export.md#todo-optional-numeric-display-for-short-byte-arrays).
@@ -1207,7 +1208,8 @@ release must rerun this unchanged validation graph on its own tagged revision.
 
 ## N41-A1
 
-Approved design: [TLV 41](development/tlv41/design.md). Registry-owned optional
+Historical accepted design, superseded by [FREQ-A1](architecture.md#freq-a1).
+Original design: [TLV 41](development/tlv41/design.md). Registry-owned optional
 displayFormat describes numeric presentation without changing byte_array codecs or
 the existing nine-field TlvDefinition constructor. Typed metadata and representation
 selectors reach Python through JPype; Java owns conversion and validation.
@@ -1228,14 +1230,18 @@ the dependency-ordered N41-T1 through N41-T5 delivery.
     "anchor": "n41-a1",
     "title": "TLV 41 numeric presentation with ordered instance ownership",
     "owner": "integration-lead",
-    "state": "Active",
+    "state": "Superseded",
     "requirements": [
       "N41-R1",
       "N41-R2",
       "N41-R3",
       "N41-R4",
       "N41-R5"
-    ]
+    ],
+    "historical_state": "Active",
+    "successor": "FREQ-A1",
+    "reason": "Retain the accepted delivery at c338ac3 and every original receipt; the user replaced its byte-array/default-hex contract with the integer contract. Ordering, metadata, JPype and scientific tests remain in use.",
+    "reference": "2026-12-08 user-directed integer migration"
   }
 ]
 ```
@@ -1260,6 +1266,47 @@ Requirement: [BF-R1](wiki/Requirements.md#bf-r1).
     ],
     "owner": "integration-lead",
     "state": "Active"
+  }
+]
+```
+
+## FREQ-A1
+
+User-directed successor for numeric presentation: numeric scalar frequencies, port
+numbers, range bounds/steps and numeric type selectors use integer codecs. Container
+structure and opaque bytes remain distinct. The declared payload width owns integer
+serialization. N41 ordering, metadata, APIs and historical evidence are retained; its
+byte-array presentation decision is superseded for these numeric fields.
+
+Extend DictionaryTLV, the existing TlvAssembler integer branch, TlvDisassemble and
+NumericTlvValue; retain the exporter and JPype APIs. Integer default export is plain
+decimal; explicit hexadecimal remains selectable and decimal: remains an alias.
+Bare digit-only input now means decimal under integer codecs; legacy hex examples
+use explicit brackets, avoiding guesses. Convert all frequency leaves, including
+legacy DOCSIS/DPoE entries; deprecated FrequencyOffset remains deprecated without a
+new operational-support claim. Do not change container codecs or unrelated fields.
+
+Create tools/quality/check_frequency_codecs.py and its unittest owner. The script
+reads all catalogs, detects matching leaves by name and actual child/reference
+structure, reports path/name/codec findings and returns nonzero. It never writes.
+The existing configurable QA runner invokes it from sw-qa; no new dependency.
+Requirement: [FREQ-R1](wiki/Requirements.md#freq-r1).
+
+```arc
+[
+  {
+    "id": "FREQ-A1",
+    "kind": "architecture",
+    "anchor": "freq-a1",
+    "title": "Integer frequency scalars and read-only registry QA",
+    "owner": "integration-lead",
+    "state": "Active",
+    "requirements": [
+      "FREQ-R1"
+    ],
+    "predecessors": [
+      "N41-A1"
+    ]
   }
 ]
 ```

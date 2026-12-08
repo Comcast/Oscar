@@ -3,26 +3,26 @@
 Docsis-4.0 {
   DownstreamChannelList {
     SingleDownstreamChannel {
-      SingleDownstreamChannelFrequency decimal:555000000;
-      SingleDownstreamChannelTimeout decimal:30;
+      SingleDownstreamChannelFrequency 555000000;
+      SingleDownstreamChannelTimeout 30;
     }
     DownstreamFrequencyRange {
-      DownstreamFrequencyRangeTimeout decimal:60;
-      DownstreamFrequencyRangeStart decimal:550000000;
-      DownstreamFrequencyRangeEnd decimal:450000000;
-      DownstreamFrequencyRangeStepSize decimal:6000000;
+      DownstreamFrequencyRangeTimeout 60;
+      DownstreamFrequencyRangeStart 550000000;
+      DownstreamFrequencyRangeEnd 450000000;
+      DownstreamFrequencyRangeStepSize 6000000;
     }
   }
   DownstreamChannelList {
     SingleDownstreamChannel {
-      SingleDownstreamChannelTimeout decimal:15;
-      SingleDownstreamChannelFrequency decimal:450000000;
+      SingleDownstreamChannelTimeout 15;
+      SingleDownstreamChannelFrequency 450000000;
     }
     DownstreamFrequencyRange {
-      DownstreamFrequencyRangeStart decimal:450000000;
-      DownstreamFrequencyRangeEnd decimal:550000000;
-      DownstreamFrequencyRangeStepSize decimal:6000000;
+      DownstreamFrequencyRangeStart 450000000;
+      DownstreamFrequencyRangeEnd 550000000;
+      DownstreamFrequencyRangeStepSize 6000000;
     }
-    DefaultScanning decimal:30;
+    DefaultScanning 30;
   }
 }

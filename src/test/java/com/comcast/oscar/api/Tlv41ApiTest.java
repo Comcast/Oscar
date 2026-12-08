@@ -60,11 +60,13 @@ class Tlv41ApiTest {
         byte[] current = original.clone();
         for (int pass = 0; pass < 2; pass++) {
           String text = codec.decode(current, edition, mode);
-          assertEquals(mode == NumericRepresentation.DECIMAL, text.contains("decimal:"));
+          assertEquals(
+              mode == NumericRepresentation.HEXADECIMAL,
+              text.contains("SingleDownstreamChannelFrequency ["));
           assertEquals(2, text.split("DownstreamChannelList \\{", -1).length - 1);
           if (mode == NumericRepresentation.DECIMAL) {
-            assertTrue(text.contains("decimal:555000000"));
-            assertTrue(text.indexOf("decimal:550000000") < text.indexOf("decimal:450000000"));
+            assertTrue(text.contains("SingleDownstreamChannelFrequency 555000000"));
+            assertTrue(text.indexOf("550000000") < text.indexOf("450000000"));
           }
           current = codec.encode(text, edition, null);
           assertArrayEquals(expected, current);
@@ -72,7 +74,7 @@ class Tlv41ApiTest {
         assertArrayEquals(expected, original);
       }
       assertEquals(
-          codec.decode(original, edition, NumericRepresentation.HEXADECIMAL),
+          codec.decode(original, edition, NumericRepresentation.DECIMAL),
           codec.decode(original, edition));
     }
   }
@@ -91,7 +93,7 @@ class Tlv41ApiTest {
       var format = item.displayFormat();
       if (format == null) continue;
       var d = item.definition();
-      String body = d.name() + " decimal:" + format.maximum() + ";";
+      String body = d.name() + " " + format.maximum() + ";";
       var path = d.parent();
       while (!path.isEmpty()) {
         var parent = registry.find(path);
@@ -100,21 +102,24 @@ class Tlv41ApiTest {
       }
       byte[] encoded = codec.encode(header + " { " + body + " }", edition, null);
       String decimal = codec.decode(encoded, edition, NumericRepresentation.DECIMAL);
-      assertTrue(decimal.contains(d.name() + " decimal:" + format.maximum() + ";"), decimal);
+      assertTrue(decimal.contains(d.name() + " " + format.maximum() + ";"), decimal);
       assertArrayEquals(encoded, codec.encode(decimal, edition, null));
       assertFalse(codec.decode(encoded, edition).contains("decimal:"));
     }
     String text =
         header
             + " { UnknownTLV 242 \"0001ABFF\"; DownstreamChannelList { SingleDownstreamChannel {"
-            + " SingleDownstreamChannelFrequency 1AD27480; SingleDownstreamChannelType 1; } } }";
+            + " SingleDownstreamChannelFrequency [1AD27480]; SingleDownstreamChannelType 1; } } }";
     byte[] encoded = codec.encode(text, edition, null);
     String decimal = codec.decode(encoded, edition, NumericRepresentation.DECIMAL);
     assertTrue(decimal.contains("SingleDownstreamChannelType 1;"));
     assertTrue(decimal.contains("UnknownTLV 242 \"00:01:ab:ff\";"));
     assertArrayEquals(encoded, codec.encode(decimal, edition, null));
     assertEquals(
-        7, codec.definitions(edition).stream().filter(m -> m.displayFormat() != null).count());
+        7,
+        codec.definitions(edition).stream()
+            .filter(m -> m.displayFormat() != null && m.definition().path().getFirst() == 41)
+            .count());
   }
 
   @ParameterizedTest
@@ -160,15 +165,16 @@ class Tlv41ApiTest {
     var exporter =
         new ConfigurationFileExport(
             builder, ConfigurationFileTypeConstants.DOCSIS_31_CONFIGURATION_TYPE);
-    assertEquals(NumericRepresentation.HEXADECIMAL, exporter.getNumericRepresentation());
+    assertEquals(NumericRepresentation.DECIMAL, exporter.getNumericRepresentation());
     assertThrows(NullPointerException.class, () -> exporter.setNumericRepresentation(null));
     exporter.setNumericRepresentation(NumericRepresentation.DECIMAL);
-    assertTrue(exporter.toPrettyPrint(false, true).contains("decimal:555000000"));
+    assertTrue(
+        exporter.toPrettyPrint(false, true).contains("SingleDownstreamChannelFrequency 555000000"));
     assertEquals(NumericRepresentation.DECIMAL, exporter.getNumericRepresentation());
     assertEquals(
         NumericRepresentation.DECIMAL,
         new Decompile(new String[] {"decimal", "s"}).numericRepresentation());
-    assertEquals(NumericRepresentation.HEXADECIMAL, new Decompile(null).numericRepresentation());
+    assertEquals(NumericRepresentation.DECIMAL, new Decompile(null).numericRepresentation());
     var codec = codec();
     assertThrows(
         EmbeddedCodec.Failure.class,
@@ -197,13 +203,14 @@ class Tlv41ApiTest {
     var codec = codec();
     String header = edition == ConfigurationType.DOCSIS_4_0 ? "Docsis-4.0" : "Docsis";
     String body =
-        "DownstreamChannelList { DownstreamFrequencyRange { DownstreamFrequencyRangeStart 1AD27480;"
-            + " DownstreamFrequencyRangeEnd 20C85580; DownstreamFrequencyRangeStepSize 000F4240; }"
-            + " SingleDownstreamChannel { SingleDownstreamChannelFrequency 1AD27480; }"
-            + " DefaultScanning 001E; DownstreamFrequencyRange { DownstreamFrequencyRangeStart"
-            + " 20C85580; DownstreamFrequencyRangeEnd 1AD27480; DownstreamFrequencyRangeStepSize"
-            + " 005B8D80; } SingleDownstreamChannel { SingleDownstreamChannelFrequency 20C85580; }"
-            + " DefaultScanning 000F; }";
+        "DownstreamChannelList { DownstreamFrequencyRange { DownstreamFrequencyRangeStart"
+            + " [1AD27480]; DownstreamFrequencyRangeEnd [20C85580];"
+            + " DownstreamFrequencyRangeStepSize [000F4240]; } SingleDownstreamChannel {"
+            + " SingleDownstreamChannelFrequency [1AD27480]; } DefaultScanning [001E];"
+            + " DownstreamFrequencyRange { DownstreamFrequencyRangeStart [20C85580];"
+            + " DownstreamFrequencyRangeEnd [1AD27480]; DownstreamFrequencyRangeStepSize"
+            + " [005B8D80]; } SingleDownstreamChannel { SingleDownstreamChannelFrequency"
+            + " [20C85580]; } DefaultScanning [000F]; }";
     byte[] expected =
         HexFormat.of()
             .parseHex(
@@ -243,7 +250,7 @@ class Tlv41ApiTest {
   }
 
   @Test
-  void actualCliSelectsDecimalAndRetainsHexDefault() throws Exception {
+  void actualCliSelectsHexAndDefaultsToDecimal() throws Exception {
     Path input = temporary.resolve("synthetic.cfg");
     Files.write(
         input,
@@ -267,7 +274,7 @@ class Tlv41ApiTest {
                   "-i",
                   input.toString(),
                   "-d"));
-      if (decimal) command.add("decimal");
+      if (!decimal) command.add("hex");
       command.add("s");
       Process process =
           new ProcessBuilder(command)
@@ -279,9 +286,8 @@ class Tlv41ApiTest {
             process.waitFor(30, java.util.concurrent.TimeUnit.SECONDS), "CLI exceeded test budget");
         assertEquals(0, process.exitValue(), Files.readString(output));
         String text = Files.readString(output);
-        assertEquals(decimal, text.contains("decimal:"), text);
-        if (decimal)
-          assertTrue(text.contains("DownstreamFrequencyRangeStart decimal:450000000;"), text);
+        assertEquals(!decimal, text.contains("DownstreamFrequencyRangeStart ["), text);
+        if (decimal) assertTrue(text.contains("DownstreamFrequencyRangeStart 450000000;"), text);
       } finally {
         if (process.isAlive()) {
           process.destroyForcibly();
